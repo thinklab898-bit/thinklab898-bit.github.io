@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolicyPad — Free Privacy Policy Generator for Apps, Blogs &amp; AdSense (No Sign-Up)</title>
+<meta name="description" content="Generate a clean, AdSense- and app-store-ready privacy policy in about a minute. Tick what your site uses, fill five details, copy HTML or Markdown. Runs 100% in your browser — nothing you type is uploaded.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/09-privacy-policy-gen/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="PolicyPad — Free Privacy Policy Generator for Apps, Blogs &amp; AdSense (No Sign-Up)">
+<meta property="og:description" content="Generate a clean, AdSense- and app-store-ready privacy policy in about a minute. Tick what your site uses, fill five details, copy HTML or Markdown. Runs 100% in your browser — nothing you type is uploaded.">
+<meta property="og:url" content="https://thinklab898-bit.github.io/09-privacy-policy-gen/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='white'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M16 6.5l7.5 3.2v6.9c0 4.7-3.2 7.9-7.5 9.2-4.3-1.3-7.5-4.5-7.5-9.2v-6.9z' fill='%23fff'/%3E%3Cpath d='M12.6 16.2l2.4 2.4 4.4-4.6' stroke='%232563eb' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#495a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --warn:#8a5a00; --warn-bg:#fff8e6; --warn-line:#f3e2c4;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(14,165,164,.10), transparent 70%);
+  }
+  .wrap{width:min(1160px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dd,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+  input,select{font:inherit; color:inherit}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.9); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:66px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:20px 0 16px; text-align:center}
+  .hero h1{
+    font-size:clamp(24px,2.7vw,33px); line-height:1.15; letter-spacing:-.9px;
+    font-weight:800; margin-bottom:8px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#0f9d9c 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:620px; margin-inline:auto; color:var(--ink2); font-size:14px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:11px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:4px 10px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.02fr); gap:18px; align-items:stretch}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column; min-width:0;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:10px 14px; border-bottom:1px solid var(--line); background:#fff; flex-wrap:wrap;
+  }
+  .step{display:flex; align-items:center; gap:8px; min-width:0}
+  .step .num{
+    width:20px; height:20px; border-radius:6px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:10.5px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:11.5px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+
+  /* -------------------------------- builder -------------------------------- */
+  .fields{display:grid; gap:10px; padding:13px 14px 2px}
+  .field{display:flex; flex-direction:column; gap:4px; min-width:0}
+  .flab{font-size:10px; letter-spacing:.07em; text-transform:uppercase; font-weight:750; color:#64748b}
+  .field input,.field select{
+    width:100%; height:36px; padding:0 11px; border:1px solid var(--line2); border-radius:9px;
+    background:#fff; font-size:13px; font-weight:600; color:var(--ink); outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .field input::placeholder{color:#a7b3c3; font-weight:500}
+  .field input:focus,.field select:focus{border-color:#8fb6ff; box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .field select{
+    appearance:none; -webkit-appearance:none; padding-right:28px; cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 9px center; background-size:14px;
+  }
+  .field-row{display:grid; grid-template-columns:1.1fr .9fr; gap:9px}
+  .field-row .field input{font-variant-numeric:tabular-nums}
+
+  .chk-sec{display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:12px 14px 6px}
+  .chk-sec .lab{font-size:10px; letter-spacing:.07em; text-transform:uppercase; font-weight:750; color:#64748b}
+  .chk-sec .hint{font-size:10.5px; color:var(--ink3); font-weight:600}
+  .chk-list{display:grid; gap:5px; padding:0 14px 14px}
+  .chk{
+    position:relative; display:grid; grid-template-columns:18px minmax(0,1fr); align-items:center; gap:0 10px;
+    padding:7px 10px; border:1px solid var(--line); border-radius:10px; background:#fff;
+    cursor:pointer; transition:border-color .14s, background .14s;
+  }
+  .chk:hover{border-color:#c6d4e6; background:#fbfdff}
+  .chk input{position:absolute; opacity:0; width:1px; height:1px; pointer-events:none}
+  .box{
+    width:18px; height:18px; border-radius:6px; border:1.6px solid #c4d0e0; background:#fff;
+    display:grid; place-items:center; transition:.14s; flex:0 0 auto;
+  }
+  .box svg{width:11px; height:11px; color:#fff; opacity:0; transform:scale(.6); transition:.14s}
+  .chk input:checked ~ .box{background:linear-gradient(150deg,#3b82f6,#1d4ed8); border-color:transparent}
+  .chk input:checked ~ .box svg{opacity:1; transform:none}
+  .chk input:focus-visible ~ .box{box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+  .chk:has(input:checked){border-color:#b6cef8; background:linear-gradient(180deg,#f8fbff,#f1f6ff)}
+  .chk-txt{min-width:0}
+  .chk-txt strong{display:block; font-size:12.4px; font-weight:700; letter-spacing:-.1px; line-height:1.25; color:#1e293b}
+  .chk-txt small{display:block; font-size:10.6px; color:var(--ink3); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  .btn{
+    cursor:pointer; border:1px solid var(--line2); background:#fff; color:var(--ink);
+    border-radius:10px; padding:7px 12px; font-size:12.5px; font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    transition:.15s ease; white-space:nowrap;
+  }
+  .btn:hover{border-color:#bcc9db; box-shadow:0 4px 10px -6px rgba(15,23,42,.45)}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:14px; height:14px}
+  .btn-ghost{background:#f8fafc}
+  .btn-mini{padding:4px 9px; font-size:11px; border-radius:8px; font-weight:700}
+
+  /* --------------------------------- preview ------------------------------- */
+  .tabs{display:inline-flex; gap:2px; padding:3px; background:#eff3f9; border:1px solid var(--line); border-radius:9px}
+  .tab{
+    border:0; background:transparent; padding:4px 9px; border-radius:6px;
+    font-size:11px; font-weight:700; color:#64748b; cursor:pointer; white-space:nowrap;
+  }
+  .tab:hover{color:var(--brand-d)}
+  .tab[aria-selected="true"]{background:#fff; color:var(--brand-d); box-shadow:0 1px 3px rgba(15,23,42,.14)}
+  .tab:focus-visible{outline:2px solid rgba(37,99,235,.5); outline-offset:1px}
+
+  .docwrap{position:relative; flex:1 1 auto; min-height:360px; display:block; overflow:hidden; background:#eaeff7}
+  .docwrap::after{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:26px; pointer-events:none;
+    background:linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.8));
+  }
+  .docwrap.code-on::after{display:none}
+  .doc-scroll{position:absolute; inset:0; overflow:auto; overscroll-behavior:contain}
+  .paper{
+    min-height:100%; background:#fff; padding:18px 22px 26px;
+    font-family:Georgia,"Liberation Serif","Times New Roman",serif;
+    font-size:12.6px; line-height:1.62; color:#26313f;
+  }
+  .paper h1{font-size:19px; line-height:1.2; letter-spacing:-.3px; font-weight:700; color:#0f172a}
+  .paper .lead{font-family:"Inter","Liberation Sans",Arial,sans-serif; font-size:11px; color:#6b7a8d; margin-top:4px}
+  .paper .lead b{color:#334155}
+  .paper .eff{
+    font-family:"Inter","Liberation Sans",Arial,sans-serif; display:inline-block; margin-top:8px;
+    font-size:10px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line); padding:2px 8px; border-radius:999px;
+  }
+  .paper hr{border:0; border-top:1px solid #eef2f7; margin:14px 0 2px}
+  .paper h2{font-size:12.6px; font-weight:700; color:#12263f; margin:13px 0 4px; letter-spacing:-.05px}
+  .paper p{margin:0 0 6px}
+  .paper ul{margin:0 0 7px; padding-left:17px}
+  .paper li{margin:0 0 3px}
+  .paper a{color:#1d4ed8; text-decoration:none; border-bottom:1px solid rgba(29,78,216,.3)}
+  .paper mark{background:var(--warn-bg); color:var(--warn); border-radius:3px; padding:0 3px; box-shadow:inset 0 0 0 1px var(--warn-line)}
+  .code{
+    position:absolute; inset:0; margin:0; overflow:auto; padding:15px 17px;
+    background:#0f172a; color:#d6e3f5;
+    font:11.6px/1.6 ui-monospace,SFMono-Regular,Menlo,"DejaVu Sans Mono","Liberation Mono",monospace;
+    white-space:pre; tab-size:2; overscroll-behavior:contain;
+  }
+  .code::selection,.code *::selection{background:rgba(59,130,246,.45)}
+
+  .status{
+    display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+    padding:8px 14px; background:#fcfdff; border-top:1px solid var(--line);
+  }
+  .pill{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:10.6px; font-weight:750; letter-spacing:.01em; color:#4a5a6e;
+    background:#f1f5f9; border:1px solid #e2e8f0; padding:2px 8px; border-radius:999px;
+    font-variant-numeric:tabular-nums;
+  }
+  .pill.ok{color:#0b7a55; background:var(--ok-bg); border-color:var(--ok-line)}
+  .pill.warn{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-line)}
+
+  .actions{padding:11px 14px 12px; border-top:1px solid var(--line); background:#fcfdff; display:grid; gap:7px}
+  .btn-row{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+  .btn-soft{
+    justify-content:center; padding:8px 10px; font-size:12px;
+    background:linear-gradient(180deg,#f8fbff,#eef5ff); border-color:#cbdcff; color:var(--brand-d);
+  }
+  .btn-soft:hover{border-color:#9fc0ff; box-shadow:0 6px 14px -8px rgba(37,99,235,.7)}
+  .btn-soft.is-target{background:linear-gradient(180deg,#eef5ff,#dfebff); border-color:#a9c6f5}
+  .btn-dl{
+    justify-content:center; padding:10px 12px; border:0; border-radius:11px;
+    background:linear-gradient(135deg,#2563eb,#1b46c2); color:#fff;
+    font-size:13px; font-weight:800; letter-spacing:-.05px;
+    box-shadow:0 12px 24px -14px rgba(29,78,216,.95), inset 0 1px 0 rgba(255,255,255,.2);
+    transition:.16s ease;
+  }
+  .btn-dl:hover{transform:translateY(-1px); box-shadow:0 16px 28px -14px rgba(29,78,216,1)}
+  .btn-dl:active{transform:translateY(0)}
+  .btn-dl svg{width:15px; height:15px}
+  .btn-md{
+    justify-content:center; padding:10px 12px; border-radius:11px;
+    font-size:12.5px; font-weight:750; background:#fff;
+  }
+  .fine{margin:1px 0 0; font-size:10.4px; color:var(--ink3); text-align:center; line-height:1.5}
+  .fine b{color:#7a5500; font-weight:750}
+  .fine .lock{color:#0b7a55; font-weight:700}
+
+  /* ------------------------------- monetisation ---------------------------- */
+  .support{display:grid; grid-template-columns:minmax(0,1fr); gap:14px; margin-top:18px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:12px 15px; border-radius:15px; border:1px solid var(--line); background:#fff;
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#cfdaea}
+  .sup-ico{
+    width:36px; height:36px; flex:0 0 auto; border-radius:10px; display:grid; place-items:center; font-size:17px;
+    background:#fff6e8; border:1px solid #f7e3c3;
+  }
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.5px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.5px; color:var(--ink3)}
+  .sup-cta{
+    font-size:12px; font-weight:800; white-space:nowrap; color:#8a5a00;
+    padding:7px 11px; border-radius:9px; background:#fff8ec; border:1px solid #f3e2c4;
+  }
+
+  .adslot{position:relative; margin-top:14px; border:1px dashed #cbd6e5; border-radius:14px; background:rgba(255,255,255,.6); padding:9px}
+  .adlabel{
+    position:absolute; top:-8px; left:14px; font-size:9px; letter-spacing:.12em; text-transform:uppercase;
+    font-weight:800; color:#94a3b8; background:var(--bg); padding:0 6px;
+  }
+  .adbox{
+    height:90px; border-radius:9px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    background:repeating-linear-gradient(135deg,rgba(148,163,184,.08) 0 12px,rgba(148,163,184,.02) 12px 24px);
+    color:#94a3b8; text-align:center;
+  }
+  .adbox b{font-size:12px; letter-spacing:.06em; font-weight:800; color:#8794a7}
+  .adbox small{font-size:10.5px}
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:30px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:10px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details{border-top:1px solid var(--line)}
+  details:first-child{border-top:0}
+  summary{
+    cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:13px 16px; font-size:13.8px; font-weight:700; letter-spacing:-.1px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary .pm{color:var(--brand); font-weight:800; font-size:16px; line-height:1; transition:transform .18s}
+  details[open] summary .pm{transform:rotate(45deg)}
+  details p{padding:0 16px 14px; color:var(--ink2); font-size:13.2px; max-width:92ch}
+  details p + p{padding-top:0; margin-top:-4px}
+  details p b{color:var(--ink); font-weight:700}
+  details p a{color:var(--brand-d)}
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{margin:32px 0 28px; padding-top:16px; border-top:1px solid var(--line)}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .foot p{font-size:11.5px; color:var(--ink3); max-width:660px; line-height:1.6}
+  .foot p b{color:#4a5a6e}
+  .foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+  .foot nav a{text-decoration:none}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translate(-50%,16px); z-index:60;
+    background:#0f172a; color:#fff; font-size:12.5px; font-weight:650; padding:10px 15px; border-radius:11px;
+    box-shadow:0 14px 30px -14px rgba(15,23,42,.8); opacity:0; pointer-events:none; transition:.22s ease;
+    max-width:calc(100% - 32px); text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1020px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+    .panel.preview{order:-1}
+    .docwrap{height:300px; min-height:0}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 28px)}
+    .hdr{flex-wrap:wrap; padding:9px 0; gap:7px}
+    .trust{font-size:11px; padding:5px 10px}
+    .hero{padding:16px 0 14px}
+    .hero h1{letter-spacing:-.6px}
+    .hero p{font-size:13px}
+    .chips{gap:5px; margin-top:9px}
+    .chip{font-size:10.5px; padding:3px 8px}
+    .tool-grid{gap:14px}
+    .panel-head{padding:9px 12px}
+    .fields{padding:12px 12px 2px}
+    .chk-sec{padding:11px 12px 6px}
+    .chk-list{padding:0 12px 12px}
+    .paper{padding:16px 17px 22px; font-size:12.2px}
+    .status{padding:8px 12px}
+    .actions{padding:10px 12px 11px}
+    .adbox{height:78px}
+    .faq{margin-top:24px}
+    .faq h2{font-size:17.5px}
+    .foot nav{gap:12px}
+  }
+  @media (max-width:420px){
+    .brand-txt em{display:none}
+    .chk-txt small{white-space:normal}
+    .field-row{grid-template-columns:1fr 1fr}
+    .tab{padding:4px 7px; font-size:10.5px}
+    .docwrap{height:252px}
+    .sup{padding:11px 12px; gap:9px}
+    .sup-cta{padding:6px 9px; font-size:11px}
+  }
+  @media (max-width:360px){
+    .t-long{display:none}
+    .tab{padding:4px 6px; font-size:10px}
+    .docwrap{height:230px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+
+  /* --------------------------- unified site chrome -------------------------- */
+  .hub{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:#4a5a6e; text-decoration:none; padding:7px 12px; border:1px solid var(--line2,#d7e0ec);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease}
+  .hub:hover{color:var(--brand-d,#1d4ed8); border-color:#cfdaea}
+  .foot .disc{color:#8794a7}
+  .slot, .sup-tag{top:-9px; padding:2px 7px; border-radius:6px; background:#fff;
+    border:1px solid var(--line2,#d7e0ec); color:#64748b; letter-spacing:.08em; z-index:1}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool" aria-label="PolicyPad home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.9l7.2 3v6.3c0 4.5-3 7.6-7.2 8.9-4.2-1.3-7.2-4.4-7.2-8.9V5.9z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" opacity=".9"/>
+          <path d="M8.9 12.1l2.2 2.2 4-4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>PolicyPad</strong>
+        <em>Privacy Policy Generator</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>100% On-Device</b> · Free &amp; Instant</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>A privacy policy page, <span>ready before you ship.</span></h1>
+    <p>Tick what your site or app actually uses, fill in five details, and download a clean policy as HTML or Markdown. No sign-up, no email, nothing sent anywhere.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> AdSense-ready wording</span>
+      <span class="chip"><i>✓</i> App Store &amp; Play links</span>
+      <span class="chip"><i>✓</i> HTML + Markdown</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+    </div>
+  </section>
+
+  <section class="tool-grid" id="tool">
+
+    <!-- ------------------------------- builder ------------------------------- -->
+    <div class="panel builder">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">1</span>
+          <h2>Your details</h2>
+        </div>
+        <button class="btn btn-ghost btn-mini" id="btnReset" type="button" title="Clear every field and checkbox">Clear all</button>
+      </div>
+
+      <div class="fields">
+        <label class="field">
+          <span class="flab">Website or app name</span>
+          <input id="fName" type="text" value="Northbank Studio" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Acme Studio">
+        </label>
+        <label class="field">
+          <span class="flab">Website URL</span>
+          <input id="fUrl" type="text" value="northbankstudio.com" maxlength="120" autocomplete="off" spellcheck="false" placeholder="your-site.com">
+        </label>
+        <label class="field">
+          <span class="flab">Contact email</span>
+          <input id="fMail" type="email" value="hello@northbankstudio.com" maxlength="90" autocomplete="off" spellcheck="false" placeholder="you@your-site.com">
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span class="flab">Country / jurisdiction</span>
+            <select id="fCountry"></select>
+          </label>
+          <label class="field">
+            <span class="flab">Effective date</span>
+            <input id="fDate" type="date">
+          </label>
+        </div>
+      </div>
+
+      <div class="chk-sec">
+        <span class="lab">What your site uses</span>
+        <span class="hint">Avoids claims you can't back up</span>
+      </div>
+      <div class="chk-list">
+        <label class="chk">
+          <input type="checkbox" id="cOnDevice">
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg></span>
+          <span class="chk-txt"><strong>On-device only (zero server data)</strong><small>No uploads — everything runs in the browser</small></span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" id="cAdsense" checked>
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg></span>
+          <span class="chk-txt"><strong>Google AdSense</strong><small>Ad slot + Google cookie disclosures</small></span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" id="cAnalytics" checked>
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg></span>
+          <span class="chk-txt"><strong>Google Analytics</strong><small>Aggregate traffic measurement</small></span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" id="cAffiliate">
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg></span>
+          <span class="chk-txt"><strong>Affiliate Links</strong><small>Commission links + FTC disclosure</small></span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" id="cCookies" checked>
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg></span>
+          <span class="chk-txt"><strong>Cookies</strong><small>Browser storage and consent wording</small></span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" id="cContact" checked>
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg></span>
+          <span class="chk-txt"><strong>Contact Form / Email</strong><small>Messages visitors send you</small></span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" id="cCoppa">
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg></span>
+          <span class="chk-txt"><strong>Children's Privacy (COPPA)</strong><small>Under-13 wording for US-facing sites</small></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- ------------------------------- preview ------------------------------- -->
+    <div class="panel preview">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">2</span>
+          <h2>Live policy</h2>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Output format">
+          <button class="tab" type="button" role="tab" data-view="preview" aria-selected="true" aria-controls="docScroll" aria-label="Formatted Preview"><span class="t-long">Formatted </span>Preview</button>
+          <button class="tab" type="button" role="tab" data-view="html" aria-selected="false" aria-controls="codeHtml" aria-label="HTML Code">HTML<span class="t-long"> Code</span></button>
+          <button class="tab" type="button" role="tab" data-view="md" aria-selected="false" aria-controls="codeMd" aria-label="Markdown">Markdown</button>
+        </div>
+      </div>
+
+      <div class="docwrap">
+        <div class="doc-scroll" id="docScroll" role="tabpanel" aria-label="Formatted preview">
+          <div class="paper" id="paper"></div>
+        </div>
+        <pre class="code" id="viewHtml" hidden><code id="codeHtml"></code></pre>
+        <pre class="code" id="viewMd" hidden><code id="codeMd"></code></pre>
+      </div>
+
+      <div class="status">
+        <span class="pill" id="pillSections">—</span>
+        <span class="pill" id="pillWords">—</span>
+        <span class="pill ok" id="pillReady">✓ Ready</span>
+      </div>
+
+      <div class="actions">
+        <div class="btn-row">
+          <button class="btn btn-soft is-target" id="copyHtml" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.4"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-6A3.5 3.5 0 0 0 3 6.5v6A2.5 2.5 0 0 0 5.5 15"/></svg>
+            Copy HTML
+          </button>
+          <button class="btn btn-soft" id="copyMd" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.4"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-6A3.5 3.5 0 0 0 3 6.5v6A2.5 2.5 0 0 0 5.5 15"/></svg>
+            Copy Markdown
+          </button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-dl" id="dlHtml" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11m0 0 4.2-4.2M12 14.5 7.8 10.3"/><path d="M4.5 16.5v2A2 2 0 0 0 6.5 20.5h11a2 2 0 0 0 2-2v-2"/></svg>
+            Download .html
+          </button>
+          <button class="btn btn-md" id="dlMd" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11m0 0 4.2-4.2M12 14.5 7.8 10.3"/><path d="M4.5 16.5v2A2 2 0 0 0 6.5 20.5h11a2 2 0 0 0 2-2v-2"/></svg>
+            Download .md
+          </button>
+        </div>
+        <p class="fine"><b>Starter template, not legal advice</b> — have it reviewed before you rely on it. <span class="lock">Nothing you type leaves this tab.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- --------------------------- monetisation ---------------------------- -->
+
+
+  <!-- -------------------------------- faq -------------------------------- -->
+  <section class="faq" id="faq">
+    <h2>Why a privacy policy page is not optional</h2>
+    <div class="faq-list">
+      <details open>
+        <summary>Does Google AdSense really require a privacy policy? <span class="pm">＋</span></summary>
+        <p><b>Yes.</b> Google's publisher policies require a privacy policy that is clearly linked on the site, names Google as a third-party vendor, discloses that Google uses cookies (including advertising cookies) to serve ads based on prior visits, and explains how visitors can opt out — for example through <b>Google Ads Settings</b> and <b>www.aboutads.info</b>. Sites without one are commonly rejected at review or later flagged, and a missing or vague policy is one of the usual reasons an AdSense application is turned down.</p>
+      </details>
+      <details>
+        <summary>Do the App Store and Google Play need one too? <span class="pm">＋</span></summary>
+        <p><b>Both do.</b> Apple's App Store Review Guidelines (5.1.1) require apps that collect user data to link a privacy policy from the App Store listing and to give the privacy details in App Store Connect; the link is also expected inside the app. Google Play requires a privacy policy URL for every app, and your Play <b>Data safety</b> answers must match what that policy says. A policy that contradicts the app's data practices gets apps rejected.</p>
+      </details>
+      <details>
+        <summary>I only run a small blog or a free micro-tool. Why bother? <span class="pm">＋</span></summary>
+        <p>Because almost every page collects <i>something</i>: analytics, ad cookies, affiliate clicks, or the email someone sends you. Under the GDPR, the UK GDPR and laws like California's CCPA/CPRA, you have to tell people what you collect and why, and give them a way to reach you. A one-page policy in the footer satisfies the browsers, the ad networks, the affiliate programmes and most app stores at once — and it is the first thing a lawyer or a buyer checks.</p>
+      </details>
+      <details>
+        <summary>Where do I put the policy once I have it? <span class="pm">＋</span></summary>
+        <p>Publish the downloaded <b>.html</b> at a stable address such as <b>/privacy</b> on your own domain, and link it from the footer of every page, from your app's settings screen, and in the App Store / Play listing. Never use a download link or a PDF as the public URL — reviewers and visitors need a normal page they can open and share. If you use a blog platform, paste the Markdown into a new post or page instead.</p>
+      </details>
+      <details>
+        <summary>Can I use this text as it is? <span class="pm">＋</span></summary>
+        <p>Treat it as a solid <b>starter</b>, not a finished legal document. It covers the common cases accurately, but the law that applies to you depends on where you and your visitors are, what you actually collect, and how long you keep it. Read the generated text, delete anything that is not true of your site, and have a lawyer check it if you handle payments, health data, or children's data. This generator is not a law firm and gives no legal advice.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>PolicyPad</b> — a single HTML file with no server, no tracking and no external requests. Everything is generated in your browser.<br>
+      Privacy policies depend on jurisdiction and on what your site really does; this is a template, not legal advice.</p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="text-align:center;padding:20px">This generator runs entirely in your browser with JavaScript. Please enable it to build your policy.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* -------------------------------- helpers ------------------------------- */
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function words(s) { return (String(s).match(/\S+/g) || []).length; }
+
+  function hostOf(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    u = u.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/^www\./i, '');
+    u = u.split(/[\/?#]/)[0];
+    return u.replace(/\s+/g, '');
+  }
+
+  function dateText(v) {
+    if (!v) return '[effective date]';
+    var p = String(v).split('-');
+    if (p.length !== 3) return v;
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    if (isNaN(d.getTime())) return v;
+    return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  }
+
+  function todayISO() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1), day = String(d.getDate());
+    return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m) + '-' + (day.length < 2 ? '0' + day : day);
+  }
+
+  function slug(s) {
+    var out = String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return out || 'your-site';
+  }
+
+  /* ------------------------------- countries ------------------------------ */
+  var COUNTRIES = [
+    { id: 'us',  label: 'United States', short: 'the United States', head: 'United States', us: true },
+    { id: 'cal', label: 'California (CCPA / CPRA)', short: 'California, United States', head: 'California', ccpa: true },
+    { id: 'eu',  label: 'European Union (GDPR)', short: 'the European Union', head: 'EU / EEA', gdpr: true, eu: true },
+    { id: 'uk',  label: 'United Kingdom (UK GDPR)', short: 'the United Kingdom', head: 'United Kingdom', gdpr: true, uk: true },
+    { id: 'kr',  label: 'South Korea (PIPA)', short: 'South Korea', head: 'South Korea', kr: true },
+    { id: 'au',  label: 'Australia (Privacy Act 1988)', short: 'Australia', head: 'Australia', au: true },
+    { id: 'can', label: 'Canada (PIPEDA)', short: 'Canada', head: 'Canada', ca: true },
+    { id: 'jp',  label: 'Japan (APPI)', short: 'Japan', head: 'Japan', jp: true },
+    { id: 'xx',  label: 'Other / not listed', short: '', head: '', none: true }
+  ];
+  function countryOf(id) {
+    for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i].id === id) return COUNTRIES[i];
+    return COUNTRIES[0];
+  }
+
+  /* ------------------------------ the policy ------------------------------ */
+  function P(t) { return t ? { p: t } : null; }
+  function UL(items) { items = (items || []).filter(Boolean); return items.length ? { ul: items } : null; }
+
+  function buildSections(d) {
+    var N = d.name || '[Website name]';
+    var H = d.host || '[your-site.com]';
+    var M = d.mail || '[contact email]';
+    var c = countryOf(d.country);
+    var g = d.adsense || d.analytics;
+    var thirdParty = d.adsense || d.analytics || d.affiliate || d.contact;
+    var cookieScope = d.cookies || d.adsense || d.analytics || d.affiliate;
+    var out = [];
+
+    function add(title, blocks) {
+      out.push({ title: title, blocks: (blocks || []).filter(Boolean) });
+    }
+
+    /* 1 -------------------------------------------------------------------- */
+    add('Who we are and what this policy covers', [
+      P(N + ' ("we", "us" or "our") runs ' + H + '. This policy explains what information we handle when you visit the site, contact us or use the tools on it, why we handle it, who we share it with, and what you can do about it.'),
+      P(c.short ? 'We are established in ' + c.short + ', and this policy is written with the law of that jurisdiction in mind.' : null),
+      P('By using ' + H + ' you accept the practices described here. If you do not agree with them, please stop using the site.')
+    ]);
+
+    /* 2 -------------------------------------------------------------------- */
+    var collectList = [];
+    if (d.ondevice) collectList.push('Content you enter in the tool — processed on your device only and never transmitted to us.');
+    if (d.contact) collectList.push('The name, email address and message you choose to send us through the contact form or by email.');
+    if (g) collectList.push('Technical data our analytics and advertising partners collect automatically: approximate location derived from your IP address, device and browser, referring page, pages viewed and time of visit.');
+    if (d.affiliate) collectList.push('Click identifiers set by affiliate networks when you follow a partner link.');
+    if (cookieScope) collectList.push('Cookie and local-storage identifiers stored in your browser (see the section on cookies below).');
+
+    add('Information we collect', [
+      P(d.ondevice ? 'The tools on this site are browser-based: the text, files and settings you work with are handled locally on your device. There is no upload request, no account and no server-side copy of what you enter.' : null),
+      P(d.contact ? 'If you write to us through the contact form or by email, we receive what you send: your name, your address and your message.' : null),
+      P(g ? 'When a page loads, our analytics and advertising partners may receive technical information such as your IP address (used by them to estimate your general area), device type, browser and language, the page you arrived from, the pages you open and the time of your visit.' : null),
+      P(collectList.length ? 'In practice, that means:' : 'Nothing beyond what your browser sends to load a page, and we do not build profiles from it.'),
+      UL(collectList),
+      P('We do not ask for, and do not want, sensitive information such as government ID numbers, health records, precise location or payment card details. Please do not send it to us in a message.')
+    ]);
+
+    /* 3 -------------------------------------------------------------------- */
+    if (cookieScope) {
+      var cookieList = [];
+      if (d.cookies) cookieList.push('Strictly necessary — needed to load the page and keep it secure. The site does not work properly without them.');
+      if (d.analytics) cookieList.push('Analytics — set by Google Analytics to count visits and see which pages are read.');
+      if (d.adsense) cookieList.push('Advertising — set by Google and its partners to limit repetition, measure performance and, where you have consented, personalise ads.');
+      if (d.affiliate) cookieList.push('Affiliate tracking — set by the partner network when you click a product link, usually lasting 30–90 days, so a later purchase can be credited to the link.');
+
+      add('Cookies and similar technologies', [
+        P('Cookies are small text files a website stores in your browser so it can remember things between page loads. Similar technologies include local storage and tracking pixels.'),
+        P(!d.cookies && (d.adsense || d.analytics || d.affiliate) ? 'The site itself does not set first-party cookies for its own purposes, but the third-party services described below may set their own when a page loads or when you click an ad or partner link.' : null),
+        P('The kinds of cookies you may encounter here are:'),
+        UL(cookieList),
+        P('You can delete or block cookies in your browser settings, and most browsers offer a private window that clears them when you close it. Blocking cookies can stop parts of the site or the embedded services from working as intended.'),
+        P((d.adsense || d.analytics) ? 'Where the law requires consent before non-essential cookies are set, we ask for it on your first visit, and you can withdraw that consent at any time through the notice shown on the site or by clearing the cookies in your browser.' : null)
+      ]);
+    }
+
+    /* 4 -------------------------------------------------------------------- */
+    if (d.adsense) {
+      add('Advertising and Google AdSense', [
+        P('We show advertisements through Google AdSense. Google, as a third-party vendor, uses cookies to serve ads on this site, including cookies that let it and its partners show ads based on your prior visits to this and other websites.'),
+        P('You can opt out of personalised advertising in Google Ads Settings (https://adssettings.google.com). You can also opt out of many third-party vendors\' use of cookies for personalised advertising at https://www.aboutads.info/choices or, in Europe, https://www.youronlinechoices.com. Opting out does not remove ads — it makes the ones you see less relevant to your interests.'),
+        P('We do not receive the personal data Google uses to choose ads. We only see aggregate performance reports, such as how many times an ad was shown. Google\'s own practices are described at https://policies.google.com/technologies/partner-sites.')
+      ]);
+    }
+
+    /* 5 -------------------------------------------------------------------- */
+    if (d.analytics) {
+      add('Analytics and Google Analytics', [
+        P('We use Google Analytics 4 to understand how the site is used so that we can improve it. It records things such as the pages you open, how long a visit lasts, the site you arrived from and your approximate location derived from your IP address.'),
+        P('Google Analytics 4 does not log or store individual IP addresses: it uses them to derive coarse location and then discards them. The reports we see are aggregated and do not identify you.'),
+        P('You can stop Google Analytics recognising you by installing the Google Analytics Opt-out Browser Add-on (https://tools.google.com/dlpage/gaoptout), or by blocking analytics cookies in your browser.')
+      ]);
+    }
+
+    /* 6 -------------------------------------------------------------------- */
+    if (d.affiliate) {
+      add('Affiliate links and commissions', [
+        P('Some links on this site are affiliate links. If you click one and then buy something, we may earn a commission. You pay the same price either way.'),
+        P('When you click an affiliate link, the partner network may set a cookie in your browser so that the sale can be attributed to this site. We do not see your payment details, and the merchant does not tell us who you are.'),
+        P('This disclosure follows the U.S. Federal Trade Commission\'s guidance on endorsements and testimonials (16 CFR Part 255) and comparable disclosure rules elsewhere. Recommendations are written independently and are never bought by a merchant.')
+      ]);
+    }
+
+    /* 7 -------------------------------------------------------------------- */
+    if (d.contact) {
+      add('Messages you send us', [
+        P('When you use the contact form or email ' + M + ', we receive your name, your address, your message and anything you attach.'),
+        P('We use it to answer you and to keep a record of the conversation. We keep messages for up to 24 months and then delete them, unless they are needed for an open dispute or to meet a legal obligation. We do not add you to a marketing list without asking, and we do not sell or rent contact details.'),
+        P('Messages pass through our email provider, which processes them on our behalf under its own terms.')
+      ]);
+    }
+
+    /* 8 -------------------------------------------------------------------- */
+    if (d.ondevice) {
+      add('How on-device processing works', [
+        P('The tools on this site run entirely in your browser. Anything you type, paste or open is handled locally by your device; nothing is uploaded, and there is no account and no server-side history of your use.'),
+        P('Your browser may keep small preferences in local storage so that a tool remembers your last settings. That data stays on your device, is not visible to us, and can be cleared at any time from your browser\'s settings.'),
+        P('Closing the tab ends the session. On a shared or public computer, clear the site data when you have finished.')
+      ]);
+    }
+
+    /* 9 -------------------------------------------------------------------- */
+    var shareList = [];
+    if (g) shareList.push('Google — advertising and analytics, as described above (https://policies.google.com/privacy).');
+    if (d.affiliate) shareList.push('Affiliate networks and merchants — only to attribute a sale when you follow a partner link.');
+    if (d.contact) shareList.push('Our email provider — to receive and store messages you send us.');
+    shareList.push('Our hosting provider — which serves the pages and keeps short-lived technical logs (IP address, time, page requested) for security and abuse prevention. These logs never contain anything you enter in a tool.');
+
+    add('Who we share information with', [
+      P('We do not sell personal information. We share as little as possible, and only with the providers that make the site work:'),
+      UL(shareList),
+      P('We may also disclose information where the law requires it, or where we believe in good faith that it is necessary to protect someone\'s safety or our legal rights. We do not disclose it for any other purpose.')
+    ]);
+
+    /* 10 ------------------------------------------------------------------- */
+    var keepList = [];
+    if (d.ondevice) keepList.push('Tool content — never stored by us; it exists only in your browser for the length of your session.');
+    if (d.contact) keepList.push('Contact messages — up to 24 months, then deleted.');
+    if (d.analytics) keepList.push('Analytics — reported only in aggregate; raw event data follows the retention setting configured for the Google Analytics property.');
+    if (d.adsense || d.affiliate) keepList.push('Advertising and affiliate identifiers — held by Google and the partner networks under their own retention rules, not by us.');
+
+    add('How long we keep information', [
+      P('We keep personal information only as long as we need it for the purpose we collected it for, or as long as the law requires.'),
+      UL(keepList),
+      P('When information is no longer needed, we delete it or make it anonymous.')
+    ]);
+
+    /* 11 ------------------------------------------------------------------- */
+    var gdprItems = [
+      'See a copy of the personal data we hold about you, and know how it is used.',
+      'Have inaccurate data corrected, and have data deleted where there is no good reason for us to keep it.',
+      'Restrict or object to processing, including processing based on our legitimate interests.',
+      'Receive your data in a portable format, and withdraw consent at any time without affecting processing already carried out.',
+      'Complain to your local data protection authority — in the UK, the Information Commissioner\'s Office (https://ico.org.uk).'
+    ];
+    var ccpaItems = [
+      'Know what personal information is collected, sold, shared or disclosed, and to whom, and request a copy of it.',
+      'Ask us to correct inaccurate information or delete it, and to limit the use of sensitive personal information.',
+      'Opt out of the sale or sharing of personal information — we do not sell personal information, and we do not share it for cross-context behavioural advertising beyond the Google services described above.',
+      'Not be discriminated against for exercising any of these rights, and use an authorised agent to make a request for you.'
+    ];
+    var krItems = [
+      'Be told what personal information we hold and how it is processed.',
+      'Have it corrected or deleted, and ask us to suspend its processing.',
+      'Withdraw consent you have given, without penalty.'
+    ];
+    var auItems = [
+      'Ask for access to the personal information we hold about you.',
+      'Ask us to correct information that is inaccurate, out of date or misleading.',
+      'Complain about how we have handled your information.'
+    ];
+    var caItems = [
+      'Access the personal information we hold about you.',
+      'Ask for corrections to it.',
+      'Challenge our compliance with PIPEDA, and complain to the Privacy Commissioner if we do not resolve it.'
+    ];
+    var jpItems = [
+      'Request disclosure of your retained personal data.',
+      'Request correction, addition or deletion where the content is inaccurate.',
+      'Request suspension of use or deletion where we have handled it outside the law.'
+    ];
+
+    var rightsBlocks = [
+      P('Depending on where you live, you have rights over the personal information we hold about you. To use any of them, email ' + M + '. We may need to confirm your identity first, and we answer within the period the law allows.')
+    ];
+    if (c.gdpr) {
+      rightsBlocks.push(P('If you are in the European Economic Area, the United Kingdom or Switzerland, you have the right to:'));
+      rightsBlocks.push(UL(gdprItems));
+      rightsBlocks.push(P('You can also lodge a complaint with the data protection authority in your country of residence — you do not have to speak to us first, though we would like the chance to fix the problem.'));
+    } else if (c.ccpa) {
+      rightsBlocks.push(P('If you are a California resident, the CCPA and CPRA give you the right to:'));
+      rightsBlocks.push(UL(ccpaItems));
+      rightsBlocks.push(P('You can make a request, or have an authorised agent make one for you, by emailing ' + M + '. We respond within 45 days, and we may ask for information to verify your identity first.'));
+    } else if (c.kr) {
+      rightsBlocks.push(P('South Korea\'s Personal Information Protection Act (PIPA) gives you the right to:'));
+      rightsBlocks.push(UL(krItems));
+      rightsBlocks.push(P('We handle an inspection request within the period the Act sets, generally 10 days. You may also raise a complaint with the Personal Information Protection Commission (https://www.privacy.go.kr).'));
+    } else if (c.au) {
+      rightsBlocks.push(P('Under the Australian Privacy Act 1988 and the Australian Privacy Principles (APPs) you may:'));
+      rightsBlocks.push(UL(auItems));
+      rightsBlocks.push(P('If you are not satisfied with our answer you can complain to the Office of the Australian Information Commissioner (https://www.oaic.gov.au).'));
+    } else if (c.ca) {
+      rightsBlocks.push(P('Under Canada\'s Personal Information Protection and Electronic Documents Act (PIPEDA) you may:'));
+      rightsBlocks.push(UL(caItems));
+      rightsBlocks.push(P('You can also contact the Office of the Privacy Commissioner of Canada (https://www.priv.gc.ca).'));
+    } else if (c.jp) {
+      rightsBlocks.push(P('Under Japan\'s Act on the Protection of Personal Information (APPI) you may:'));
+      rightsBlocks.push(UL(jpItems));
+      rightsBlocks.push(P('You can also consult the Personal Information Protection Commission of Japan (https://www.ppc.go.jp).'));
+    } else if (c.none) {
+      rightsBlocks.push(P('If the law where you live gives you rights that are not listed here, tell us what you need and we will do what the law requires.'));
+    }
+    if (c.gdpr) {
+      rightsBlocks.push(P('Our legal bases for processing are consent for advertising and non-essential cookies, our legitimate interests in keeping the site secure and understanding aggregate usage, and legal obligation where we must keep records.'));
+    } else if (c.us) {
+      rightsBlocks.push(P('If you are in the United States, state privacy laws may give you rights of access, correction, deletion and opt-out. We honour those requests for residents of states that grant them.'));
+    }
+
+    add('Your privacy rights' + (c.head ? ' — ' + c.head : ''), rightsBlocks);
+
+    /* 12 ------------------------------------------------------------------- */
+    var childBlocks = [
+      P('This site is not directed at children, and we do not knowingly collect personal information from anyone under 13 — or under 16 where local law sets that age, as in some EU member states.')
+    ];
+    if (d.coppa) {
+      childBlocks.push(P('In line with the U.S. Children\'s Online Privacy Protection Act (COPPA), we do not collect, use or disclose personal information from children under 13, we do not condition use of the site on a child providing more information than is reasonably necessary, and we do not allow children to make personal information publicly available.'));
+      childBlocks.push(P('A parent or guardian who believes we hold a child\'s information can email ' + M + ', and we will review and delete it promptly.'));
+    } else {
+      childBlocks.push(P('If you believe a child has given us personal information, email ' + M + ' and we will delete it promptly.'));
+    }
+    add('Children\'s privacy', childBlocks);
+
+    /* 13 ------------------------------------------------------------------- */
+    if (thirdParty) {
+      add('Where your information is processed', [
+        P('Some of our providers, including Google, process data in the United States and other countries, so your information may be handled outside the country you live in.'),
+        P('Where personal data leaves the European Economic Area, the United Kingdom or Switzerland, the transfer relies on safeguards such as the European Commission\'s Standard Contractual Clauses, or the EU–US Data Privacy Framework where the recipient is certified under it.')
+      ]);
+    }
+
+    /* 14 ------------------------------------------------------------------- */
+    add('Changes to this policy', [
+      P('We may update this policy when the tools on the site change or when the law changes. The effective date at the top of the page is the date of the latest version.'),
+      P('If a change significantly affects how we handle your information, we will point it out on the site before it takes effect. Continuing to use the site after a change means the updated policy applies.')
+    ]);
+
+    /* 15 ------------------------------------------------------------------- */
+    add('Contact us', [
+      P('Questions, requests or complaints about this policy or your information: email ' + M + '. We read every message and reply as quickly as we can.'),
+      P('If you are in the European Economic Area or the United Kingdom, you also have the right to complain to your local data protection authority.')
+    ]);
+
+    return out;
+  }
+
+  /* ------------------------------- renderers ------------------------------ */
+  function linkify(htmlEscaped) {
+    return htmlEscaped.replace(/(https?:\/\/[^\s<)]+)/g, function (u) {
+      return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>';
+    });
+  }
+
+  function previewHtml(d, sections) {
+    var h = '<h1>Privacy Policy</h1>' +
+      '<p class="lead"><b>' + esc(d.name || '[Website name]') + '</b>' +
+      (d.host ? ' · ' + esc(d.host) : ' · [your-site.com]') + '</p>' +
+      '<p class="eff">Effective ' + esc(d.dateText) + '</p><hr>';
+    sections.forEach(function (s, i) {
+      h += '<h2>' + (i + 1) + '. ' + esc(s.title) + '</h2>';
+      s.blocks.forEach(function (b) {
+        if (b.p) h += '<p>' + linkify(esc(b.p)) + '</p>';
+        else if (b.ul) h += '<ul>' + b.ul.map(function (x) { return '<li>' + linkify(esc(x)) + '</li>'; }).join('') + '</ul>';
+      });
+    });
+    return h.replace(/\[([^\[\]]{2,46})\]/g, function (m, inner) {
+      return '<mark>[' + inner + ']</mark>';
+    });
+  }
+
+  function bodyHtml(sections) {
+    return sections.map(function (s, i) {
+      var h = '<h2>' + (i + 1) + '. ' + esc(s.title) + '</h2>';
+      s.blocks.forEach(function (b) {
+        if (b.p) h += '\n<p>' + linkify(esc(b.p)) + '</p>';
+        else if (b.ul) h += '\n<ul>\n' + b.ul.map(function (x) { return '  <li>' + linkify(esc(x)) + '</li>'; }).join('\n') + '\n</ul>';
+      });
+      return h;
+    }).join('\n\n');
+  }
+
+  function docHtml(d, sections) {
+    var N = esc(d.name || 'Your Site');
+    var title = 'Privacy Policy — ' + N;
+    return '<!DOCTYPE html>\n' +
+'<html lang="en">\n' +
+'<head>\n' +
+'<meta charset="utf-8">\n' +
+'<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+'<title>' + title + '</title>\n' +
+'<meta name="description" content="How ' + N + ' collects, uses and protects information. Effective ' + esc(d.dateText) + '.">\n' +
+'<style>\n' +
+'  :root{color-scheme:light}\n' +
+'  *{box-sizing:border-box}\n' +
+'  body{margin:0;background:#fff;color:#1f2937;font:16px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}\n' +
+'  main{max-width:48rem;margin:0 auto;padding:48px 20px 80px}\n' +
+'  h1{font-size:2rem;line-height:1.2;letter-spacing:-.02em;margin:0 0 .45rem;color:#0f172a}\n' +
+'  .lead{margin:0 0 .2rem;color:#64748b;font-size:.95rem}\n' +
+'  .lead b{color:#0f172a}\n' +
+'  .eff{margin:0 0 1.4rem;color:#64748b;font-size:.88rem}\n' +
+'  hr{border:0;border-top:1px solid #e5e9f0;margin:0 0 1.5rem}\n' +
+'  h2{font-size:1.06rem;margin:2rem 0 .55rem;color:#0f172a;letter-spacing:-.01em}\n' +
+'  p{margin:0 0 .85rem}\n' +
+'  ul{margin:0 0 1rem;padding-left:1.2rem}\n' +
+'  li{margin:0 0 .38rem}\n' +
+'  a{color:#1d4ed8;text-decoration:none;border-bottom:1px solid rgba(29,78,216,.3)}\n' +
+'  a:hover{border-bottom-color:#1d4ed8}\n' +
+'  @media print{main{max-width:none;padding:0}h2{page-break-after:avoid}}\n' +
+'</style>\n' +
+'</head>\n' +
+'<body>\n' +
+'<main>\n' +
+'<h1>Privacy Policy</h1>\n' +
+'<p class="lead"><b>' + N + '</b>' + (d.host ? ' · ' + esc(d.host) : '') + '</p>\n' +
+'<p class="eff">Effective date: ' + esc(d.dateText) + '</p>\n' +
+'<hr>\n' +
+bodyHtml(sections) + '\n' +
+'</main>\n' +
+'</body>\n' +
+'</html>\n';
+  }
+
+  function docMd(d, sections) {
+    var N = d.name || 'Your Site';
+    var lines = ['# Privacy Policy', '', '**' + N + '**' + (d.host ? ' — ' + d.host : ''), 'Effective date: ' + d.dateText, '', '---', ''];
+    sections.forEach(function (s, i) {
+      lines.push('## ' + (i + 1) + '. ' + s.title, '');
+      s.blocks.forEach(function (b) {
+        if (b.p) lines.push(b.p, '');
+        else if (b.ul) { b.ul.forEach(function (x) { lines.push('- ' + x); }); lines.push(''); }
+      });
+    });
+    return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+  }
+
+  /* -------------------------------- state --------------------------------- */
+  function snapshot() {
+    var d = {
+      name: $('fName').value.trim(),
+      url: $('fUrl').value.trim(),
+      mail: $('fMail').value.trim(),
+      country: $('fCountry').value,
+      date: $('fDate').value,
+      ondevice: $('cOnDevice').checked,
+      adsense: $('cAdsense').checked,
+      analytics: $('cAnalytics').checked,
+      affiliate: $('cAffiliate').checked,
+      cookies: $('cCookies').checked,
+      contact: $('cContact').checked,
+      coppa: $('cCoppa').checked
+    };
+    d.host = hostOf(d.url);
+    d.dateText = dateText(d.date);
+    return d;
+  }
+
+  var current = { d: null, html: '', md: '', sections: [] };
+
+  function render() {
+    var d = snapshot();
+    var sections = buildSections(d);
+    var html = docHtml(d, sections);
+    var md = docMd(d, sections);
+
+    var sc = $('docScroll');
+    var top = sc.scrollTop;
+    $('paper').innerHTML = previewHtml(d, sections);
+    sc.scrollTop = top;
+    $('codeHtml').textContent = html;
+    $('codeMd').textContent = md;
+
+    var wc = 0;
+    sections.forEach(function (s) {
+      wc += words(s.title);
+      s.blocks.forEach(function (b) {
+        if (b.p) wc += words(b.p);
+        else if (b.ul) b.ul.forEach(function (x) { wc += words(x); });
+      });
+    });
+
+    $('pillSections').textContent = sections.length + ' sections';
+    $('pillWords').textContent = wc.toLocaleString('en-US') + ' words';
+
+    var missing = [];
+    if (!d.name) missing.push('name');
+    if (!d.url) missing.push('URL');
+    if (!d.mail) missing.push('email');
+    if (!d.date) missing.push('date');
+    var ready = $('pillReady');
+    if (missing.length) {
+      ready.className = 'pill warn';
+      ready.textContent = '⚠ ' + missing.length + ' detail' + (missing.length > 1 ? 's' : '') + ' missing';
+      ready.title = 'Still empty: ' + missing.join(', ');
+    } else {
+      ready.className = 'pill ok';
+      ready.textContent = '✓ All details filled';
+      ready.title = '';
+    }
+
+    current = { d: d, html: html, md: md, sections: sections };
+  }
+
+  /* --------------------------------- tabs --------------------------------- */
+  function setView(v) {
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-view') === v;
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      tabs[i].tabIndex = on ? 0 : -1;
+    }
+    $('docScroll').hidden = v !== 'preview';
+    $('viewHtml').hidden = v !== 'html';
+    $('viewMd').hidden = v !== 'md';
+    $('viewHtml').parentNode.classList.toggle('code-on', v !== 'preview');
+    $('copyHtml').classList.toggle('is-target', v === 'html');
+    $('copyMd').classList.toggle('is-target', v === 'md');
+  }
+
+  /* --------------------------------- toast -------------------------------- */
+  var toastEl = $('toast'), toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2100);
+  }
+
+  /* -------------------------------- clipboard ------------------------------ */
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+
+  function copyText(text, label) {
+    return new Promise(function (resolve) {
+      var done = function (ok) {
+        if (ok) toast(label + ' copied — paste it wherever you publish');
+        else toast('Copy blocked here — open the ' + label + ' tab and select the text');
+        resolve(ok);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+      } else {
+        done(fallbackCopy(text));
+      }
+    });
+  }
+
+  /* -------------------------------- download ------------------------------- */
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    toast('Downloaded ' + name);
+  }
+
+  /* -------------------------------- wiring --------------------------------- */
+  var live = ['fName', 'fUrl', 'fMail', 'fDate'];
+  live.forEach(function (id) { $(id).addEventListener('input', render); });
+  $('fCountry').addEventListener('change', render);
+  ['cOnDevice', 'cAdsense', 'cAnalytics', 'cAffiliate', 'cCookies', 'cContact', 'cCoppa'].forEach(function (id) {
+    $(id).addEventListener('change', render);
+  });
+
+  document.querySelectorAll('.tab').forEach(function (b) {
+    b.addEventListener('click', function () { setView(b.getAttribute('data-view')); });
+  });
+  document.querySelector('.tabs').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+    var i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    n.focus();
+    setView(n.getAttribute('data-view'));
+  });
+
+  $('copyHtml').addEventListener('click', function () { copyText(current.html, 'HTML'); });
+  $('copyMd').addEventListener('click', function () { copyText(current.md, 'Markdown'); });
+  $('dlHtml').addEventListener('click', function () {
+    download('privacy-policy-' + slug(current.d.name) + '.html', current.html, 'text/html;charset=utf-8');
+  });
+  $('dlMd').addEventListener('click', function () {
+    download('privacy-policy-' + slug(current.d.name) + '.md', current.md, 'text/markdown;charset=utf-8');
+  });
+
+  $('btnReset').addEventListener('click', function () {
+    $('fName').value = ''; $('fUrl').value = ''; $('fMail').value = '';
+    $('fDate').value = todayISO();
+    ['cOnDevice', 'cAdsense', 'cAnalytics', 'cAffiliate', 'cCookies', 'cContact', 'cCoppa'].forEach(function (id) {
+      $(id).checked = false;
+    });
+    $('fName').focus();
+    render();
+    toast('Cleared — the preview now shows what is still missing');
+  });
+
+  /* --------------------------------- boot --------------------------------- */
+  COUNTRIES.forEach(function (c) {
+    var o = document.createElement('option');
+    o.value = c.id;
+    o.textContent = c.label;
+    if (c.id === 'us') o.selected = true;
+    $('fCountry').appendChild(o);
+  });
+  $('fDate').value = todayISO();
+  setView('preview');
+  render();
+
+  /* hook for automated checks */
+  window.PolicyPad = {
+    render: render,
+    setView: setView,
+    snapshot: snapshot,
+    build: function () { return current; },
+    copy: copyText
+  };
+})();
+</script>
+</body>
+</html>

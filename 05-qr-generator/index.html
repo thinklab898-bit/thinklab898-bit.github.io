@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PureQR — Free QR Code Generator That Never Expires (No Sign-up)</title>
+<meta name="description" content="Generate a permanent QR code for a link, Wi-Fi network, text or email — right in your browser. No account, no redirect server, no tracking. Download crisp SVG or 1000 × 1000 PNG.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/05-qr-generator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="PureQR — Free QR Code Generator That Never Expires (No Sign-up)">
+<meta property="og:description" content="Generate a permanent QR code for a link, Wi-Fi network, text or email — right in your browser. No account, no redirect server, no tracking. Download crisp SVG or 1000 × 1000 PNG.">
+<meta property="og:url" content="https://thinklab898-bit.github.io/05-qr-generator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='white'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232563eb'/%3E%3Cg fill='%23fff'%3E%3Crect x='5' y='5' width='6' height='6' rx='1'/%3E%3Crect x='13' y='5' width='6' height='6' rx='1'/%3E%3Crect x='5' y='13' width='6' height='6' rx='1'/%3E%3Crect x='13' y='13' width='3' height='3'/%3E%3Crect x='13' y='18' width='3' height='1.6'/%3E%3Crect x='18' y='13' width='1.6' height='3'/%3E%3Crect x='18' y='18' width='1.6' height='1.6'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#4a5a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --warn:#b45309; --warn-bg:#fff8eb; --warn-line:#f3dfb7;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(14,165,164,.10), transparent 70%);
+  }
+  .wrap{width:min(1160px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dd,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.88); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:68px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:18px 0 12px; text-align:center}
+  .hero h1{
+    font-size:clamp(25px,3.2vw,39px); line-height:1.14; letter-spacing:-1.1px;
+    font-weight:800; margin-bottom:12px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#0f9d9c 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:620px; margin-inline:auto; color:var(--ink2); font-size:15px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:15px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:5px 11px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr); gap:20px; align-items:stretch}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden;
+    display:flex; flex-direction:column; min-width:0;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:13px 16px; border-bottom:1px solid var(--line); background:#fff;
+  }
+  .step{display:flex; align-items:center; gap:9px; min-width:0}
+  .step .num{
+    width:21px; height:21px; border-radius:7px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:11px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:12px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+  .step-sub{font-size:11.5px; color:var(--ink3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .vbadge{
+    display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:800; letter-spacing:.04em;
+    text-transform:uppercase; color:#0d5c42; background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:3px 8px; border-radius:999px; white-space:nowrap;
+  }
+
+  /* --------------------------------- tabs ---------------------------------- */
+  .tabs{
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px;
+    margin:14px 16px 0; padding:4px; background:#f1f5fb; border:1px solid var(--line); border-radius:12px;
+  }
+  .tab{
+    cursor:pointer; border:0; background:transparent; color:#5b6b82;
+    border-radius:9px; padding:8px 4px; font-size:12.5px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap;
+    transition:.15s ease;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{
+    background:#fff; color:var(--brand-d); box-shadow:0 1px 2px rgba(15,23,42,.08), 0 2px 8px -4px rgba(15,23,42,.25);
+  }
+  .tab svg{width:13px; height:13px; flex:0 0 auto}
+  .tab:focus-visible{outline:2px solid #93b4fb; outline-offset:1px}
+
+  /* -------------------------------- fields --------------------------------- */
+  .pane{padding:14px 16px 4px; display:grid; gap:11px}
+  .pane[hidden]{display:none}
+  .field{display:grid; gap:5px; min-width:0}
+  .field > label{font-size:11.5px; font-weight:750; letter-spacing:.04em; text-transform:uppercase; color:#6b7a90}
+  .field .row2{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px}
+  input[type=text],input[type=password],input[type=email],textarea,select{
+    width:100%; min-width:0; font:inherit; font-size:13.5px; color:var(--ink);
+    background:#fff; border:1px solid var(--line2); border-radius:10px; padding:9px 11px;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input::placeholder,textarea::placeholder{color:#a9b4c3}
+  input:focus,textarea:focus,select:focus{
+    outline:0; border-color:#93b4fb; box-shadow:0 0 0 3px rgba(37,99,235,.13);
+  }
+  textarea{resize:vertical; min-height:86px; line-height:1.5}
+  select{
+    appearance:none; -webkit-appearance:none; padding-right:30px; cursor:pointer;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7a90' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 9px center; background-size:14px;
+  }
+  .hint{font-size:11.5px; color:var(--ink3); margin:0; line-height:1.45}
+  .hint b{color:#4a5a6e; font-weight:700}
+
+  /* ------------------------------- sections -------------------------------- */
+  .sec{border-top:1px solid var(--line); margin-top:14px; padding:13px 16px 15px}
+  .sec-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px}
+  .sec-head h3{font-size:11.5px; letter-spacing:.085em; text-transform:uppercase; font-weight:750; color:#64748b}
+  .sec-head span{font-size:11px; color:var(--ink3)}
+
+  .colors{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px}
+  .color-field{
+    display:flex; align-items:center; gap:9px; padding:7px 9px;
+    border:1px solid var(--line2); border-radius:11px; background:#fff; min-width:0;
+  }
+  .color-field label{font-size:12px; font-weight:700; color:#42536a; flex:1 1 auto; min-width:0}
+  .color-field code{font-size:11px; color:#8593a6; letter-spacing:.02em}
+  .color-field input[type=color]{
+    -webkit-appearance:none; appearance:none; width:30px; height:30px; padding:0; flex:0 0 auto;
+    border:1px solid rgba(15,23,42,.18); border-radius:8px; background:transparent; cursor:pointer;
+  }
+  input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+  input[type=color]::-webkit-color-swatch{border:0; border-radius:7px}
+  input[type=color]::-moz-color-swatch{border:0; border-radius:7px}
+
+  .swatches{display:flex; align-items:center; gap:7px; margin-top:9px; flex-wrap:wrap}
+  .swatches .sl{font-size:11px; color:var(--ink3); font-weight:650; margin-right:2px}
+  .sw{
+    width:22px; height:22px; border-radius:50%; border:2px solid #fff; cursor:pointer; padding:0;
+    box-shadow:0 0 0 1px rgba(15,23,42,.16); transition:transform .12s;
+  }
+  .sw:hover{transform:scale(1.1)}
+  .sw:focus-visible{outline:2px solid #93b4fb; outline-offset:2px}
+
+  .seg{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; padding:4px;
+       background:#f1f5fb; border:1px solid var(--line); border-radius:12px}
+  .seg button{
+    cursor:pointer; border:0; background:transparent; border-radius:9px; padding:7px 2px;
+    display:flex; flex-direction:column; align-items:center; gap:1px; line-height:1.2; transition:.15s;
+  }
+  .seg button b{font-size:13px; font-weight:800; color:#48576d}
+  .seg button span{font-size:10px; color:#94a3b8; font-weight:600}
+  .seg button[aria-pressed="true"]{background:#fff; box-shadow:0 1px 2px rgba(15,23,42,.08), 0 2px 8px -4px rgba(15,23,42,.25)}
+  .seg button[aria-pressed="true"] b{color:var(--brand-d)}
+  .seg button[aria-pressed="true"] span{color:#5b7fc7}
+
+  .toggle-row{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px}
+  .toggle-row .tl{font-size:12.5px; font-weight:700; color:#3b4b61; display:block}
+  .toggle-row .ts{font-size:11px; color:var(--ink3); display:block; line-height:1.4}
+  .switch{position:relative; display:inline-block; width:40px; height:23px; flex:0 0 auto}
+  .switch input{position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer}
+  .switch .track{
+    position:absolute; inset:0; border-radius:999px; background:#d4dce8; transition:.18s;
+    box-shadow:inset 0 1px 2px rgba(15,23,42,.12); pointer-events:none;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:3px; left:3px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(15,23,42,.3); transition:.18s;
+  }
+  .switch input:checked + .track{background:var(--brand)}
+  .switch input:checked + .track::after{transform:translateX(17px)}
+  .switch input:focus-visible + .track{outline:2px solid #93b4fb; outline-offset:2px}
+
+  .tips{list-style:none; margin:0; padding:0; display:grid; gap:9px}
+  .tips li{display:flex; align-items:flex-start; gap:9px; font-size:12px; color:#5b6b82; line-height:1.45}
+  .tips li svg{width:15px; height:15px; flex:0 0 auto; margin-top:1px; color:#3b7bf6}
+  .tips b{color:#2f3f55; font-weight:750}
+
+  /* -------------------------------- preview -------------------------------- */
+  .stage{
+    position:relative; flex:1 1 auto; min-height:310px; padding:16px 18px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; overflow:hidden;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(15,23,42,.055) 1px, transparent 0) 0 0/16px 16px,
+      linear-gradient(180deg,#eff4fb,#e5ecf6);
+  }
+  .qr-card{
+    background:#fff; border-radius:14px; padding:13px;
+    box-shadow:0 2px 4px rgba(15,23,42,.05), 0 18px 34px -20px rgba(15,23,42,.45);
+    width:min(292px, 100%);
+  }
+  .qr-card svg{display:block; width:100%; height:auto; border-radius:3px}
+  .qr-card.invalid{display:grid; place-items:center; min-height:220px; text-align:center; padding:22px}
+  .qr-empty{font-size:12.5px; color:var(--ink3); line-height:1.5}
+  .qr-empty b{display:block; font-size:13.5px; color:#4a5a6e; margin-bottom:4px}
+  .scan-hint{
+    display:inline-flex; align-items:center; gap:7px; font-size:11.5px; color:#5b6b82; font-weight:600;
+    background:rgba(255,255,255,.85); border:1px solid #dbe3ee; padding:5px 11px; border-radius:999px;
+  }
+  .scan-hint svg{width:13px; height:13px}
+
+  .preview-meta{display:flex; flex-wrap:wrap; gap:6px; padding:11px 16px; border-top:1px solid var(--line); background:#fcfdff}
+  .mchip{
+    display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; color:#42536a;
+    background:#f3f6fb; border:1px solid #e4eaf3; border-radius:7px; padding:3px 8px; white-space:nowrap;
+  }
+  .mchip b{font-weight:800; color:#0f172a}
+  .encoded{
+    display:flex; align-items:baseline; gap:8px; padding:0 16px 10px; background:#fcfdff; min-width:0;
+  }
+  .encoded .k{font-size:10px; letter-spacing:.07em; text-transform:uppercase; font-weight:800; color:#94a3b8; flex:0 0 auto}
+  .encoded code{
+    font-size:11px; color:#5b6b82; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    background:#f5f8fc; border:1px solid #e7edf5; border-radius:6px; padding:2px 6px; min-width:0; flex:1 1 auto;
+  }
+
+  .note{
+    display:none; align-items:flex-start; gap:8px; margin:0 16px 12px;
+    font-size:11.5px; line-height:1.45; color:var(--warn); background:var(--warn-bg);
+    border:1px solid var(--warn-line); border-radius:10px; padding:8px 10px;
+  }
+  .note.on{display:flex}
+  .note svg{width:14px; height:14px; flex:0 0 auto; margin-top:1px}
+
+  .actions{padding:11px 16px 12px; border-top:1px solid var(--line); background:#fff; display:grid; gap:8px}
+  .btn-download{
+    width:100%; justify-content:center; gap:9px; padding:13px 16px; border:0; border-radius:12px;
+    background:linear-gradient(135deg,#2563eb,#1b46c2); color:#fff; font-size:14.5px; font-weight:800; letter-spacing:-.1px;
+    display:inline-flex; align-items:center; cursor:pointer;
+    box-shadow:0 12px 24px -12px rgba(29,78,216,.9), inset 0 1px 0 rgba(255,255,255,.22);
+    transition:.16s ease;
+  }
+  .btn-download:hover:not(:disabled){transform:translateY(-1px); box-shadow:0 16px 30px -12px rgba(29,78,216,.95)}
+  .btn-download:disabled{opacity:.45; cursor:not-allowed; box-shadow:none; background:linear-gradient(135deg,#94a3b8,#7c8ba1)}
+  .btn-download svg{width:17px; height:17px}
+  .btn-svg{
+    width:100%; justify-content:center; gap:8px; padding:11px 16px; cursor:pointer;
+    border:1px solid #cbdcff; border-radius:12px; color:var(--brand-d); background:linear-gradient(180deg,#f8fbff,#eef5ff);
+    font-size:13px; font-weight:800; display:inline-flex; align-items:center; transition:.15s;
+  }
+  .btn-svg:hover:not(:disabled){border-color:#9fc0ff}
+  .btn-svg:disabled{opacity:.45; cursor:not-allowed}
+  .btn-svg svg{width:15px; height:15px}
+  .fine{margin-top:1px; font-size:11px; color:var(--ink3); text-align:center; line-height:1.5}
+
+  /* ------------------------------- monetisation ---------------------------- */
+  .support{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:20px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:13px 15px; border-radius:15px; border:1px solid var(--line); background:#fff;
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#cfdaea}
+  .sup-ico{
+    width:38px; height:38px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center; font-size:18px;
+  }
+  .sup-coffee .sup-ico{background:#fff6e8; border:1px solid #f7e3c3}
+  .sup-mail{background:linear-gradient(180deg,#ffffff,#f7fbff); border-color:#d8e8f7}
+  .sup-mail .sup-ico{background:#eaf6ff; border:1px solid #cfe8fb}
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.5px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.5px; color:var(--ink3)}
+  .sup-cta{
+    font-size:12px; font-weight:800; color:var(--brand-d); white-space:nowrap;
+    padding:7px 11px; border-radius:9px; background:#f1f6ff; border:1px solid #dbe8ff;
+  }
+  .sup-coffee .sup-cta{color:#8a5a00; background:#fff8ec; border-color:#f3e2c4}
+  .slot{
+    position:absolute; top:-7px; right:12px; font-size:9px; font-weight:800; letter-spacing:.07em;
+    text-transform:uppercase; color:#64748b; background:#eef2f8; border:1px solid #e1e7f0;
+    padding:1px 6px; border-radius:5px;
+  }
+
+  .adslot{position:relative; margin-top:14px; border:1px dashed #cbd6e5; border-radius:14px; background:rgba(255,255,255,.6); padding:9px}
+  .adlabel{
+    position:absolute; top:-8px; left:14px; font-size:9px; letter-spacing:.12em; text-transform:uppercase;
+    font-weight:800; color:#94a3b8; background:var(--bg); padding:0 6px;
+  }
+  .adbox{
+    height:90px; border-radius:9px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    background:repeating-linear-gradient(135deg,rgba(148,163,184,.08) 0 12px,rgba(148,163,184,.02) 12px 24px);
+    color:#94a3b8; text-align:center;
+  }
+  .adbox b{font-size:12px; letter-spacing:.06em; font-weight:800; color:#8794a7}
+  .adbox small{font-size:10.5px}
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:34px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:12px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details{border-top:1px solid var(--line)}
+  details:first-child{border-top:0}
+  summary{
+    cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:14px 16px; font-size:14px; font-weight:700; letter-spacing:-.1px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary .pm{color:var(--brand); font-weight:800; font-size:16px; line-height:1; transition:transform .18s}
+  details[open] summary .pm{transform:rotate(45deg)}
+  details p{padding:0 16px 15px; color:var(--ink2); font-size:13.5px; max-width:88ch}
+  details p b{color:var(--ink); font-weight:700}
+  details p + p{margin-top:-3px}
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{margin:38px 0 30px; padding-top:18px; border-top:1px solid var(--line)}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .foot p{font-size:11.5px; color:var(--ink3); max-width:640px; line-height:1.6}
+  .foot p b{color:#4a5a6e}
+  .foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+  .foot nav a{text-decoration:none}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px); z-index:60;
+    background:#0f172a; color:#fff; font-size:13px; font-weight:650; padding:10px 16px; border-radius:11px;
+    box-shadow:0 14px 30px -14px rgba(15,23,42,.8); opacity:0; pointer-events:none; transition:.22s ease;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1000px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+    .stage{min-height:0}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 28px)}
+    .hero{padding:18px 0 14px}
+    .support{grid-template-columns:1fr}
+    .faq{margin-top:26px}
+    .foot{flex-direction:column; gap:12px}
+  }
+  @media (max-width:480px){
+    .brand-txt em{display:none}
+    .trust{padding:6px 10px; font-size:11px}
+    .trust .long{display:none}
+    .tabs{margin:12px 12px 0}
+    .tab{font-size:11.5px; padding:8px 2px}
+    .tab svg{display:none}
+    .pane{padding:12px 12px 4px}
+    .sec{padding:12px 12px 14px}
+    .preview-meta,.encoded{padding-left:12px; padding-right:12px}
+    .actions{padding:11px 12px 13px}
+    .note{margin-left:12px; margin-right:12px}
+    .colors{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:420px){
+    .sec-head span{display:none}
+    .qr-card{padding:11px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important; animation:none !important}}
+
+  /* --------------------------- unified site chrome -------------------------- */
+  .hub{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:#4a5a6e; text-decoration:none; padding:7px 12px; border:1px solid var(--line2,#d7e0ec);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease}
+  .hub:hover{color:var(--brand-d,#1d4ed8); border-color:#cfdaea}
+  .foot .disc{color:#8794a7}
+  .slot, .sup-tag{top:-9px; padding:2px 7px; border-radius:6px; background:#fff;
+    border:1px solid var(--line2,#d7e0ec); color:#64748b; letter-spacing:.08em; z-index:1}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool" aria-label="PureQR · Permanent QR Code Generator">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.4"/><path d="M14 14h2.2v2.2H14zM18.6 14H21v2.2M14 18.6v2.4h2.2M18.6 18.6H21V21"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>PureQR</strong>
+        <em>Permanent QR Code Generator</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>100% On-Device</b><span class="long"> · Never expires, no tracking</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>QR codes that <span>never expire.</span></h1>
+    <p>Type a link, Wi-Fi network or message and download a permanent code — encoded right here in your browser. No account, no redirect server, no watermark.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> Static &amp; permanent</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+      <span class="chip"><i>✓</i> SVG + 1000 px PNG</span>
+      <span class="chip"><i>✓</i> Free, no sign-up</span>
+    </div>
+  </section>
+
+  <section class="tool-grid" id="tool">
+
+    <!-- ------------------------------- editor ------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step"><span class="num">1</span><h2>Content</h2></div>
+        <span class="step-sub" id="modeSub">Link to a website</span>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="QR content type">
+        <button class="tab" role="tab" id="tab-url" aria-selected="true" aria-controls="pane-url" data-mode="url">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/></svg>
+          URL / Link
+        </button>
+        <button class="tab" role="tab" id="tab-wifi" aria-selected="false" aria-controls="pane-wifi" data-mode="wifi" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5a16 16 0 0 1 19 0M5.5 12a11.5 11.5 0 0 1 13 0M8.6 15.4a7 7 0 0 1 6.8 0"/><circle cx="12" cy="19" r="1.3" fill="currentColor" stroke="none"/></svg>
+          Wi-Fi
+        </button>
+        <button class="tab" role="tab" id="tab-text" aria-selected="false" aria-controls="pane-text" data-mode="text" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          Text
+        </button>
+        <button class="tab" role="tab" id="tab-email" aria-selected="false" aria-controls="pane-email" data-mode="email" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="5" width="18.4" height="14" rx="2.6"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+          Email
+        </button>
+      </div>
+
+      <div class="pane" id="pane-url" role="tabpanel" aria-labelledby="tab-url">
+        <div class="field">
+          <label for="urlInput">Website address</label>
+          <input type="text" id="urlInput" value="https://example.com/menu" spellcheck="false" autocomplete="off" inputmode="url" placeholder="https://your-site.com">
+        </div>
+        <p class="hint">Include <b>https://</b> so phones open it as a link. A bare domain is completed for you.</p>
+      </div>
+
+      <div class="pane" id="pane-wifi" role="tabpanel" aria-labelledby="tab-wifi" hidden>
+        <div class="field">
+          <label for="wifiSsid">Network name (SSID)</label>
+          <input type="text" id="wifiSsid" value="Cafe Guest" spellcheck="false" autocomplete="off" placeholder="MyHomeWiFi">
+        </div>
+        <div class="field">
+          <label for="wifiPass">Password</label>
+          <div class="row2">
+            <input type="password" id="wifiPass" value="espresso2026" spellcheck="false" autocomplete="off" placeholder="Network password">
+            <select id="wifiSec" aria-label="Wi-Fi security type">
+              <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">Open (no password)</option>
+            </select>
+          </div>
+        </div>
+        <div class="toggle-row" style="margin-top:2px">
+          <span>
+            <span class="tl">Hidden network</span>
+            <span class="ts">Turn on if the SSID is not broadcast.</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="wifiHidden" aria-label="Hidden network">
+            <span class="track" aria-hidden="true"></span>
+          </span>
+        </div>
+        <p class="hint">Guests scan once and join — no password typing at the counter.</p>
+      </div>
+
+      <div class="pane" id="pane-text" role="tabpanel" aria-labelledby="tab-text" hidden>
+        <div class="field">
+          <label for="textInput">Plain text</label>
+          <textarea id="textInput" spellcheck="false" placeholder="Any text: a note, a coupon code, a serial number…">Table 12 · Order #1187
+Wi-Fi password: espresso2026</textarea>
+        </div>
+        <p class="hint">Up to ~2,950 bytes. Line breaks are kept exactly as typed.</p>
+      </div>
+
+      <div class="pane" id="pane-email" role="tabpanel" aria-labelledby="tab-email" hidden>
+        <div class="field">
+          <label for="emailTo">Send to</label>
+          <input type="text" id="emailTo" value="hello@example.com" spellcheck="false" autocomplete="off" inputmode="email" placeholder="name@company.com">
+        </div>
+        <div class="field">
+          <label for="emailSub">Subject</label>
+          <input type="text" id="emailSub" value="Enquiry from your QR code" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="emailBody">Message <span style="text-transform:none;letter-spacing:0;font-weight:600;color:#a9b4c3">(optional)</span></label>
+          <input type="text" id="emailBody" value="Hi, I scanned your code at the shop." spellcheck="false">
+        </div>
+        <p class="hint">Scanning opens the phone’s mail app with everything pre-filled.</p>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head">
+          <h3>Style</h3>
+          <span>Colors · error correction · margin</span>
+        </div>
+
+        <div class="colors">
+          <div class="color-field">
+            <input type="color" id="fgColor" value="#0f172a" aria-label="Module color">
+            <label for="fgColor">Modules</label>
+            <code id="fgHex">#0F172A</code>
+          </div>
+          <div class="color-field">
+            <input type="color" id="bgColor" value="#ffffff" aria-label="Background color">
+            <label for="bgColor">Background</label>
+            <code id="bgHex">#FFFFFF</code>
+          </div>
+        </div>
+
+        <div class="swatches" id="swatches">
+          <span class="sl">Quick:</span>
+          <button class="sw" type="button" data-fg="#000000" data-bg="#ffffff" style="background:#000" title="Classic black" aria-label="Classic black"></button>
+          <button class="sw" type="button" data-fg="#0f172a" data-bg="#ffffff" style="background:#0f172a" title="Ink navy" aria-label="Ink navy"></button>
+          <button class="sw" type="button" data-fg="#14532d" data-bg="#f7fdf9" style="background:#14532d" title="Forest" aria-label="Forest"></button>
+          <button class="sw" type="button" data-fg="#7f1d1d" data-bg="#fff8f6" style="background:#7f1d1d" title="Wine" aria-label="Wine"></button>
+          <button class="sw" type="button" data-fg="#1e3a8a" data-bg="#f5f8ff" style="background:#1e3a8a" title="Cobalt" aria-label="Cobalt"></button>
+        </div>
+
+        <div class="sec-head" style="margin:14px 0 8px">
+          <h3>Error correction</h3>
+          <span>Damage the code can survive</span>
+        </div>
+        <div class="seg" id="eclSeg" role="group" aria-label="Error correction level">
+          <button type="button" data-ecl="L" aria-pressed="false"><b>L</b><span>7%</span></button>
+          <button type="button" data-ecl="M" aria-pressed="true"><b>M</b><span>15%</span></button>
+          <button type="button" data-ecl="Q" aria-pressed="false"><b>Q</b><span>25%</span></button>
+          <button type="button" data-ecl="H" aria-pressed="false"><b>H</b><span>30%</span></button>
+        </div>
+
+        <div class="toggle-row">
+          <span>
+            <span class="tl">Quiet zone</span>
+            <span class="ts">4-module white border — keep it on for print.</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="quietToggle" checked aria-label="Add quiet zone">
+            <span class="track" aria-hidden="true"></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><h3>Good to know</h3><span>Before you print</span></div>
+        <ul class="tips">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9V3.8h11V9"/><rect x="3.2" y="9" width="17.6" height="7.4" rx="2"/><path d="M6.5 16.4v3.8h11v-3.8"/></svg>
+            <span><b>Print from the SVG.</b> Vector stays sharp from a business card to a poster.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/></svg>
+            <span><b>Test-scan first.</b> Point a phone camera at the preview above before you commit to print.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3.2v5.1c0 4.4-3.1 8.2-7.5 9.7-4.4-1.5-7.5-5.3-7.5-9.7V6.2L12 3Z"/><path d="m8.8 12 2.3 2.3 4.1-4.6"/></svg>
+            <span><b>Static means permanent.</b> There is no server to expire — if the destination changes, reprint.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ------------------------------- preview ------------------------------ -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step"><span class="num">2</span><h2>Live preview</h2></div>
+        <span class="vbadge">● Vector · SVG</span>
+      </div>
+
+      <div class="stage">
+        <div class="qr-card" id="qrCard">
+          <div id="qrSvg"></div>
+        </div>
+        <span class="scan-hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/></svg>
+          Point your phone camera here to test
+        </span>
+      </div>
+
+      <div class="preview-meta">
+        <span class="mchip">Version <b id="mVersion">—</b></span>
+        <span class="mchip"><b id="mSize">—</b> modules</span>
+        <span class="mchip">EC <b id="mEcl">M</b></span>
+        <span class="mchip"><b id="mBytes">0</b> bytes</span>
+        <span class="mchip">Mask <b id="mMask">—</b></span>
+      </div>
+      <div class="encoded">
+        <span class="k">Encoded</span>
+        <code id="encodedText">—</code>
+      </div>
+
+      <div class="note" id="contrastNote" role="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4.5M12 17h.01"/><path d="M10.3 3.9 2.4 17.4A2 2 0 0 0 4.1 20.4h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <span id="contrastText"></span>
+      </div>
+
+      <div class="actions">
+        <button class="btn-download" id="btnPng" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>
+          Download PNG · 1000 × 1000
+        </button>
+        <button class="btn-svg" id="btnSvg" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>
+          Download SVG (infinite resolution)
+        </button>
+        <p class="fine">PNG &amp; SVG are generated on your device. Nothing is uploaded, ever.</p>
+      </div>
+    </div>
+  </section>
+
+
+
+  <section class="faq" id="faq">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      <details open>
+        <summary>Why does a PureQR code never expire? <span class="pm">＋</span></summary>
+        <p>Most “free QR” sites give you a <b>short link</b>, not a QR code. The code points at their redirect server, which forwards to your page — so when the trial ends, the server shuts down, or the service starts charging, your printed code turns into a dead end. PureQR writes your actual content into the code itself (<b>byte mode</b>). There is no server, no account and nothing to renew: the code works as long as the destination exists, and it still scans with the Wi-Fi off.</p>
+        <p>One honest catch: a static code can’t be edited afterwards. If the destination changes, generate a new code and reprint — that is the price of owning it outright.</p>
+      </details>
+      <details>
+        <summary>Is my Wi-Fi password or link uploaded anywhere? <span class="pm">＋</span></summary>
+        <p><b>No.</b> Encoding runs entirely in your browser. The page loads no external script, font or image, so nothing leaves your device — open the Network tab and watch: there is not a single request after the page itself. Wi-Fi codes are built in the standard <code>WIFI:T:WPA;S:…;P:…</code> format that iOS and Android cameras understand.</p>
+      </details>
+      <details>
+        <summary>Which file should I print — PNG or SVG? <span class="pm">＋</span></summary>
+        <p>Use <b>SVG</b> for anything printed: it is vector, so it stays razor-sharp at any size, from a business card to a poster. Use <b>PNG</b> (1000 × 1000) for screens, slides, social posts and app uploads. Both files contain exactly the same code.</p>
+      </details>
+      <details>
+        <summary>What does the error correction level change? <span class="pm">＋</span></summary>
+        <p>It sets how much of the code can be damaged or covered and still scan — <b>L</b> 7%, <b>M</b> 15%, <b>Q</b> 25%, <b>H</b> 30%. Higher recovery means a denser code for the same content. <b>M</b> is the right default; choose <b>Q</b> or <b>H</b> if you plan to put a logo on top or print small on a curved surface.</p>
+      </details>
+      <details>
+        <summary>Why do low-contrast colors fail to scan? <span class="pm">＋</span></summary>
+        <p>Cameras read the <b>difference</b> between dark and light modules, not the colors themselves. Dark modules on a light background scan best; light-on-dark (inverted) codes are refused by many scanners. PureQR warns you when your two colors sit too close together, so a pretty palette never turns into a code nobody can read.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>PureQR</b> — one page, no server, no tracking. QR encoding follows ISO/IEC 18004 and is done in your browser.<br>
+      Wi-Fi codes may store the network password in readable form — treat a printed code like the password itself.</p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div class="wrap" style="padding:16px 0">
+    <p style="background:#fff;border:1px solid #e3e9f1;border-radius:12px;padding:12px 14px;font-size:13px">
+      PureQR encodes QR codes in your browser, so JavaScript needs to be on. Nothing is ever uploaded, even with it off.
+    </p>
+  </div>
+</noscript>
+
+<script>
+/* PureQR — a small, standards-compliant QR Code encoder.
+   Byte mode · versions 1–40 · error correction L/M/Q/H · 8 data masks.
+   Implementation follows ISO/IEC 18004. No dependencies, no network. */
+var PureQR = (function () {
+  'use strict';
+
+  /* ---- ECC codewords per block, indexed by version (0 unused) ---- */
+  var ECC_CW = {
+    L: [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    M: [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+    Q: [-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    H: [-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]
+  };
+  /* ---- number of error correction blocks, indexed by version ---- */
+  var NUM_BLOCKS = {
+    L: [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+    M: [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],
+    Q: [-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],
+    H: [-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]
+  };
+  var ECL_FORMAT = { L: 1, M: 0, Q: 3, H: 2 };   /* 2-bit indicator in the format info */
+
+  /* ------------------------------ GF(256) ------------------------------- */
+  var EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255];
+  })();
+  function gmul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+
+  var GEN_CACHE = {};
+  function rsGenerator(degree) {
+    if (GEN_CACHE[degree]) return GEN_CACHE[degree];
+    var poly = [1];
+    for (var i = 0; i < degree; i++) {
+      var next = new Array(poly.length + 1);
+      for (var k = 0; k < next.length; k++) next[k] = 0;
+      for (var j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j + 1] ^= gmul(poly[j], EXP[i]);
+      }
+      poly = next;
+    }
+    GEN_CACHE[degree] = poly;
+    return poly;
+  }
+  function rsRemainder(data, gen) {
+    var deg = gen.length - 1, res = new Array(deg);
+    for (var i = 0; i < deg; i++) res[i] = 0;
+    for (var d = 0; d < data.length; d++) {
+      var factor = data[d] ^ res[0];
+      for (var j = 0; j < deg - 1; j++) res[j] = res[j + 1] ^ gmul(gen[j + 1], factor);
+      res[deg - 1] = gmul(gen[deg], factor);
+    }
+    return res;
+  }
+
+  /* --------------------------- capacity maths --------------------------- */
+  function rawDataModules(ver) {
+    var result = (16 * ver + 128) * ver + 64;
+    if (ver >= 2) {
+      var align = Math.floor(ver / 7) + 2;
+      result -= (25 * align - 10) * align - 55;
+      if (ver >= 7) result -= 36;
+    }
+    return result;
+  }
+  function totalCodewords(ver) { return Math.floor(rawDataModules(ver) / 8); }
+  function dataCodewords(ver, ecl) {
+    return totalCodewords(ver) - ECC_CW[ecl][ver] * NUM_BLOCKS[ecl][ver];
+  }
+
+  function alignmentPositions(ver) {
+    if (ver === 1) return [];
+    var count = Math.floor(ver / 7) + 2;
+    var step = (ver === 32) ? 26 : Math.ceil((ver * 4 + 4) / (count * 2 - 2)) * 2;
+    var result = [6];
+    for (var pos = ver * 4 + 10; result.length < count; pos -= step) result.splice(1, 0, pos);
+    return result;
+  }
+
+  /* --------------------------- data codewords --------------------------- */
+  function makeCodewords(bytes, ver, ecl) {
+    var capBits = dataCodewords(ver, ecl) * 8;
+    var bits = [];
+    function push(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+
+    push(4, 4);                                        /* byte mode */
+    push(bytes.length, ver <= 9 ? 8 : 16);             /* character count */
+    for (var b = 0; b < bytes.length; b++) push(bytes[b], 8);
+    push(0, Math.min(4, capBits - bits.length));       /* terminator */
+    while (bits.length % 8 !== 0) bits.push(0);
+
+    var data = [];
+    for (var i = 0; i < bits.length; i += 8) {
+      var byte = 0;
+      for (var j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+      data.push(byte);
+    }
+    var pad = 0xec;
+    while (data.length < capBits / 8) { data.push(pad); pad = (pad === 0xec) ? 0x11 : 0xec; }
+
+    var blocks = NUM_BLOCKS[ecl][ver], eccLen = ECC_CW[ecl][ver];
+    var raw = totalCodewords(ver);
+    var shortLen = Math.floor(raw / blocks);
+    var numShort = blocks - (raw % blocks);
+    var gen = rsGenerator(eccLen);
+    var groups = [], k = 0;
+    for (i = 0; i < blocks; i++) {
+      var dataLen = shortLen - eccLen + (i < numShort ? 0 : 1);
+      var dat = data.slice(k, k + dataLen);
+      k += dataLen;
+      groups.push({ data: dat, ecc: rsRemainder(dat, gen) });
+    }
+
+    var out = [], maxData = shortLen - eccLen + 1, g;
+    for (i = 0; i < maxData; i++) {
+      for (g = 0; g < groups.length; g++) if (i < groups[g].data.length) out.push(groups[g].data[i]);
+    }
+    for (i = 0; i < eccLen; i++) {
+      for (g = 0; g < groups.length; g++) out.push(groups[g].ecc[i]);
+    }
+    if (out.length !== raw) throw new Error('internal: codeword count mismatch');
+    return out;
+  }
+
+  /* ------------------------------ matrices ------------------------------ */
+  function emptyGrid(n, fill) {
+    var rows = new Array(n);
+    for (var y = 0; y < n; y++) {
+      rows[y] = new Array(n);
+      for (var x = 0; x < n; x++) rows[y][x] = fill;
+    }
+    return rows;
+  }
+
+  function buildBase(ver, size) {
+    var modules = emptyGrid(size, false), fn = emptyGrid(size, false);
+    function set(x, y, dark) { modules[y][x] = dark; fn[y][x] = true; }
+
+    /* timing patterns first — the finder patterns below must overwrite their ends */
+    for (var i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+
+    /* finder patterns + separators */
+    var centers = [[3, 3], [size - 4, 3], [3, size - 4]];
+    for (var c = 0; c < 3; c++) {
+      var cx = centers[c][0], cy = centers[c][1];
+      for (var dy = -4; dy <= 4; dy++) {
+        for (var dx = -4; dx <= 4; dx++) {
+          var dist = Math.max(Math.abs(dx), Math.abs(dy));
+          var x = cx + dx, y = cy + dy;
+          if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, dist !== 2 && dist !== 4);
+        }
+      }
+    }
+
+    /* alignment patterns */
+    var pos = alignmentPositions(ver), n = pos.length;
+    for (i = 0; i < n; i++) {
+      for (var j = 0; j < n; j++) {
+        if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) continue;
+        var ax = pos[i], ay = pos[j];
+        for (dy = -2; dy <= 2; dy++) {
+          for (dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+        }
+      }
+    }
+
+    /* version information (v7+) */
+    if (ver >= 7) {
+      var rem = ver;
+      for (i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+      var vbits = (ver << 12) | rem;
+      for (i = 0; i < 18; i++) {
+        var bit = ((vbits >>> i) & 1) !== 0;
+        var a = size - 11 + (i % 3), b = Math.floor(i / 3);
+        set(a, b, bit); set(b, a, bit);
+      }
+    }
+
+    /* reserve every format-info module (the dark module included) without touching timing */
+    for (i = 0; i <= 5; i++) { set(8, i, false); set(i, 8, false); }
+    set(8, 7, false); set(7, 8, false); set(8, 8, false);
+    for (i = 0; i < 8; i++) set(size - 1 - i, 8, false);
+    for (i = 8; i < 15; i++) set(8, size - 15 + i, false);
+    set(8, size - 8, true);
+
+    return { modules: modules, fn: fn };
+  }
+
+  function placeData(modules, fn, size, cw) {
+    var i = 0, total = cw.length * 8;
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < size; vert++) {
+        for (var j = 0; j < 2; j++) {
+          var x = right - j;
+          var upward = ((right + 1) & 2) === 0;
+          var y = upward ? size - 1 - vert : vert;
+          if (!fn[y][x] && i < total) {
+            modules[y][x] = ((cw[i >> 3] >>> (7 - (i & 7))) & 1) === 1;
+            i++;
+          }
+        }
+      }
+    }
+    return i;
+  }
+
+  function maskBit(mask, x, y) {
+    switch (mask) {
+      case 0: return ((x + y) & 1) === 0;
+      case 1: return (y & 1) === 0;
+      case 2: return x % 3 === 0;
+      case 3: return (x + y) % 3 === 0;
+      case 4: return (((y >> 1) + Math.floor(x / 3)) & 1) === 0;
+      case 5: return ((x * y) % 2 + (x * y) % 3) === 0;
+      case 6: return ((((x * y) % 2) + ((x * y) % 3)) & 1) === 0;
+      default: return ((((x + y) % 2) + ((x * y) % 3)) & 1) === 0;
+    }
+  }
+
+  function drawFormat(modules, size, ecl, mask) {
+    var data = (ECL_FORMAT[ecl] << 3) | mask;
+    var rem = data;
+    for (var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    var bits = ((data << 10) | rem) ^ 0x5412;
+    function bit(i) { return ((bits >>> i) & 1) !== 0; }
+
+    for (i = 0; i <= 5; i++) modules[i][8] = bit(i);
+    modules[7][8] = bit(6);
+    modules[8][8] = bit(7);
+    modules[8][7] = bit(8);
+    for (i = 9; i < 15; i++) modules[8][14 - i] = bit(i);
+    for (i = 0; i < 8; i++) modules[8][size - 1 - i] = bit(i);
+    for (i = 8; i < 15; i++) modules[size - 15 + i][8] = bit(i);
+    modules[size - 8][8] = true;
+  }
+
+  function penalty(m) {
+    var n = m.length, score = 0, x, y, run, prev, i, k;
+    for (y = 0; y < n; y++) {
+      run = 1; prev = m[y][0];
+      for (x = 1; x < n; x++) {
+        if (m[y][x] === prev) { run++; if (run === 5) score += 3; else if (run > 5) score += 1; }
+        else { prev = m[y][x]; run = 1; }
+      }
+    }
+    for (x = 0; x < n; x++) {
+      run = 1; prev = m[0][x];
+      for (y = 1; y < n; y++) {
+        if (m[y][x] === prev) { run++; if (run === 5) score += 3; else if (run > 5) score += 1; }
+        else { prev = m[y][x]; run = 1; }
+      }
+    }
+    for (y = 0; y < n - 1; y++) {
+      for (x = 0; x < n - 1; x++) {
+        var c = m[y][x];
+        if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) score += 3;
+      }
+    }
+    var P1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+    var P2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+    function scanLine(line) {
+      for (var s = 0; s + 11 <= n; s++) {
+        var a = true, b = true;
+        for (k = 0; k < 11; k++) {
+          var v = line[s + k] ? 1 : 0;
+          if (v !== P1[k]) a = false;
+          if (v !== P2[k]) b = false;
+        }
+        if (a) score += 40;
+        if (b) score += 40;
+      }
+    }
+    for (y = 0; y < n; y++) scanLine(m[y]);
+    for (x = 0; x < n; x++) {
+      var col = new Array(n);
+      for (y = 0; y < n; y++) col[y] = m[y][x];
+      scanLine(col);
+    }
+    var dark = 0;
+    for (y = 0; y < n; y++) for (x = 0; x < n; x++) if (m[y][x]) dark++;
+    var total = n * n;
+    score += Math.floor(Math.abs(dark * 20 - total * 10) / total) * 10;
+    return score;
+  }
+
+  function buildMatrix(ver, ecl, cw) {
+    var size = ver * 4 + 17;
+    var base = buildBase(ver, size);
+    var best = null;
+    for (var mask = 0; mask < 8; mask++) {
+      var m = base.modules.map(function (row) { return row.slice(); });
+      placeData(m, base.fn, size, cw);
+      for (var y = 0; y < size; y++) {
+        for (var x = 0; x < size; x++) {
+          if (!base.fn[y][x] && maskBit(mask, x, y)) m[y][x] = !m[y][x];
+        }
+      }
+      drawFormat(m, size, ecl, mask);
+      var p = penalty(m);
+      if (!best || p < best.p) best = { modules: m, mask: mask, penalty: p };
+    }
+    return best;
+  }
+
+  /* ------------------------------- public ------------------------------- */
+  function encode(text, eclName) {
+    var ecl = ECL_FORMAT[eclName] === undefined ? 'M' : eclName;
+    var bytes = Array.prototype.slice.call(new TextEncoder().encode(String(text)));
+    var ver = 0;
+    for (var v = 1; v <= 40; v++) {
+      var ccBits = v <= 9 ? 8 : 16;
+      if (4 + ccBits + bytes.length * 8 <= dataCodewords(v, ecl) * 8) { ver = v; break; }
+    }
+    if (!ver) throw new Error('Content is too long for a QR code (max ~2,950 bytes).');
+    var cw = makeCodewords(bytes, ver, ecl);
+    var built = buildMatrix(ver, ecl, cw);
+    return {
+      version: ver, size: ver * 4 + 17, ecl: ecl, mask: built.mask,
+      modules: built.modules, text: String(text), bytes: bytes.length
+    };
+  }
+
+  function toSVG(qr, opt) {
+    opt = opt || {};
+    var fg = opt.fg || '#000000', bg = opt.bg || '#ffffff';
+    var margin = opt.margin === undefined ? 4 : opt.margin;
+    var dim = qr.size + margin * 2, d = [], y, x;
+    for (y = 0; y < qr.size; y++) {
+      x = 0;
+      while (x < qr.size) {
+        if (qr.modules[y][x]) {
+          var run = 1;
+          while (x + run < qr.size && qr.modules[y][x + run]) run++;
+          d.push('M' + (x + margin) + ' ' + (y + margin) + 'h' + run + 'v1h-' + run + 'z');
+          x += run;
+        } else x++;
+      }
+    }
+    var px = opt.px ? ' width="' + opt.px + '" height="' + opt.px + '"' : '';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + dim + ' ' + dim + '"' + px +
+      ' role="img" aria-label="QR code" shape-rendering="crispEdges">' +
+      '<rect width="' + dim + '" height="' + dim + '" fill="' + bg + '"/>' +
+      '<path d="' + d.join('') + '" fill="' + fg + '"/></svg>';
+  }
+
+  function toCanvas(qr, opt) {
+    opt = opt || {};
+    var fg = opt.fg || '#000000', bg = opt.bg || '#ffffff';
+    var margin = opt.margin === undefined ? 4 : opt.margin;
+    var px = opt.pixels || 1000;
+    var canvas = document.createElement('canvas');
+    canvas.width = px; canvas.height = px;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, px, px);
+    var dim = qr.size + margin * 2, scale = px / dim;
+    ctx.fillStyle = fg;
+    for (var y = 0; y < qr.size; y++) {
+      for (var x = 0; x < qr.size; x++) {
+        if (!qr.modules[y][x]) continue;
+        var x0 = Math.round((x + margin) * scale), x1 = Math.round((x + 1 + margin) * scale);
+        var y0 = Math.round((y + margin) * scale), y1 = Math.round((y + 1 + margin) * scale);
+        ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      }
+    }
+    return canvas;
+  }
+
+  return {
+    encode: encode, toSVG: toSVG, toCanvas: toCanvas,
+    capacity: function (ver, ecl) { return dataCodewords(ver, ecl); }
+  };
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  var state = { mode: 'url', ecl: 'M', fg: '#0f172a', bg: '#ffffff', margin: 4 };
+  var last = null;
+  var MODE_SUB = {
+    url: 'Link to a website',
+    wifi: 'Join a network in one scan',
+    text: 'Any plain text',
+    email: 'Pre-filled email'
+  };
+
+  var el = {
+    svg: $('#qrSvg'), card: $('#qrCard'), note: $('#contrastNote'), noteText: $('#contrastText'),
+    mVersion: $('#mVersion'), mSize: $('#mSize'), mEcl: $('#mEcl'), mBytes: $('#mBytes'), mMask: $('#mMask'),
+    encoded: $('#encodedText'), modeSub: $('#modeSub'), toast: $('#toast'),
+    png: $('#btnPng'), svgBtn: $('#btnSvg'), fg: $('#fgColor'), bg: $('#bgColor'),
+    fgHex: $('#fgHex'), bgHex: $('#bgHex'), quiet: $('#quietToggle'), seg: $('#eclSeg')
+  };
+
+  /* ------------------------------ content ------------------------------ */
+  function escapeWifi(v) { return String(v).replace(/([\\;,:"])/g, '\\$1'); }
+
+  function normaliseUrl(v) {
+    var t = String(v || '').trim();
+    if (!t) return '';
+    if (/^[a-z][a-z0-9+.-]*:/i.test(t)) return t;                       /* http:, tel:, mailto: … */
+    if (/^[\w-]+(\.[\w-]+)+([\/?#].*)?$/.test(t)) return 'https://' + t; /* bare domain */
+    return t;
+  }
+
+  function buildContent() {
+    switch (state.mode) {
+      case 'url':
+        return normaliseUrl($('#urlInput').value);
+      case 'wifi': {
+        var ssid = $('#wifiSsid').value, sec = $('#wifiSec').value;
+        if (!ssid) return '';
+        var out = 'WIFI:T:' + sec + ';S:' + escapeWifi(ssid) + ';';
+        if (sec !== 'nopass') out += 'P:' + escapeWifi($('#wifiPass').value) + ';';
+        if ($('#wifiHidden').checked) out += 'H:true;';
+        return out + ';';
+      }
+      case 'text':
+        return $('#textInput').value;
+      case 'email': {
+        var to = $('#emailTo').value.trim();
+        if (!to) return '';
+        var q = [];
+        if ($('#emailSub').value) q.push('subject=' + encodeURIComponent($('#emailSub').value));
+        if ($('#emailBody').value) q.push('body=' + encodeURIComponent($('#emailBody').value));
+        return 'mailto:' + encodeURIComponent(to).replace(/%40/g, '@') + (q.length ? '?' + q.join('&') : '');
+      }
+    }
+    return '';
+  }
+
+  /* ------------------------------ contrast ----------------------------- */
+  function channel(v) {
+    v = v / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  }
+  function relLum(hex) {
+    var c = String(hex).replace('#', '');
+    if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+    var r = parseInt(c.substr(0, 2), 16), g = parseInt(c.substr(2, 2), 16), b = parseInt(c.substr(4, 2), 16);
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+  }
+  function ratio(a, b) {
+    var la = relLum(a), lb = relLum(b), hi = Math.max(la, lb), lo = Math.min(la, lb);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  function updateNote(qr, content) {
+    var msg = '';
+    if (qr) {
+      var r = ratio(state.fg, state.bg);
+      if (r < 3) {
+        msg = 'These colors are too close (contrast ' + r.toFixed(1) + ':1). Most phone cameras will fail — pick a darker module color.';
+      } else if (relLum(state.fg) > relLum(state.bg)) {
+        msg = 'Inverted colors: light modules on a dark background. Plenty of scanners refuse these, so test before printing.';
+      } else if (r < 4.5) {
+        msg = 'Low contrast (' + r.toFixed(1) + ':1). It scans on modern phones but may fail on cheap printers — a darker module color is safer.';
+      } else if (state.margin === 0) {
+        msg = 'Quiet zone is off. Many scanners need 4 blank modules around the code, especially in print.';
+      }
+    }
+    if (msg) { el.noteText.textContent = msg; el.note.classList.add('on'); }
+    else el.note.classList.remove('on');
+  }
+
+  /* ------------------------------- render ------------------------------ */
+  var pending = 0;
+  function schedule() {
+    if (pending) return;
+    pending = setTimeout(function () { pending = 0; render(); }, 40);
+  }
+
+  function render() {
+    var content = buildContent();
+    var qr = null, err = null;
+
+    if (content.length) {
+      try { qr = PureQR.encode(content, state.ecl); }
+      catch (e) { err = e; }
+    }
+
+    if (qr) {
+      el.card.classList.remove('invalid');
+      el.svg.innerHTML = PureQR.toSVG(qr, { fg: state.fg, bg: state.bg, margin: state.margin });
+      last = { qr: qr, fg: state.fg, bg: state.bg, margin: state.margin, content: content };
+      el.png.disabled = false;
+      el.svgBtn.disabled = false;
+    } else {
+      el.card.classList.add('invalid');
+      el.svg.innerHTML = '<div class="qr-empty"><b>' +
+        (err ? 'Content too long' : 'Nothing to encode yet') + '</b>' +
+        (err ? 'Shorten the text, or switch error correction to L to fit more.' : 'Fill in the field on the left and a code appears here instantly.') +
+        '</div>';
+      last = null;
+      el.png.disabled = true;
+      el.svgBtn.disabled = true;
+    }
+
+    var bytes = content ? new TextEncoder().encode(content).length : 0;
+    el.mVersion.textContent = qr ? qr.version : '—';
+    el.mSize.textContent = qr ? qr.size + ' × ' + qr.size : '—';
+    el.mEcl.textContent = state.ecl;
+    el.mBytes.textContent = bytes;
+    el.mMask.textContent = qr ? qr.mask : '—';
+    el.encoded.textContent = content || '—';
+    el.encoded.title = content;
+    el.fgHex.textContent = state.fg.toUpperCase();
+    el.bgHex.textContent = state.bg.toUpperCase();
+    el.modeSub.textContent = MODE_SUB[state.mode];
+
+    updateNote(qr, content);
+  }
+
+  /* ------------------------------- exports ----------------------------- */
+  function fileBase() { return 'pureqr-' + state.mode; }
+
+  function saveBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+  }
+
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('on');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(function () { el.toast.classList.remove('on'); }, 2200);
+  }
+
+  el.png.addEventListener('click', function () {
+    if (!last) return;
+    var canvas = PureQR.toCanvas(last.qr, { fg: last.fg, bg: last.bg, margin: last.margin, pixels: 1000 });
+    canvas.toBlob(function (blob) {
+      saveBlob(blob, fileBase() + '.png');
+      toast('PNG saved · 1000 × 1000, made on your device');
+    }, 'image/png');
+  });
+
+  el.svgBtn.addEventListener('click', function () {
+    if (!last) return;
+    var markup = PureQR.toSVG(last.qr, { fg: last.fg, bg: last.bg, margin: last.margin, px: 1024 });
+    saveBlob(new Blob([markup], { type: 'image/svg+xml' }), fileBase() + '.svg');
+    toast('SVG saved · vector, print at any size');
+  });
+
+  /* -------------------------------- tabs ------------------------------- */
+  var tabs = $$('.tab');
+  function setMode(mode, focus) {
+    state.mode = mode;
+    tabs.forEach(function (t) {
+      var on = t.dataset.mode === mode;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    ['url', 'wifi', 'text', 'email'].forEach(function (m) {
+      var pane = document.getElementById('pane-' + m);
+      if (pane) pane.hidden = m !== mode;
+    });
+    render();
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { setMode(t.dataset.mode); });
+    t.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(t);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        setMode(next.dataset.mode, true);
+      }
+    });
+  });
+
+  /* ------------------------------- controls ---------------------------- */
+  el.fg.addEventListener('input', function () { state.fg = el.fg.value; schedule(); });
+  el.bg.addEventListener('input', function () { state.bg = el.bg.value; schedule(); });
+
+  $$('#swatches .sw').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.fg = b.dataset.fg; state.bg = b.dataset.bg;
+      el.fg.value = state.fg; el.bg.value = state.bg;
+      render();
+    });
+  });
+
+  $$('#eclSeg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.ecl = b.dataset.ecl;
+      $$('#eclSeg button').forEach(function (o) {
+        o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+      });
+      render();
+    });
+  });
+
+  el.quiet.addEventListener('change', function () {
+    state.margin = el.quiet.checked ? 4 : 0;
+    render();
+  });
+
+  $('#wifiSec').addEventListener('change', function () {
+    var open = this.value === 'nopass';
+    var pass = $('#wifiPass');
+    pass.disabled = open;
+    pass.style.opacity = open ? '.45' : '1';
+    schedule();
+  });
+
+  /* re-render on any content field change */
+  ['urlInput', 'wifiSsid', 'wifiPass', 'textInput', 'emailTo', 'emailSub', 'emailBody', 'wifiHidden']
+    .forEach(function (id) {
+      var node = document.getElementById(id);
+      if (node) node.addEventListener('input', schedule);
+    });
+  $('#wifiHidden').addEventListener('change', schedule);
+
+  /* -------------------------------- boot ------------------------------- */
+  window.PureQRApp = {
+    state: state,
+    render: render,
+    content: buildContent,
+    setMode: setMode,
+    get last() { return last; }
+  };
+
+  render();
+})();
+
+</script>
+</body>
+</html>

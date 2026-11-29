@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LocalKit — 100% On-Device Free Web Tools</title>
+<meta name="description" content="Ten free web tools that run 100% in your browser: visa photo resizer, baggage checker, PDF merger, EXIF cleaner, QR generator, safe-zone checker, time-zone overlap, freelance rate, privacy policy generator and duty calculator.">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="canonical" href="https://thinklab898-bit.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="LocalKit — 100% On-Device Free Web Tools">
+<meta property="og:description" content="Ten free tools that never upload your files. Photos, PDFs and QR codes processed inside your browser tab.">
+<meta property="og:url" content="https://thinklab898-bit.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='white'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "LocalKit — 100% On-Device Free Web Tools",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "SnapSpec",
+      "url": "https://thinklab898-bit.github.io/01-passport-photo/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "PackSpec",
+      "url": "https://thinklab898-bit.github.io/02-baggage-checker/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "DutyCheck",
+      "url": "https://thinklab898-bit.github.io/10-duty-calculator/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "LocalPDF",
+      "url": "https://thinklab898-bit.github.io/03-local-pdf/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 5,
+      "name": "CleanShot",
+      "url": "https://thinklab898-bit.github.io/04-exif-blur/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 6,
+      "name": "PolicyPad",
+      "url": "https://thinklab898-bit.github.io/09-privacy-policy-gen/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 7,
+      "name": "FrameSafe",
+      "url": "https://thinklab898-bit.github.io/06-safezone-checker/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 8,
+      "name": "OverlapTime",
+      "url": "https://thinklab898-bit.github.io/07-timezone-overlap/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 9,
+      "name": "RateCraft",
+      "url": "https://thinklab898-bit.github.io/08-freelance-rate/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 10,
+      "name": "PureQR",
+      "url": "https://thinklab898-bit.github.io/05-qr-generator/"
+    }
+  ]
+}
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --ink:#0f172a; --ink2:#4a5a6e; --ink3:#7c8899;
+  --line:#e3e9f1; --line2:#d7e0ec;
+  --bg:#f6f8fb; --card:#fff;
+  --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+  --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; background:var(--bg); color:var(--ink); font-size:15px; line-height:1.55;
+  font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+             radial-gradient(700px 380px at 92% 4%, rgba(14,165,164,.10), transparent 70%)}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+.wrap{width:min(1160px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+
+/* header */
+.site-header{position:sticky; top:0; z-index:30; background:rgba(255,255,255,.88);
+  backdrop-filter:saturate(1.4) blur(12px); border-bottom:1px solid var(--line)}
+.hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:68px}
+.brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+.mark{width:38px; height:38px; border-radius:11px; flex:0 0 auto; display:grid; place-items:center; color:#fff;
+  background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+  box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35)}
+.mark svg{width:21px; height:21px; display:block}
+.brand-txt{display:flex; flex-direction:column; line-height:1.12}
+.brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+.brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3)}
+.topnav{display:flex; align-items:center; gap:6px; font-size:13px; font-weight:650; color:var(--ink2)}
+.topnav a{text-decoration:none; padding:8px 12px; border-radius:9px}
+.topnav a:hover{background:#eef3fb; color:var(--brand-d)}
+.topnav a.pill{background:#fff; border:1px solid var(--line2); color:var(--brand-d)}
+.topnav a.pill:hover{background:var(--brand-l)}
+
+/* hero */
+.hero{padding:54px 0 10px; max-width:820px}
+.eyebrow{display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:750; letter-spacing:.02em;
+  color:#0d5c42; background:var(--ok-bg); border:1px solid var(--ok-line); padding:6px 13px; border-radius:999px}
+.hero h1{margin-top:18px; font-size:clamp(30px,4.4vw,46px); line-height:1.12; letter-spacing:-1.4px; font-weight:800}
+.hero h1 span{color:var(--brand)}
+.hero p{margin-top:14px; font-size:16px; color:var(--ink2); max-width:64ch}
+.stats{display:flex; flex-wrap:wrap; gap:10px; margin-top:24px}
+.stat{background:#fff; border:1px solid var(--line); border-radius:13px; padding:10px 15px; box-shadow:0 1px 2px rgba(15,23,42,.03)}
+.stat b{display:block; font-size:18px; letter-spacing:-.4px}
+.stat span{font-size:11.5px; color:var(--ink3)}
+
+/* tool groups */
+.group{margin-top:44px}
+.group-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:14px}
+.group-head h2{font-size:20px; letter-spacing:-.5px; font-weight:800}
+.group-head p{font-size:13px; color:var(--ink3)}
+.grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+.card{display:flex; flex-direction:column; gap:12px; text-decoration:none; background:var(--card);
+  border:1px solid var(--line); border-radius:17px; padding:18px 18px 16px;
+  box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease}
+.card:hover{transform:translateY(-2px); border-color:#cfdaea; box-shadow:0 16px 32px -22px rgba(15,23,42,.55)}
+.card-top{display:flex; align-items:center; gap:11px}
+.ico{width:40px; height:40px; flex:0 0 auto; border-radius:12px; display:grid; place-items:center;
+  color:var(--brand-d); background:var(--brand-l); border:1px solid #dbe8ff}
+.ico svg{width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.card-name{display:flex; flex-direction:column; line-height:1.2}
+.card-name strong{font-size:15px; letter-spacing:-.2px; font-weight:780}
+.card-name em{font-style:normal; font-size:11px; color:var(--ink3); letter-spacing:.04em; text-transform:uppercase; font-weight:700}
+.card p{font-size:13px; color:var(--ink2); line-height:1.55; flex:1 1 auto}
+.card-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:2px}
+.tags{display:flex; flex-wrap:wrap; gap:6px}
+.tag{font-size:10.5px; font-weight:650; color:var(--ink3); background:#f3f6fb; border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+.open{font-size:12px; font-weight:800; color:var(--brand-d); white-space:nowrap}
+
+/* why */
+.why{margin-top:52px; border-top:1px solid var(--line); padding-top:32px}
+.why h2{font-size:20px; letter-spacing:-.5px; font-weight:800}
+.why-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:16px}
+.why-card{background:#fff; border:1px solid var(--line); border-radius:15px; padding:16px 17px; box-shadow:var(--shadow)}
+.why-card b{display:block; font-size:13.5px; font-weight:780; letter-spacing:-.1px}
+.why-card p{font-size:12.5px; color:var(--ink2); margin-top:5px}
+
+/* footer */
+footer{margin:52px 0 30px; padding-top:20px; border-top:1px solid var(--line)}
+.foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+.foot p{font-size:11.5px; color:var(--ink3); max-width:640px; line-height:1.65}
+.foot p b{color:#4a5a6e}
+.foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+.foot nav a{text-decoration:none}
+.foot nav a:hover{color:var(--brand-d)}
+.foot .disc{display:block; margin-top:4px; color:#8794a7}
+
+@media (max-width:1000px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} .why-grid{grid-template-columns:1fr} }
+@media (max-width:760px){
+  .wrap{width:calc(100% - 30px)}
+  .hdr{flex-wrap:wrap; padding:9px 0; gap:8px; min-height:0}
+  .topnav{font-size:12px}
+  .hero{padding:34px 0 6px}
+  .hero p{font-size:14.5px}
+  .stat{flex:1 1 calc(50% - 6px)}
+  .grid{grid-template-columns:1fr}
+  .group{margin-top:34px}
+}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="./">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.2" y="3.2" width="7.4" height="7.4" rx="2"/><rect x="13.4" y="3.2" width="7.4" height="7.4" rx="2"/>
+          <rect x="3.2" y="13.4" width="7.4" height="7.4" rx="2"/><circle cx="17.1" cy="17.1" r="3.7"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>LocalKit</strong>
+        <em>100% On-Device Free Web Tools</em>
+      </span>
+    </a>
+    <nav class="topnav">
+      <a href="#tools">Tools</a>
+      <a href="#why">Why on-device</a>
+      <a class="pill" href="privacy/">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <span class="eyebrow">● 10 tools · no uploads · no sign-up</span>
+    <h1>Small tools that <span>never touch a server.</span></h1>
+    <p>Every tool on this site is one static page. Your photo, PDF or QR content is processed inside
+    your own browser tab — there is no upload request, no account and no watermark. Turn the Wi-Fi
+    off and they still work.</p>
+    <div class="stats">
+      <div class="stat"><b>10</b><span>free tools</span></div>
+      <div class="stat"><b>0</b><span>files uploaded</span></div>
+      <div class="stat"><b>0</b><span>sign-ups</span></div>
+      <div class="stat"><b>$0</b><span>always free</span></div>
+    </div>
+  </section>
+
+  <section class="group" aria-labelledby="g-travel">
+    <div class="group-head"><h2 id="g-travel">Travel &amp; customs</h2><p>Before you fly, pack or land — the paperwork side of a trip.</p></div>
+    <div class="grid">
+      <a class="card" href="./01-passport-photo/">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="5"/><circle cx="12" cy="9.8" r="2.9" fill="currentColor" stroke="none"/><path d="M6.9 18.7c.9-2.8 2.9-4.2 5.1-4.2s4.2 1.4 5.1 4.2"/></svg></span>
+          <span class="card-name"><strong>SnapSpec</strong><em>Tool 01</em></span>
+        </div>
+        <p>A visa or passport photo cropped, resized and compressed to the exact pixels and file size — 2 × 2 in, 35 × 45 mm, under 240 KB.</p>
+        <div class="card-foot"><span class="tags"><span class="tag">Photo specs</span><span class="tag">4 country presets</span></span><span class="open">Open →</span></div>
+      </a>
+      <a class="card" href="./02-baggage-checker/">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.6" y="6.8" width="16.8" height="13.4" rx="3.2"/><path d="M9 6.8V5.3A1.6 1.6 0 0 1 10.6 3.7h2.8A1.6 1.6 0 0 1 15 5.3v1.5"/><path d="M9.4 11.2v5.4M14.6 11.2v5.4"/></svg></span>
+          <span class="card-name"><strong>PackSpec</strong><em>Tool 02</em></span>
+        </div>
+        <p>Will it fly? Check a cabin or checked bag against 12 airline allowances and add up what you packed, in kg or lb.</p>
+        <div class="card-foot"><span class="tags"><span class="tag">Baggage</span><span class="tag">Packing list</span></span><span class="open">Open →</span></div>
+      </a>
+      <a class="card" href="./10-duty-calculator/">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.1 12.1 12.1 20.1a2.1 2.1 0 0 1-3 0L3.9 14.9a2.1 2.1 0 0 1-.5-2L5 7.6a2.1 2.1 0 0 1 1.6-1.6l5.3-1.6a2.1 2.1 0 0 1 2 .5l6.2 6.2a2.1 2.1 0 0 1 0 1z"/><circle cx="8.7" cy="8.7" r="1.45"/></svg></span>
+          <span class="card-name"><strong>DutyCheck</strong><em>Tool 10</em></span>
+        </div>
+        <p>Whether your shopping is inside the duty-free allowance on arrival — and roughly what the excess will cost at customs.</p>
+        <div class="card-foot"><span class="tags"><span class="tag">Customs</span><span class="tag">Korea · AU · US · JP · EU</span></span><span class="open">Open →</span></div>
+      </a>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="g-docs">
+    <div class="group-head"><h2 id="g-docs">Documents &amp; privacy</h2><p>Contracts, scans and camera files that should never leave your device.</p></div>
+    <div class="grid">
+      <a class="card" href="./03-local-pdf/">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.4 3.2h6.7l4.5 4.5v11.1a2 2 0 0 1-2 2H6.4a2 2 0 0 1-2-2V5.2a2 2 0 0 1 2-2Z"/><path d="M13 3.4v4.4h4.4"/><path d="M8.6 13.2h6.2M8.6 16.4h4.2"/></svg></span>
+          <span class="card-name"><strong>LocalPDF</strong><em>Tool 03</em></span>
+        </div>
+        <p>Merge, reorder and compress PDFs and images into one file. Pages are copied, not re-rendered, so text stays sharp.</p>
+        <div class="card-foot"><span class="tags"><span class="tag">PDF</span><span class="tag">Never uploaded</span></span><span class="open">Open →</span></div>
+      </a>
+      <a class="card" href="./04-exif-blur/">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2 5 6.1v5.4c0 4.2 2.9 7.6 7 8.9 4.1-1.3 7-4.7 7-8.9V6.1L12 3.2Z"/><path d="M9.2 12.1l2 2 3.6-3.9"/></svg></span>
+          <span class="card-name"><strong>CleanShot</strong><em>Tool 04</em></span>
+        </div>
+        <p>Strip EXIF and GPS metadata from a photo, pixelate plates and faces, and download a clean JPG.</p>
+        <div class="card-foot"><span class="tags"><span class="tag">Privacy</span><span class="tag">EXIF · GPS</span></span><span class="open">Open →</span></div>
+      </a>
+      <a class="card" href="./09-privacy-policy-gen/">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 2.9h7.1l4.6 4.6v13.6H7z"/><path d="M14 3.1v4.6h4.6"/><path d="M9.9 12.7l2 2 4.1-4.3"/></svg></span>
+          <span class="card-name"><strong>PolicyPad</strong><em>Tool 09</em></span>
+        </div>
+        <p>A privacy policy for an app, blog or AdSense site in about a minute — copied out as HTML or Markdown.</p>
+        <div class="card-foot"><span class="tags"><span class="tag">Legal</span><span class="tag">HTML · Markdown</span></span><span class="open">Open →</span></div>
+      </a>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="g-work">
+    <div class="group-head"><h2 id="g-work">Creators &amp; work</h2><p>For people who ship videos, invoices and client messages.</p></div>
+    <div class="grid">
+      <a class="card" href="./06-safezone-checker/">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M6.5 7.5h11M6.5 16.5h11M9.5 11.2h5M9.5 13.4h3"/></svg></span>
+          <span class="card-name"><strong>FrameSafe</strong><em>Tool 06</em></span>
+        </div>
+        <p>See exactly where Shorts, Reels and TikTok cover a 9:16 creative, then export a guide PNG for your editor.</p>
+        <div class="card-foot"><span class="tags"><span class="tag">Video</span><span class="tag">Safe zones</span></span><span class="open">Open →</span></div>
+      </a>
+      <a class="card" href="./07-timezone-overlap/">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9Z"/></svg></span>
+          <span class="card-name"><strong>OverlapTime</strong><em>Tool 07</em></span>
+        </div>
+        <p>A 24-hour overlap grid for up to six time zones, with real daylight-saving dates and a copy-ready invite.</p>
+        <div class="card-foot"><span class="tags"><span class="tag">Meetings</span><span class="tag">DST-aware</span></span><span class="open">Open →</span></div>
+      </a>
+      <a class="card" href="./08-freelance-rate/">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.2c3.2-.4 5.2-2.2 6.6-5"/><path d="M20 4.8 13.6 11.4"/><path d="M15.6 4.8h4.4v4.4"/><path d="M4 4.8h4.6M4 4.8v4.6"/><path d="M6.6 14.2c.5 2.6 2.6 4.6 5.2 4.6"/></svg></span>
+          <span class="card-name"><strong>RateCraft</strong><em>Tool 08</em></span>
+        </div>
+        <p>Work back from the take-home you need to the hourly, day and project rate you should be charging.</p>
+        <div class="card-foot"><span class="tags"><span class="tag">Freelance</span><span class="tag">Fees · tax</span></span><span class="open">Open →</span></div>
+      </a>
+      <a class="card" href="./05-qr-generator/">
+        <div class="card-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><path d="M14 14h2.2v2.2H14zM18.6 14H21v2.2M14 18.6v2.4h2.2M18.6 18.6H21V21"/></svg></span>
+          <span class="card-name"><strong>PureQR</strong><em>Tool 05</em></span>
+        </div>
+        <p>A QR code for a link, a Wi-Fi network or text that never expires — vector SVG or a 1000 × 1000 PNG.</p>
+        <div class="card-foot"><span class="tags"><span class="tag">QR</span><span class="tag">No redirect server</span></span><span class="open">Open →</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="why" id="why">
+    <h2>Why “on-device” is the whole point</h2>
+    <div class="why-grid">
+      <div class="why-card">
+        <b>Nothing is uploaded</b>
+        <p>A passport scan, a signed contract or a photo of your street never leaves your device. There is no server to store it, log it or lose it.</p>
+      </div>
+      <div class="why-card">
+        <b>Nothing is stored</b>
+        <p>No accounts, no cookies set by the tools, no analytics. Close the tab and the work is gone — nothing is retained between visits.</p>
+      </div>
+      <div class="why-card">
+        <b>Works offline</b>
+        <p>Each page is a single HTML file with its libraries bundled in. After it loads once, it keeps working with no connection at all.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p><b>LocalKit</b> — ten small tools, each a single static page. Nothing you open is uploaded,
+    and the site runs without an account, an analytics script or an ad network.<br>
+    <span class="disc">Some tools include clearly marked partner links; they are always labelled and never touch your files.</span></p>
+    <nav><a href="#tools">All tools</a><a href="privacy/">Privacy</a><a href="https://github.com/thinklab898-bit/thinklab898-bit.github.io">GitHub</a></nav>
+  </div>
+</footer>
+
+</body>
+</html>

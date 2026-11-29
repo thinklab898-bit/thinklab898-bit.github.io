@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RateCraft — Freelance Net Hourly Rate Calculator (Fees & Tax Included)</title>
+<meta name="description" content="Work backwards from the monthly take-home you need to the minimum hourly, day and project rate you should charge. Platform fees, tax and business expenses included. 100% in your browser.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/08-freelance-rate/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="RateCraft — Freelance Net Hourly Rate Calculator (Fees & Tax Included)">
+<meta property="og:description" content="Work backwards from the monthly take-home you need to the minimum hourly, day and project rate you should charge. Platform fees, tax and business expenses included. 100% in your browser.">
+<meta property="og:url" content="https://thinklab898-bit.github.io/08-freelance-rate/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='white'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#495a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --money:#0b7a55;
+    --tax:#8fa0b6; --fee:#f0a13c; --exp:#a78bfa;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(16,185,129,.09), transparent 70%);
+  }
+  .wrap{width:min(1160px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dd,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+  input{font:inherit; color:inherit}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.9); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:66px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:24px 0 18px; text-align:center}
+  .hero h1{
+    font-size:clamp(24px,3vw,37px); line-height:1.14; letter-spacing:-1.1px;
+    font-weight:800; margin-bottom:11px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#0f9d9c 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:640px; margin-inline:auto; color:var(--ink2); font-size:14.5px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:5px 11px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr); gap:20px; align-items:start}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 16px; border-bottom:1px solid var(--line); background:#fff;
+  }
+  .step{display:flex; align-items:center; gap:9px; min-width:0}
+  .step .num{
+    width:21px; height:21px; border-radius:7px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:11px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:12px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+  .step-sub{font-size:11.5px; color:var(--ink3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  /* -------------------------------- inputs --------------------------------- */
+  .form{padding:13px 16px 15px; display:grid; gap:13px}
+
+  .cur-control{display:flex; gap:5px}
+  .cur{
+    flex:1 1 0; min-width:0; cursor:pointer; text-align:center;
+    border:1px solid var(--line2); background:#fff; border-radius:9px;
+    padding:7px 2px; font-size:12px; font-weight:750; color:#475569;
+    transition:.14s ease; white-space:nowrap; overflow:hidden;
+  }
+  .cur:hover{border-color:#bcc9db; background:#fbfdff}
+  .cur .c-sym{display:block; font-size:13.5px; font-weight:800; letter-spacing:0; line-height:1.15}
+  .cur .c-code{display:block; font-size:9.5px; letter-spacing:.06em; color:#94a3b8; font-weight:700}
+  .cur[aria-pressed="true"]{
+    border-color:#8fb6ff; background:linear-gradient(180deg,#f7faff,#eff5ff);
+    color:var(--brand-d); box-shadow:0 0 0 3px rgba(37,99,235,.09);
+  }
+  .cur[aria-pressed="true"] .c-code{color:#5b82c9}
+
+  .field{display:block; min-width:0}
+  .f-top{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:4px}
+  .f-lab{font-size:12.5px; font-weight:750; letter-spacing:-.05px; color:#243449}
+  .f-unit{font-size:11px; font-weight:700; color:var(--ink3); white-space:nowrap}
+  .f-help{display:block; margin-top:3px; font-size:10.8px; color:var(--ink3); line-height:1.35}
+
+  .box{
+    display:flex; align-items:center; gap:7px; min-width:0;
+    border:1px solid var(--line2); border-radius:10px; background:#fbfdff;
+    padding:0 11px; height:40px; transition:.14s ease;
+  }
+  .box:hover{border-color:#c3d2e4}
+  .box:focus-within{border-color:#7fa9f0; background:#fff; box-shadow:0 0 0 3px rgba(37,99,235,.10)}
+  .box .pre,.box .suf{font-size:12.5px; font-weight:750; color:#8b99aa; flex:0 0 auto}
+  .box input{
+    flex:1 1 auto; min-width:0; width:100%; border:0; background:transparent; outline:none;
+    font-size:16px; font-weight:750; letter-spacing:-.2px; font-variant-numeric:tabular-nums; padding:0;
+    -moz-appearance:textfield;
+  }
+  .box input::-webkit-outer-spin-button,.box input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  .box.big{height:54px; border-radius:12px; background:#fff; border-color:#cfe0f7}
+  .box.big input{font-size:26px; letter-spacing:-1px}
+  .box.big .pre{font-size:20px; color:var(--brand-d); font-weight:800}
+  .box.big:focus-within{box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:11px}
+  .two .f-top{justify-content:flex-start; column-gap:7px}
+
+  .chips-row{display:flex; flex-wrap:wrap; gap:5px; margin-top:6px}
+  .fchip{
+    cursor:pointer; border:1px solid var(--line2); background:#fff; border-radius:999px;
+    padding:3.5px 9px; font-size:11px; font-weight:700; color:#4d5f74; transition:.13s ease; white-space:nowrap;
+  }
+  .fchip:hover{border-color:#b7c6da; background:#fbfdff}
+  .fchip[aria-pressed="true"]{background:linear-gradient(180deg,#f7faff,#eaf2ff); border-color:#96bcfb; color:var(--brand-d)}
+
+  .divider{height:1px; background:var(--line); margin:0 -16px}
+  .sec-lab{
+    font-size:10.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:#94a3b8;
+    display:flex; align-items:center; gap:7px;
+  }
+  .sec-lab::after{content:""; flex:1 1 auto; height:1px; background:var(--line)}
+
+  /* -------------------------------- results -------------------------------- */
+  .results{padding:13px 16px 15px; display:grid; gap:12px}
+  .hero-rate{
+    position:relative; overflow:hidden; border-radius:14px; padding:14px 16px 13px;
+    background:linear-gradient(160deg,#f4f9ff 0%,#eef4ff 45%,#eaf7f4 100%);
+    border:1px solid #dbe7f8;
+  }
+  .hero-rate::after{
+    content:""; position:absolute; right:-40px; top:-60px; width:180px; height:180px; border-radius:50%;
+    background:radial-gradient(circle, rgba(37,99,235,.13), transparent 70%); pointer-events:none;
+  }
+  .hr-lab{
+    display:flex; align-items:center; gap:6px;
+    font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#5b7fa8;
+  }
+  .hr-lab .live{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.15)}
+  .hr-num{display:flex; align-items:baseline; gap:7px; margin-top:2px; min-width:0}
+  .hr-num b{
+    font-size:clamp(36px,4.6vw,48px); line-height:1.05; font-weight:850; letter-spacing:-2.2px;
+    color:var(--brand-d); font-variant-numeric:tabular-nums;
+  }
+  .hr-num span{font-size:13px; font-weight:700; color:#6b7f96; white-space:nowrap}
+  .hr-sub{display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; margin-top:6px}
+  .hr-pill{
+    font-size:10.5px; font-weight:750; color:#41628a; background:rgba(255,255,255,.78);
+    border:1px solid #d5e3f5; border-radius:999px; padding:2px 8px; white-space:nowrap;
+  }
+  .hr-exact{font-size:10.5px; color:#6b7f96; font-weight:600}
+
+  .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .stat{
+    border:1px solid var(--line); border-radius:11px; padding:9px 11px 8px; background:#fff; min-width:0;
+  }
+  .stat dt{font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink3); font-weight:750; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .stat dd{margin:1px 0 0; font-size:17px; font-weight:800; letter-spacing:-.5px; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .stat small{display:block; font-size:10px; color:#9aa7b8; font-weight:600; margin-top:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  .break-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:6px}
+  .break-head h3{font-size:12px; font-weight:800; color:#243449; letter-spacing:-.1px}
+  .break-head .tot{font-size:11.5px; font-weight:750; color:var(--ink3); white-space:nowrap; font-variant-numeric:tabular-nums}
+  .bar{
+    display:flex; width:100%; height:24px; border-radius:8px; overflow:hidden;
+    background:#eef2f7; box-shadow:inset 0 0 0 1px rgba(15,23,42,.05);
+  }
+  .seg{height:100%; min-width:0; transition:width .22s ease; position:relative}
+  .seg[data-k="net"]{background:linear-gradient(180deg,#3b82f6,#2563eb)}
+  .seg[data-k="tax"]{background:linear-gradient(180deg,#a4b3c6,#8fa0b6)}
+  .seg[data-k="fee"]{background:linear-gradient(180deg,#f7b866,#f0a13c)}
+  .seg[data-k="exp"]{background:linear-gradient(180deg,#bda6fb,#a78bfa)}
+  .seg:first-child{border-radius:8px 0 0 8px}
+  .seg:last-child{border-radius:0 8px 8px 0}
+  .seg:only-child{border-radius:8px}
+  .legend{display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; margin-top:8px}
+  .lg{display:flex; align-items:center; gap:6px; min-width:0; font-size:11.5px}
+  .lg i{width:8px; height:8px; border-radius:2.5px; flex:0 0 auto}
+  .lg span{color:#4d5f74; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .lg b{margin-left:auto; font-variant-numeric:tabular-nums; font-weight:800; white-space:nowrap}
+  .lg em{font-style:normal; font-weight:650; color:#9aa7b8; font-size:10.5px; font-variant-numeric:tabular-nums}
+
+  .formula{
+    font-size:10.8px; color:#7b8899; line-height:1.5; background:#f8fafd; border:1px dashed #dbe4ef;
+    border-radius:9px; padding:7px 10px; font-variant-numeric:tabular-nums;
+  }
+  .formula b{color:#4d5f74; font-weight:800}
+
+  .insight{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .ins{
+    display:flex; align-items:center; gap:8px; min-width:0;
+    border:1px solid var(--line); border-radius:10px; padding:7px 10px; background:#fcfdff;
+  }
+  .ins .ico{
+    width:26px; height:26px; flex:0 0 auto; border-radius:8px; display:grid; place-items:center;
+    background:var(--ok-bg); border:1px solid var(--ok-line); color:var(--money); font-size:13px;
+  }
+  .ins .txt{min-width:0; line-height:1.2}
+  .ins .txt b{display:block; font-size:13.5px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .ins .txt span{display:block; font-size:10px; color:var(--ink3); font-weight:600; line-height:1.25; white-space:normal}
+
+  .actions{display:grid; grid-template-columns:1fr; gap:0}
+  .btn-copy{
+    width:100%; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    border:0; border-radius:11px; padding:11px 16px; cursor:pointer;
+    background:linear-gradient(135deg,#2563eb,#1b46c2); color:#fff;
+    font-size:13.5px; font-weight:800; letter-spacing:-.1px;
+    box-shadow:0 12px 24px -14px rgba(29,78,216,.9), inset 0 1px 0 rgba(255,255,255,.22);
+    transition:.15s ease;
+  }
+  .btn-copy:hover{transform:translateY(-1px); box-shadow:0 16px 30px -14px rgba(29,78,216,.95)}
+  .btn-copy svg{width:15px; height:15px}
+
+  /* ------------------------------- monetisation ---------------------------- */
+  .support{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:20px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:13px 15px; border-radius:15px; border:1px solid var(--line); background:#fff;
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#cfdaea}
+  .sup-ico{
+    width:38px; height:38px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center; font-size:18px;
+  }
+  .sup-coffee .sup-ico{background:#fff6e8; border:1px solid #f7e3c3}
+  .sup-pay{background:linear-gradient(180deg,#ffffff,#f7fbff); border-color:#d8e8f7}
+  .sup-pay .sup-ico{background:#eaf6ff; border:1px solid #cfe8fb}
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.5px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.5px; color:var(--ink3)}
+  .sup-cta{
+    font-size:12px; font-weight:800; color:var(--brand-d); white-space:nowrap;
+    padding:7px 11px; border-radius:9px; background:#f1f6ff; border:1px solid #dbe8ff;
+  }
+  .sup-coffee .sup-cta{color:#8a5a00; background:#fff8ec; border-color:#f3e2c4}
+  .slot{
+    position:absolute; top:-7px; right:12px; font-size:9px; font-weight:800; letter-spacing:.07em;
+    text-transform:uppercase; color:#64748b; background:#eef2f8; border:1px solid #e1e7f0;
+    padding:1px 6px; border-radius:5px;
+  }
+
+  .adslot{position:relative; margin-top:14px; border:1px dashed #cbd6e5; border-radius:14px; background:rgba(255,255,255,.6); padding:9px}
+  .adlabel{
+    position:absolute; top:-8px; left:14px; font-size:9px; letter-spacing:.12em; text-transform:uppercase;
+    font-weight:800; color:#94a3b8; background:var(--bg); padding:0 6px;
+  }
+  .adbox{
+    height:90px; border-radius:9px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    background:repeating-linear-gradient(135deg,rgba(148,163,184,.08) 0 12px,rgba(148,163,184,.02) 12px 24px);
+    color:#94a3b8; text-align:center;
+  }
+  .adbox b{font-size:12px; letter-spacing:.06em; font-weight:800; color:#8794a7}
+  .adbox small{font-size:10.5px}
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:32px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:12px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details{border-top:1px solid var(--line)}
+  details:first-child{border-top:0}
+  summary{
+    cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:14px 16px; font-size:14px; font-weight:700; letter-spacing:-.1px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary .pm{color:var(--brand); font-weight:800; font-size:16px; line-height:1; transition:transform .18s}
+  details[open] summary .pm{transform:rotate(45deg)}
+  details p{padding:0 16px 15px; color:var(--ink2); font-size:13.5px; max-width:88ch}
+  details p b{color:var(--ink); font-weight:700}
+  details p code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:12.5px; background:#f4f7fb; border:1px solid #e4ebf4; border-radius:5px; padding:1px 5px}
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{margin:36px 0 30px; padding-top:18px; border-top:1px solid var(--line)}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .foot p{font-size:11.5px; color:var(--ink3); max-width:660px; line-height:1.6}
+  .foot p b{color:#4a5a6e}
+  .foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+  .foot nav a{text-decoration:none}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px); z-index:60;
+    background:#0f172a; color:#fff; font-size:13px; font-weight:650; padding:10px 16px; border-radius:11px;
+    box-shadow:0 14px 30px -14px rgba(15,23,42,.8); opacity:0; pointer-events:none; transition:.22s ease;
+    max-width:calc(100% - 32px); text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1000px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 30px)}
+    .hdr{flex-wrap:wrap; padding:9px 0; gap:8px}
+    .trust{font-size:11px; padding:5px 10px}
+    .hero{padding:20px 0 16px}
+    .hero h1{letter-spacing:-.7px}
+    .hero p{font-size:13.5px}
+    .chips{gap:6px; margin-top:12px}
+    .chip{font-size:11px; padding:4px 9px}
+    .support{grid-template-columns:1fr}
+    .adbox{height:78px}
+    .faq{margin-top:26px}
+    .foot nav{gap:12px}
+  }
+  @media (max-width:420px){
+    .brand-txt em{display:none}
+    .step-sub{display:none}
+    .panel-head{padding:11px 13px}
+    .form,.results{padding:12px 13px 13px}
+    .divider{margin:0 -13px}
+    .two{grid-template-columns:1fr; gap:12px}
+    .hr-num b{font-size:38px}
+    .stat dd{font-size:15.5px}
+    .legend{gap:4px 10px}
+    .lg{font-size:11px}
+    .ins .txt b{font-size:12.5px}
+  }
+  @media (max-width:360px){
+    .cur .c-code{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+
+  /* --------------------------- unified site chrome -------------------------- */
+  .hub{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:#4a5a6e; text-decoration:none; padding:7px 12px; border:1px solid var(--line2,#d7e0ec);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease}
+  .hub:hover{color:var(--brand-d,#1d4ed8); border-color:#cfdaea}
+  .foot .disc{color:#8794a7}
+  .slot, .sup-tag{top:-9px; padding:2px 7px; border-radius:6px; background:#fff;
+    border:1px solid var(--line2,#d7e0ec); color:#64748b; letter-spacing:.08em; z-index:1}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool" aria-label="RateCraft home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.2c3.2-.4 5.2-2.2 6.6-5"/>
+          <path d="M20 4.8 13.6 11.4"/>
+          <path d="M15.6 4.8h4.4v4.4"/>
+          <path d="M4 4.8h4.6M4 4.8v4.6"/>
+          <path d="M6.6 14.2c.5 2.6 2.6 4.6 5.2 4.6"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>RateCraft</strong>
+        <em>Freelance Rate Calculator</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>100% On-Device</b> · Instant Math</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Work out the rate <span>that actually pays you.</span></h1>
+    <p>Type the take-home you need each month. RateCraft reverses the maths through platform fees, tax and business costs to the minimum rate you should quote — no sign-up, no upload.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> Fees, tax &amp; costs included</span>
+      <span class="chip"><i>✓</i> 5 currencies</span>
+      <span class="chip"><i>✓</i> Instant, as you type</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+    </div>
+  </section>
+
+  <section class="tool-grid" id="tool">
+
+    <!-- ------------------------------- inputs ------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">1</span>
+          <h2>Your target</h2>
+        </div>
+        <span class="step-sub">Everything updates live</span>
+      </div>
+
+      <div class="form">
+
+        <div class="cur-control" id="curControl" role="group" aria-label="Currency">
+          <button class="cur" type="button" data-cur="USD" aria-pressed="true"><span class="c-sym">$</span><span class="c-code">USD</span></button>
+          <button class="cur" type="button" data-cur="AUD" aria-pressed="false"><span class="c-sym">A$</span><span class="c-code">AUD</span></button>
+          <button class="cur" type="button" data-cur="EUR" aria-pressed="false"><span class="c-sym">€</span><span class="c-code">EUR</span></button>
+          <button class="cur" type="button" data-cur="GBP" aria-pressed="false"><span class="c-sym">£</span><span class="c-code">GBP</span></button>
+          <button class="cur" type="button" data-cur="KRW" aria-pressed="false"><span class="c-sym">₩</span><span class="c-code">KRW</span></button>
+        </div>
+
+        <label class="field" for="net">
+          <span class="f-top">
+            <span class="f-lab">Target monthly take-home</span>
+            <span class="f-unit">after tax, fees &amp; costs</span>
+          </span>
+          <span class="box big">
+            <span class="pre" id="netSym">$</span>
+            <input id="net" type="number" inputmode="decimal" min="0" step="50" value="4000" aria-label="Target monthly take-home income">
+            <span class="suf" id="netCode">USD</span>
+          </span>
+          <span class="f-help">What should actually land in your bank account each month</span>
+        </label>
+
+        <div class="two">
+          <label class="field" for="hours">
+            <span class="f-top">
+              <span class="f-lab">Billable hours / week</span>
+              <span class="f-unit">client work only</span>
+            </span>
+            <span class="box">
+              <input id="hours" type="number" inputmode="decimal" min="1" max="80" step="1" value="25" aria-label="Billable hours per week">
+              <span class="suf">h</span>
+            </span>
+          </label>
+          <label class="field" for="weeks">
+            <span class="f-top">
+              <span class="f-lab">Unpaid weeks / year</span>
+              <span class="f-unit">holidays, gaps</span>
+            </span>
+            <span class="box">
+              <input id="weeks" type="number" inputmode="numeric" min="0" max="45" step="1" value="6" aria-label="Unpaid weeks per year">
+              <span class="suf">wk</span>
+            </span>
+          </label>
+        </div>
+
+        <label class="field" for="expenses">
+          <span class="f-top">
+            <span class="f-lab">Monthly business expenses</span>
+            <span class="f-unit">paid before your pay</span>
+          </span>
+          <span class="box">
+            <span class="pre" id="expSym">$</span>
+            <input id="expenses" type="number" inputmode="decimal" min="0" step="10" value="350" aria-label="Monthly business expenses">
+            <span class="suf">/ mo</span>
+          </span>
+          <span class="f-help">Software, insurance, coworking, accountant, bank fees</span>
+        </label>
+
+        <div class="divider" role="presentation"></div>
+        <div class="sec-lab">Deductions</div>
+
+        <div class="two">
+          <label class="field" for="tax">
+            <span class="f-top">
+              <span class="f-lab">Estimated tax rate</span>
+              <span class="f-unit">on profit</span>
+            </span>
+            <span class="box">
+              <input id="tax" type="number" inputmode="decimal" min="0" max="95" step="1" value="25" aria-label="Estimated tax rate in percent">
+              <span class="suf">%</span>
+            </span>
+          </label>
+          <label class="field" for="fee">
+            <span class="f-top">
+              <span class="f-lab">Platform / payment fee</span>
+              <span class="f-unit">per invoice</span>
+            </span>
+            <span class="box">
+              <input id="fee" type="number" inputmode="decimal" min="0" max="60" step="0.1" value="4.4" aria-label="Platform or payment fee in percent">
+              <span class="suf">%</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="chips-row" id="feeChips" role="group" aria-label="Platform fee presets">
+          <button class="fchip" type="button" data-fee="0" aria-pressed="false">Direct 0%</button>
+          <button class="fchip" type="button" data-fee="4.4" aria-pressed="true">PayPal ~4.4%</button>
+          <button class="fchip" type="button" data-fee="10" aria-pressed="false">Upwork 10%</button>
+          <button class="fchip" type="button" data-fee="20" aria-pressed="false">Fiverr 20%</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ------------------------------- results ------------------------------ -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">2</span>
+          <h2>Your rate</h2>
+        </div>
+        <span class="step-sub" id="resSub">25 h/week · USD</span>
+      </div>
+
+      <div class="results">
+
+        <div class="hero-rate">
+          <div class="hr-lab"><span class="live" aria-hidden="true"></span> Minimum hourly rate to charge</div>
+          <div class="hr-num"><b id="hourly">$62</b><span>/ hour</span></div>
+          <div class="hr-sub">
+            <span class="hr-pill" id="pillHours">96 billable h / month</span>
+            <span class="hr-pill" id="pillWeeks">46 working weeks</span>
+            <span class="hr-exact" id="exact">exact $62.05</span>
+          </div>
+        </div>
+
+        <dl class="stat-grid">
+          <div class="stat"><dt>Day rate (8 h)</dt><dd id="day">$496</dd><small>per full day booked</small></div>
+          <div class="stat"><dt>Weekly gross</dt><dd id="week">$1,551</dd><small id="weekSub">at 25 h/week</small></div>
+          <div class="stat"><dt>Project rate (40 h)</dt><dd id="project">$2,481</dd><small>one week of full-time work</small></div>
+          <div class="stat"><dt>Annual gross</dt><dd id="year">$71,339</dd><small id="yearSub">billed across 46 weeks</small></div>
+        </dl>
+
+        <div>
+          <div class="break-head">
+            <h3>Where your monthly billing goes</h3>
+            <span class="tot" id="grossMonth">$5,945 billed / mo</span>
+          </div>
+          <div class="bar" id="bar" role="img" aria-label="Monthly billing split between take-home, tax, platform fee and expenses">
+            <span class="seg" data-k="net" style="width:67.3%"></span>
+            <span class="seg" data-k="tax" style="width:22.4%"></span>
+            <span class="seg" data-k="fee" style="width:4.4%"></span>
+            <span class="seg" data-k="exp" style="width:5.9%"></span>
+          </div>
+          <div class="legend">
+            <span class="lg"><i style="background:#2563eb"></i><span>Take-home</span><b id="legNet">$4,000</b><em id="legNetP">67%</em></span>
+            <span class="lg"><i style="background:#8fa0b6"></i><span>Tax</span><b id="legTax">$1,333</b><em id="legTaxP">22%</em></span>
+            <span class="lg"><i style="background:#f0a13c"></i><span>Platform fee</span><b id="legFee">$262</b><em id="legFeeP">4.4%</em></span>
+            <span class="lg"><i style="background:#a78bfa"></i><span>Expenses</span><b id="legExp">$350</b><em id="legExpP">5.9%</em></span>
+          </div>
+        </div>
+
+        <p class="formula" id="formula">
+          Gross = (Take-home ÷ (1 − tax) + expenses) ÷ (1 − fee) = <b>$5,945</b> a month → ÷ 95.8 billable hours
+        </p>
+
+        <div class="insight">
+          <div class="ins">
+            <span class="ico" aria-hidden="true">✓</span>
+            <span class="txt"><b id="netPerHour">$42</b><span>net kept per billable hour</span></span>
+          </div>
+          <div class="ins">
+            <span class="ico" aria-hidden="true">↺</span>
+            <span class="txt"><b id="kept">67¢</b><span>kept of every $1 billed</span></span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-copy" id="copyBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14"/></svg>
+            Copy my rate card
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------------------------- monetisation ---------------------------- -->
+
+
+  <!-- -------------------------------- faq -------------------------------- -->
+  <section class="faq" id="faq">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      <details open>
+        <summary>Why 25 billable hours a week, not 40? <span class="pm">＋</span></summary>
+        <p>Because a 40-hour week of freelancing is not 40 hours of invoiced work. Admin, proposals, emails, invoicing, learning and the odd dead lead eat a large share of it, and only <b>billable</b> hours can be charged. Most solo freelancers bill somewhere between 15 and 30 hours in a 40-hour week. If you bill 25 and plan for 40, every rate you quote is silently 35–40% too low — that gap is exactly what this calculator is designed to close. Count your real billable hours from last month’s tracker, not from your calendar.</p>
+      </details>
+      <details>
+        <summary>How is the platform or payment fee passed through? <span class="pm">＋</span></summary>
+        <p>Fees are charged on the amount the client pays, so dividing by <code>(1 − fee)</code> grosses it up rather than adding the percentage on top. On a $1,000 invoice with a 10% marketplace fee you receive $900, not $1,000 minus $100 of an already-net rate. PayPal’s cross-border rate is roughly 4.4% plus a fixed fee, Upwork takes 10% from the freelancer, Fiverr 20%. If you are paid on several channels, use the worst one — that is the rate that protects you.</p>
+      </details>
+      <details>
+        <summary>Is tax calculated on the whole invoice? <span class="pm">＋</span></summary>
+        <p>No — and this is where most rate calculators mislead. RateCraft takes the platform fee out first, subtracts your business expenses, and applies your tax rate to the <b>remaining profit</b>. That is how a sole trader’s income tax generally works. It is still an estimate: real tax depends on your country, deductions, brackets and any VAT/GST registration. Sales tax or VAT is normally added <b>on top</b> of the invoice and passed to the tax office, so it should not be baked into your rate. When in doubt, ask an accountant once — it pays for itself here.</p>
+      </details>
+      <details>
+        <summary>What belongs in monthly business expenses? <span class="pm">＋</span></summary>
+        <p>Anything the business pays for before you get paid: software subscriptions, insurance, coworking or a share of home office, accountant, bank and FX fees, hosting, equipment lease. Average one-off purchases (a laptop, a camera) over their useful life instead of dumping the full price into one month. Do not include personal spending — that is what the take-home target is for.</p>
+      </details>
+      <details>
+        <summary>My quote is higher than my old salary. Is that greedy? <span class="pm">＋</span></summary>
+        <p>It is arithmetic. An employee gets paid leave, sick days, employer pension contributions, a paid laptop, and someone else covering the unbillable hours. A contractor funds all of that from the invoice and loses weeks to holidays and gaps — that is why the number in the box above is the <b>minimum</b>, not a target to apologise for. Quote from this floor, and let the market argue upward from there rather than downward.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>RateCraft</b> — one HTML file, no server and no tracking. Everything is calculated in your browser and nothing is stored.<br>
+      Figures are planning estimates, not tax advice. Tax, VAT/GST and platform fees vary by country and by contract — confirm the current rules before you quote.</p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // `rate` is a rough planning rate against USD — the tool converts when you switch
+  // currency so the numbers stay believable, and you can overwrite any value.
+  var CUR = {
+    USD: { sym: '$',  code: 'USD', step: 50,     round: 1,   rate: 1,    rstep: 1 },
+    AUD: { sym: 'A$', code: 'AUD', step: 50,     round: 1,   rate: 1.53, rstep: 1 },
+    EUR: { sym: '€',  code: 'EUR', step: 50,     round: 1,   rate: 0.92, rstep: 1 },
+    GBP: { sym: '£',  code: 'GBP', step: 50,     round: 1,   rate: 0.79, rstep: 1 },
+    KRW: { sym: '₩',  code: 'KRW', step: 100000, round: 100, rate: 1400, rstep: 10000 }
+  };
+
+  var state = {
+    cur: 'USD',
+    net: 4000,
+    hours: 25,
+    weeks: 6,
+    expenses: 350,
+    tax: 25,
+    fee: 4.4,
+    // USD-equivalent anchor so switching currencies back and forth does not drift
+    anchor: { net: 4000, exp: 350 }
+  };
+
+  function $(id) { return document.getElementById(id); }
+  var els = {
+    net: $('net'), hours: $('hours'), weeks: $('weeks'), expenses: $('expenses'),
+    tax: $('tax'), fee: $('fee'),
+    netSym: $('netSym'), netCode: $('netCode'), expSym: $('expSym'),
+    hourly: $('hourly'), exact: $('exact'), day: $('day'), week: $('week'), project: $('project'), year: $('year'),
+    weekSub: $('weekSub'), yearSub: $('yearSub'), resSub: $('resSub'),
+    pillHours: $('pillHours'), pillWeeks: $('pillWeeks'),
+    grossMonth: $('grossMonth'), formula: $('formula'),
+    legNet: $('legNet'), legTax: $('legTax'), legFee: $('legFee'), legExp: $('legExp'),
+    legNetP: $('legNetP'), legTaxP: $('legTaxP'), legFeeP: $('legFeeP'), legExpP: $('legExpP'),
+    netPerHour: $('netPerHour'), kept: $('kept'),
+    bar: $('bar'), toast: $('toast'), copyBtn: $('copyBtn')
+  };
+
+  /* ------------------------------- helpers -------------------------------- */
+  function num(el) { var v = parseFloat(el.value); return isFinite(v) ? v : 0; }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  function group(n) {
+    try { return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n); }
+    catch (e) { return String(n); }
+  }
+
+  function money(v, cur) {
+    var c = CUR[cur || state.cur];
+    var n = Math.round(isFinite(v) ? v : 0);
+    return (n < 0 ? '-' + c.sym + group(-n) : c.sym + group(n));
+  }
+
+  function pct(v) { return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '') + '%'; }
+
+  function weeksLabel(w) { return w + (w === 1 ? ' working week' : ' working weeks'); }
+
+  /* ------------------------------ the maths ------------------------------- */
+  function compute(s) {
+    var net = Math.max(0, s.net);
+    var hours = clamp(s.hours, 0, 80);
+    var weeks = clamp(s.weeks, 0, 45);
+    var exp = Math.max(0, s.expenses);
+    var tax = clamp(s.tax, 0, 95) / 100;
+    var fee = clamp(s.fee, 0, 95) / 100;
+
+    var workWeeks = 52 - weeks;
+    var hoursMonth = hours * workWeeks / 12;
+
+    var gross = (net / (1 - tax) + exp) / (1 - fee);
+    var feeAmt = gross * fee;
+    var revenue = gross - feeAmt;          // after platform / payment fee
+    var profit = Math.max(0, revenue - exp);
+    var taxAmt = profit * tax;
+    var takeHome = profit - taxAmt;        // equals `net` by construction
+
+    var hourlyExact = hoursMonth > 0 ? gross / hoursMonth : null;
+    var unit = CUR[s.cur].round;
+    var hourly = hourlyExact === null ? null : Math.ceil(hourlyExact / unit) * unit;
+
+    return {
+      net: net, hours: hours, weeks: weeks, exp: exp, tax: tax, fee: fee,
+      workWeeks: workWeeks, hoursMonth: hoursMonth, gross: gross,
+      feeAmt: feeAmt, revenue: revenue, profit: profit, taxAmt: taxAmt, takeHome: takeHome,
+      hourlyExact: hourlyExact, hourly: hourly,
+      day: hourly === null ? null : hourly * 8,
+      week: hourly === null ? null : hourly * hours,
+      project: hourly === null ? null : hourly * 40,
+      year: gross * 12,
+      netPerHour: hoursMonth > 0 ? net / hoursMonth : null,
+      keptShare: gross > 0 ? net / gross : null
+    };
+  }
+
+  /* ------------------------------- rendering ------------------------------ */
+  function render() {
+    var s = compute(state);
+    var cur = state.cur;
+
+    if (s.hourly === null) {
+      els.hourly.textContent = '—';
+      els.exact.textContent = 'add billable hours';
+      els.day.textContent = els.week.textContent = els.project.textContent = els.year.textContent = '—';
+    } else {
+      els.hourly.textContent = money(s.hourly, cur);
+      var exactTxt = (Math.round(s.hourlyExact * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      els.exact.textContent = s.hourly - s.hourlyExact >= 0.005
+        ? 'exact ' + CUR[cur].sym + exactTxt + ' · rounded up'
+        : 'exact ' + CUR[cur].sym + exactTxt;
+      els.day.textContent = money(s.day, cur);
+      els.week.textContent = money(s.week, cur);
+      els.project.textContent = money(s.project, cur);
+      els.year.textContent = money(s.year, cur);
+    }
+
+    var hm = Math.round(s.hoursMonth * 10) / 10;
+    els.pillHours.textContent = isFinite(hm) ? hm.toLocaleString('en-US') + ' billable h / month' : '0 billable h / month';
+    els.pillWeeks.textContent = weeksLabel(s.workWeeks);
+    els.weekSub.textContent = 'at ' + (Math.round(s.hours * 10) / 10) + ' h/week';
+    els.yearSub.textContent = 'across ' + s.workWeeks + ' weeks';
+    els.resSub.textContent = (Math.round(s.hours * 10) / 10) + ' h/week · ' + CUR[cur].code;
+
+    els.grossMonth.textContent = money(s.gross, cur) + ' billed / mo';
+
+    var g = s.gross;
+    var parts = [
+      { k: 'net', v: Math.max(0, s.net) },
+      { k: 'tax', v: Math.max(0, s.taxAmt) },
+      { k: 'fee', v: Math.max(0, s.feeAmt) },
+      { k: 'exp', v: Math.max(0, s.exp) }
+    ];
+    var sum = parts.reduce(function (a, p) { return a + p.v; }, 0) || 1;
+    parts.forEach(function (p) {
+      var seg = els.bar.querySelector('.seg[data-k="' + p.k + '"]');
+      var w = p.v / sum * 100;
+      seg.style.width = w.toFixed(3) + '%';
+      seg.title = p.k + ': ' + money(p.v, cur) + ' (' + pct(w) + ')';
+      seg.style.display = w > 0.04 ? 'block' : 'none';
+    });
+
+    els.legNet.textContent = money(s.net, cur);   els.legNetP.textContent = pct(s.net / sum * 100);
+    els.legTax.textContent = money(s.taxAmt, cur); els.legTaxP.textContent = pct(s.taxAmt / sum * 100);
+    els.legFee.textContent = money(s.feeAmt, cur); els.legFeeP.textContent = pct(s.feeAmt / sum * 100);
+    els.legExp.textContent = money(s.exp, cur);    els.legExpP.textContent = pct(s.exp / sum * 100);
+
+    els.formula.innerHTML = 'Gross = (Take-home ÷ (1 − tax) + expenses) ÷ (1 − fee) = <b>' +
+      money(s.gross, cur) + '</b> a month → ÷ ' + hm.toLocaleString('en-US') + ' billable hours';
+
+    els.netPerHour.textContent = s.netPerHour === null ? '—' : money(s.netPerHour, cur);
+    if (s.keptShare === null) {
+      els.kept.textContent = '—';
+    } else {
+      var p = Math.round(s.keptShare * 100);
+      els.kept.textContent = p + '¢';
+      els.kept.nextElementSibling.textContent = 'kept of every ' + CUR[cur].sym + '1 billed';
+    }
+
+    els.bar.setAttribute('aria-label',
+      'Monthly billing split: take-home ' + money(s.net, cur) + ', tax ' + money(s.taxAmt, cur) +
+      ', platform fee ' + money(s.feeAmt, cur) + ', expenses ' + money(s.exp, cur));
+
+    return s;
+  }
+
+  /* -------------------------------- inputs -------------------------------- */
+  function readInputs() {
+    state.net = num(els.net);
+    state.hours = num(els.hours);
+    state.weeks = num(els.weeks);
+    state.expenses = num(els.expenses);
+    state.tax = num(els.tax);
+    state.fee = num(els.fee);
+    var rate = CUR[state.cur].rate || 1;
+    state.anchor.net = state.net / rate;
+    state.anchor.exp = state.expenses / rate;
+  }
+
+  ['net', 'hours', 'weeks', 'expenses', 'tax', 'fee'].forEach(function (k) {
+    els[k].addEventListener('input', function () {
+      readInputs();
+      syncFeeChips();
+      render();
+    });
+    els[k].addEventListener('change', function () {
+      // tidy out-of-range values once the visitor is done typing
+      var lim = { net: [0, 1e9], hours: [0, 80], weeks: [0, 45], expenses: [0, 1e9], tax: [0, 95], fee: [0, 95] }[k];
+      if (els[k].value === '' || !isFinite(parseFloat(els[k].value))) els[k].value = 0;
+      var v = clamp(parseFloat(els[k].value) || 0, lim[0], lim[1]);
+      els[k].value = v;
+      readInputs();
+      syncFeeChips();
+      render();
+    });
+  });
+
+  function setCurrency(code) {
+    if (!CUR[code] || code === state.cur) return;
+    var to = CUR[code];
+    state.cur = code;
+    document.querySelectorAll('.cur').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-cur') === code ? 'true' : 'false');
+    });
+    els.netSym.textContent = to.sym;
+    els.expSym.textContent = to.sym;
+    els.netCode.textContent = to.code;
+
+    // convert the money fields so a switch does not turn $4,000 into ₩4,000
+    var snap = { net: state.anchor.net, exp: state.anchor.exp };
+    function conv(v) { return Math.round(v * to.rate / to.rstep) * to.rstep; }
+    state.net = conv(snap.net);
+    state.expenses = conv(snap.exp);
+    els.net.value = state.net;
+    els.expenses.value = state.expenses;
+    els.net.step = to.step;
+    els.expenses.step = to.rstep;
+    readInputs();
+    state.anchor.net = snap.net;   // keep the anchor free of rounding drift
+    state.anchor.exp = snap.exp;
+    render();
+    toast('Converted at about ' + to.sym + to.rate + ' per $1 — type over any value');
+  }
+
+  function syncFeeChips() {
+    document.querySelectorAll('#feeChips .fchip').forEach(function (b) {
+      var v = parseFloat(b.getAttribute('data-fee'));
+      b.setAttribute('aria-pressed', Math.abs(v - state.fee) < 0.05 ? 'true' : 'false');
+    });
+  }
+
+  document.querySelectorAll('.cur').forEach(function (b) {
+    b.addEventListener('click', function () { setCurrency(b.getAttribute('data-cur')); });
+  });
+
+  document.querySelectorAll('#feeChips .fchip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.fee = parseFloat(b.getAttribute('data-fee'));
+      els.fee.value = state.fee;
+      syncFeeChips();
+      render();
+    });
+  });
+
+  /* -------------------------------- summary ------------------------------- */
+  function summary() {
+    var s = compute(state), c = state.cur, C = CUR[c];
+    var L = [];
+    L.push('RATE CARD — ' + C.code);
+    L.push('Target take-home: ' + money(s.net, c) + ' / month');
+    L.push('');
+    L.push('Minimum hourly rate: ' + money(s.hourly, c));
+    L.push('Day rate (8 h):       ' + money(s.day, c));
+    L.push('Project rate (40 h):  ' + money(s.project, c));
+    L.push('Annual gross:         ' + money(s.year, c));
+    L.push('');
+    L.push('Based on ' + (Math.round(s.hoursMonth * 10) / 10) + ' billable h/month (' +
+      s.hours + ' h/week, ' + s.weeks + ' unpaid weeks/year)');
+    L.push('Gross billed: ' + money(s.gross, c) + '/mo — tax ' + pct(s.tax * 100) + ', platform fee ' + pct(s.fee * 100) +
+      ', expenses ' + money(s.exp, c) + '/mo');
+    L.push('Rates exclude VAT/GST. Calculated with RateCraft.');
+    return L.join('\n');
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { els.toast.classList.remove('on'); }, 2200);
+  }
+
+  function legacyCopy(text) {
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      ok ? resolve() : reject(new Error('copy failed'));
+    });
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    }
+    return legacyCopy(text);
+  }
+
+  els.copyBtn.addEventListener('click', function () {
+    copyText(summary()).then(function () {
+      toast('Rate card copied to clipboard');
+    }).catch(function () {
+      toast('Copy blocked by the browser — select the numbers above');
+    });
+  });
+
+  /* --------------------------------- boot --------------------------------- */
+  readInputs();
+  syncFeeChips();
+  render();
+  window.addEventListener('resize', render);
+
+  // hook for automated checks
+  window.RateCraft = {
+    state: state,
+    compute: function () { return compute(state); },
+    set: function (patch) {
+      Object.keys(patch).forEach(function (k) {
+        if (k === 'cur') { setCurrency(patch.cur); return; }
+        if (els[k]) els[k].value = patch[k];
+        if (k in state) state[k] = patch[k];
+      });
+      readInputs(); syncFeeChips(); render();
+    },
+    summary: summary,
+    CUR: CUR
+  };
+})();
+</script>
+</body>
+</html>

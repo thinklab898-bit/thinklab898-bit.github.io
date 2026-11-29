@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PackSpec — Airline Baggage Size &amp; Weight Checker + Packing Calculator</title>
+<meta name="description" content="Check your cabin and checked bag against 12 airline allowances in seconds. Add what you packed, enter your bag size, and see kg or lb, cm or in — 100% in your browser.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/02-baggage-checker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="PackSpec — Airline Baggage Size &amp; Weight Checker + Packing Calculator">
+<meta property="og:description" content="Check your cabin and checked bag against 12 airline allowances in seconds. Add what you packed, enter your bag size, and see kg or lb, cm or in — 100% in your browser.">
+<meta property="og:url" content="https://thinklab898-bit.github.io/02-baggage-checker/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='white'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#4a5a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --warn:#b45309; --warn-bg:#fff7e8; --warn-line:#f2ddb4;
+    --bad:#b91c1c; --bad-bg:#fef2f2; --bad-line:#f3cfcf;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(14,165,164,.10), transparent 70%);
+  }
+  .wrap{width:min(1160px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dd,dt,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.88); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:66px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:22px 0 16px; text-align:center}
+  .hero h1{
+    font-size:clamp(24px,3.1vw,37px); line-height:1.13; letter-spacing:-1.1px;
+    font-weight:800; margin-bottom:9px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#0f9d9c 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:610px; margin-inline:auto; color:var(--ink2); font-size:14.5px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:12px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:4px 10px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* --------------------------------- panels -------------------------------- */
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow);
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 16px; border-bottom:1px solid var(--line); background:#fff;
+    border-radius:18px 18px 0 0;
+  }
+  .step{display:flex; align-items:center; gap:9px; min-width:0}
+  .step .num{
+    width:21px; height:21px; border-radius:7px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:11px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:12px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+  .btn{
+    cursor:pointer; border:1px solid var(--line2); background:#fff; color:var(--ink);
+    border-radius:9px; padding:6px 11px; font-size:12px; font-weight:700;
+    display:inline-flex; align-items:center; gap:6px; transition:.15s ease; white-space:nowrap;
+  }
+  .btn:hover{border-color:#bcc9db; box-shadow:0 4px 10px -6px rgba(15,23,42,.45)}
+  .btn:active{transform:translateY(1px)}
+  .btn-ghost{background:#f8fafc}
+  .live{
+    display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:800;
+    letter-spacing:.03em; color:#0b7a55; background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:3px 9px; border-radius:999px; white-space:nowrap;
+  }
+  .live i{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+
+  /* ------------------------------ airline card ----------------------------- */
+  .airline-card{margin-bottom:16px}
+  .airline-body{display:grid; grid-template-columns:minmax(240px,.9fr) minmax(0,1.6fr); gap:16px; align-items:center; padding:13px 16px 12px}
+  .sel-label{display:block; font-size:10.5px; font-weight:750; letter-spacing:.06em; text-transform:uppercase; color:var(--ink3); margin-bottom:5px}
+  .sel-wrap{position:relative}
+  .sel-wrap select{
+    -webkit-appearance:none; appearance:none; width:100%; cursor:pointer;
+    border:1px solid var(--line2); border-radius:11px; background:#fff;
+    padding:10px 38px 10px 12px; font-size:14px; font-weight:750; letter-spacing:-.15px; color:var(--ink);
+    box-shadow:0 1px 2px rgba(15,23,42,.03);
+  }
+  .select-wrap select:focus{outline:none; border-color:#8fb6ff; box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .sel-wrap::after{
+    content:""; position:absolute; right:14px; top:50%; width:7px; height:7px; pointer-events:none;
+    border-right:2px solid #64748b; border-bottom:2px solid #64748b; transform:translateY(-70%) rotate(45deg);
+  }
+  .unit-toggle{display:inline-flex; padding:3px; gap:2px; background:#f1f5f9; border:1px solid var(--line); border-radius:10px}
+  .unit-toggle button{
+    cursor:pointer; border:0; background:transparent; color:#64748b;
+    font-size:11.5px; font-weight:750; padding:5px 10px; border-radius:8px; transition:.15s ease;
+  }
+  .unit-toggle button.on{background:#fff; color:var(--brand-d); box-shadow:0 1px 3px rgba(15,23,42,.12)}
+  .limits{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px}
+  .limits div{min-width:0; padding:8px 11px; background:#f8fafc; border:1px solid var(--line); border-radius:11px}
+  .limits dt{font-size:9.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink3); font-weight:750}
+  .limits dd{margin:2px 0 0; font-size:12.5px; font-weight:750; color:#1e293b; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .airline-note{
+    display:flex; align-items:baseline; justify-content:space-between; gap:8px 14px; flex-wrap:wrap;
+    padding:9px 16px 11px; border-top:1px solid var(--line); background:#fcfdff;
+    font-size:11.5px; color:#5b6b7f; border-radius:0 0 18px 18px;
+  }
+  .airline-note b{color:#334155; font-weight:750}
+  .asof{font-size:10px; font-weight:650; color:#93a1b3; white-space:nowrap; margin-left:auto}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr); gap:16px; align-items:stretch}
+
+  /* -------------------------------- packing -------------------------------- */
+  .quick{padding:11px 16px 4px}
+  .q-title{
+    display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+    font-size:10.5px; font-weight:750; letter-spacing:.06em; text-transform:uppercase; color:#64748b;
+    margin-bottom:7px;
+  }
+  .q-title span{font-size:10.5px; letter-spacing:0; text-transform:none; font-weight:500; color:var(--ink3)}
+  .q-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px}
+  .qbtn{
+    display:flex; align-items:center; gap:7px; cursor:pointer; text-align:left; min-width:0;
+    border:1px solid var(--line); background:#fff; border-radius:10px; padding:7px 8px;
+    transition:.13s ease;
+  }
+  .qbtn:hover{border-color:#a9c6f5; background:#f8fbff}
+  .qbtn:active{transform:translateY(1px)}
+  .qbtn .qe{font-size:14px; line-height:1; flex:0 0 auto}
+  .qbtn .qn{min-width:0; display:flex; flex-direction:column; line-height:1.2}
+  .qbtn .qt{font-size:11.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .qbtn .qw{font-size:10px; color:var(--ink3); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .qbtn.added{border-color:#bcd3f8; background:#f4f8ff}
+  .qbtn .plus{margin-left:auto; font-size:12px; font-weight:800; color:#9fb0c4}
+  .qbtn.added .plus{color:var(--brand-d)}
+
+  .items{margin-top:9px; border-top:1px solid var(--line)}
+  .items-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:8px 16px 5px; font-size:10.5px; font-weight:750; letter-spacing:.06em;
+    text-transform:uppercase; color:#64748b;
+  }
+  .items-head span:last-child{letter-spacing:0; text-transform:none; font-weight:600; color:var(--ink3)}
+  .item-list{max-height:232px; overflow-y:auto; padding:0 10px 2px}
+  .item-row{display:flex; align-items:center; gap:9px; padding:5px 6px; border-radius:9px}
+  .item-row:hover{background:#f8fafc}
+  .item-row .ie{width:22px; text-align:center; font-size:14px; flex:0 0 auto}
+  .item-row .iname{flex:1 1 auto; min-width:0; font-size:12.5px; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .item-row .iw{font-size:12px; font-weight:700; color:#334155; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .stepper{display:inline-flex; align-items:center; gap:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff}
+  .stepper button{
+    width:22px; height:24px; border:0; background:#fff; cursor:pointer; color:#64748b;
+    font-size:13px; line-height:1; display:grid; place-items:center;
+  }
+  .stepper button:hover{background:#f1f6ff; color:var(--brand-d)}
+  .stepper .q{min-width:18px; text-align:center; font-size:11.5px; font-weight:750; font-variant-numeric:tabular-nums}
+  .item-empty{
+    margin:2px 10px 10px; padding:14px 12px; text-align:center; color:var(--ink3); font-size:12px;
+    border:1px dashed #d5dfec; border-radius:11px; background:#fbfdff;
+  }
+  .pack-foot{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:10px 16px 12px; border-top:1px solid var(--line); background:#fcfdff;
+    border-radius:0 0 18px 18px;
+  }
+  .pack-foot .pf-lab{font-size:10.5px; font-weight:750; letter-spacing:.06em; text-transform:uppercase; color:#64748b}
+  .pack-foot .pf-lab span{display:block; letter-spacing:0; text-transform:none; font-weight:500; font-size:10.5px; color:var(--ink3)}
+  .packed{text-align:right}
+  .packed b{font-size:17px; font-weight:800; letter-spacing:-.4px; font-variant-numeric:tabular-nums}
+
+  /* --------------------------------- result -------------------------------- */
+  .bagblock{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) minmax(86px,.95fr); gap:8px; padding:12px 16px; align-items:end}
+  .bagblock label{display:block; min-width:0}
+  .bagblock span.lb{display:block; font-size:9.5px; font-weight:750; letter-spacing:.06em; text-transform:uppercase; color:var(--ink3); margin-bottom:4px}
+  .fin{position:relative}
+  .fin input{
+    width:100%; border:1px solid var(--line2); border-radius:9px; background:#fff;
+    padding:7px 26px 7px 9px; font-size:13.5px; font-weight:750; color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+  .fin input:focus{outline:none; border-color:#8fb6ff; box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .fin input::-webkit-outer-spin-button,.fin input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  .fin input[type=number]{-moz-appearance:textfield; appearance:textfield}
+  .fin em{position:absolute; right:8px; top:50%; transform:translateY(-50%); font-style:normal; font-size:10.5px; font-weight:700; color:var(--ink3)}
+  .fin.weigh input{border-color:#cbdcff; background:linear-gradient(180deg,#fbfdff,#f4f9ff)}
+  .fin.weigh em{color:var(--brand-d)}
+  .mini{
+    border:0; background:none; padding:0; margin-left:5px; cursor:pointer;
+    font-size:9.5px; font-weight:750; color:var(--brand-d); text-transform:none; letter-spacing:0;
+    border-bottom:1px solid rgba(37,99,235,.35); line-height:1.2;
+  }
+  .mini:hover{color:#123f9c}
+
+  .verdict{
+    display:flex; align-items:center; gap:12px; margin:2px 16px 4px;
+    padding:11px 13px; border-radius:12px; border:1px solid var(--ok-line); background:var(--ok-bg);
+  }
+  .verdict .vico{
+    width:34px; height:34px; flex:0 0 auto; border-radius:10px; display:grid; place-items:center;
+    background:#fff; border:1px solid var(--ok-line); color:var(--ok); font-size:17px; font-weight:900;
+  }
+  .verdict .vt{min-width:0}
+  .verdict strong{display:block; font-size:14px; font-weight:800; letter-spacing:-.2px; color:#0b5c42}
+  .verdict p{font-size:11.5px; color:#3f6b5b; margin-top:1px}
+  .verdict.warn{background:var(--warn-bg); border-color:var(--warn-line)}
+  .verdict.warn .vico{color:var(--warn); border-color:var(--warn-line)}
+  .verdict.warn strong{color:#8a5a00}
+  .verdict.warn p{color:#88663a}
+  .verdict.over{background:var(--bad-bg); border-color:var(--bad-line)}
+  .verdict.over .vico{color:var(--bad); border-color:var(--bad-line)}
+  .verdict.over strong{color:#8f1d1d}
+  .verdict.over p{color:#8a4b4b}
+
+  .gauges{padding:6px 16px 0}
+  .gauge{padding:9px 0 8px; border-bottom:1px dashed var(--line)}
+  .gauge:last-child{border-bottom:0}
+  .g-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:6px}
+  .g-name{font-size:12.5px; font-weight:750; letter-spacing:-.1px}
+  .g-name em{font-style:normal; font-size:10.5px; font-weight:600; color:var(--ink3); margin-left:6px}
+  .g-val{font-size:12px; color:var(--ink3); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .g-val b{font-size:14.5px; font-weight:800; color:var(--ink); letter-spacing:-.3px}
+  .g-bar{height:7px; border-radius:99px; background:#edf1f7; overflow:hidden}
+  .g-bar i{display:block; height:100%; width:0%; border-radius:99px; transition:width .3s ease, background .3s ease; background:linear-gradient(90deg,#34d399,#0e9f6e)}
+  .g-foot{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:5px; font-size:10.5px; color:var(--ink3)}
+  .g-size{font-weight:700; color:#0b7a55; white-space:nowrap}
+  .g-size.no{color:var(--bad)}
+  .gauge.warn .g-bar i{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+  .gauge.warn .g-val b{color:#9a6208}
+  .gauge.over .g-bar i{background:linear-gradient(90deg,#f87171,#dc2626)}
+  .gauge.over .g-val b{color:#b91c1c}
+  .gauge.nolimit .g-bar i{width:100% !important; background:repeating-linear-gradient(115deg,#cbd5e1 0 5px,#e6ecf5 5px 10px)}
+  .gauge.nolimit .g-size{color:var(--ink3)}
+
+  .res-note{
+    margin-top:auto;
+    padding:11px 16px 13px; border-top:1px solid var(--line); background:#fcfdff;
+    font-size:10.5px; color:var(--ink3); line-height:1.5; border-radius:0 0 18px 18px;
+  }
+
+  /* ------------------------------ comparison ------------------------------- */
+  .result-panel{display:flex; flex-direction:column}
+  .compare{padding:10px 16px 2px; margin-top:2px}
+  .cmp-head{
+    display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+    font-size:10.5px; font-weight:750; letter-spacing:.06em; text-transform:uppercase; color:#64748b;
+    margin-bottom:6px;
+  }
+  .cmp-head span{letter-spacing:0; text-transform:none; font-weight:500; color:var(--ink3)}
+  .cmp-grid{display:grid; grid-template-columns:1fr 1fr; gap:5px}
+  .cmp{
+    display:flex; align-items:center; gap:7px; min-width:0;
+    padding:6px 8px; border:1px solid var(--line); border-radius:9px; background:#fbfcfe;
+  }
+  .cmp-code{
+    flex:0 0 auto; width:24px; height:20px; border-radius:5px; display:grid; place-items:center;
+    font-size:9px; font-weight:800; letter-spacing:.02em; color:#5b6b7f; background:#eef2f8; border:1px solid #e2e8f1;
+  }
+  .cmp-name{flex:1 1 auto; min-width:0; font-size:11px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .cmp-res{flex:0 0 auto; font-size:9.5px; font-weight:800; color:#0b7a55; white-space:nowrap}
+  .cmp.warn .cmp-res{color:#9a6208}
+  .cmp.over .cmp-res{color:#b91c1c}
+  .cmp.over{background:#fffafa; border-color:#f3dcdc}
+  .cmp.warn{background:#fffdf7; border-color:#f2e6cd}
+  .res-note b{color:#54657a; font-weight:700}
+
+  /* ------------------------------- monetisation ---------------------------- */
+  .support{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:13px 15px; border-radius:15px; border:1px solid var(--line); background:#fff;
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#cfdaea}
+  .sup-ico{width:38px; height:38px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center; font-size:18px}
+  .sup-coffee .sup-ico{background:#fff6e8; border:1px solid #f7e3c3}
+  .sup-esim{background:linear-gradient(180deg,#ffffff,#f7fbff); border-color:#d8e8f7}
+  .sup-esim .sup-ico{background:#eaf6ff; border:1px solid #cfe8fb}
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.5px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.5px; color:var(--ink3)}
+  .sup-cta{font-size:12px; font-weight:800; color:var(--brand-d); white-space:nowrap; padding:7px 11px; border-radius:9px; background:#f1f6ff; border:1px solid #dbe8ff}
+  .sup-coffee .sup-cta{color:#8a5a00; background:#fff8ec; border-color:#f3e2c4}
+  .slot{
+    position:absolute; top:-7px; right:12px; font-size:9px; font-weight:800; letter-spacing:.07em;
+    text-transform:uppercase; color:#64748b; background:#eef2f8; border:1px solid #e1e7f0;
+    padding:1px 6px; border-radius:5px;
+  }
+  .adslot{position:relative; margin-top:14px; border:1px dashed #cbd6e5; border-radius:14px; background:rgba(255,255,255,.6); padding:9px}
+  .adlabel{position:absolute; top:-8px; left:14px; font-size:9px; letter-spacing:.12em; text-transform:uppercase; font-weight:800; color:#94a3b8; background:var(--bg); padding:0 6px}
+  .adbox{
+    height:90px; border-radius:9px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    background:repeating-linear-gradient(135deg,rgba(148,163,184,.08) 0 12px,rgba(148,163,184,.02) 12px 24px);
+    color:#94a3b8; text-align:center;
+  }
+  .adbox b{font-size:12px; letter-spacing:.06em; font-weight:800; color:#8794a7}
+  .adbox small{font-size:10.5px}
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:30px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:12px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details{border-top:1px solid var(--line)}
+  details:first-child{border-top:0}
+  summary{cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 16px; font-size:13.5px; font-weight:700; letter-spacing:-.1px}
+  summary::-webkit-details-marker{display:none}
+  summary .pm{color:var(--brand); font-weight:800; font-size:16px; line-height:1; transition:transform .18s}
+  details[open] summary .pm{transform:rotate(45deg)}
+  details p{padding:0 16px 14px; color:var(--ink2); font-size:13px; max-width:92ch}
+  details p b{color:var(--ink); font-weight:700}
+
+  .disclaimer{
+    margin-top:16px; padding:13px 16px; border:1px solid var(--line); border-radius:14px;
+    background:#fbfcfe; color:var(--ink3); font-size:11.5px; line-height:1.6;
+  }
+  .disclaimer b{color:#4a5a6e}
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{margin:30px 0 28px; padding-top:16px; border-top:1px solid var(--line)}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .foot p{font-size:11.5px; color:var(--ink3); max-width:660px; line-height:1.6}
+  .foot p b{color:#4a5a6e}
+  .foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+  .foot nav a{text-decoration:none}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1000px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+    .q-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .airline-body{grid-template-columns:minmax(0,1fr); gap:12px}
+    .limits{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .item-list{max-height:none}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 30px)}
+    .hdr{flex-wrap:wrap; padding:8px 0; gap:8px; min-height:0}
+    .trust{font-size:11px; padding:5px 10px}
+    .hero{padding:18px 0 14px}
+    .hero h1{letter-spacing:-.7px}
+    .hero p{font-size:13px}
+    .chips{gap:6px; margin-top:10px}
+    .chip{font-size:10.5px; padding:3px 8px}
+    .airline-body{padding:12px 13px 11px}
+    .limits{grid-template-columns:1fr 1fr}
+    .airline-note{padding:8px 13px 10px; font-size:11px}
+    .quick{padding:11px 13px 3px}
+    .q-grid{grid-template-columns:1fr 1fr}
+    .items-head{padding:8px 13px 4px}
+    .item-list{padding:0 7px 2px}
+    .pack-foot{padding:10px 13px 12px}
+    .panel-head{padding:11px 13px}
+    .bagblock{padding:11px 13px}
+    .verdict{margin:2px 13px 4px}
+    .gauges{padding:6px 13px 0}
+    .compare{padding:10px 13px 2px}
+    .res-note{padding:10px 13px 12px}
+    .support{grid-template-columns:1fr; gap:10px}
+    .sup-cta{padding:6px 9px; font-size:11px}
+    .adbox{height:80px}
+    .faq{margin-top:24px}
+  }
+  @media (max-width:430px){
+    .brand-txt em{display:none}
+    .hero h1{font-size:23px}
+    .hero p{font-size:12.5px}
+    .bagblock{grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:9px}
+    .bagblock .full{grid-column:1 / -1}
+    .g-name em{display:block; margin:1px 0 0}
+    .foot nav{gap:12px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+
+  /* --------------------------- unified site chrome -------------------------- */
+  .hub{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:#4a5a6e; text-decoration:none; padding:7px 12px; border:1px solid var(--line2,#d7e0ec);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease}
+  .hub:hover{color:var(--brand-d,#1d4ed8); border-color:#cfdaea}
+  .foot .disc{color:#8794a7}
+  .slot, .sup-tag{top:-9px; padding:2px 7px; border-radius:6px; background:#fff;
+    border:1px solid var(--line2,#d7e0ec); color:#64748b; letter-spacing:.08em; z-index:1}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool" aria-label="PackSpec home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.6" y="6.8" width="16.8" height="13.4" rx="3.2"/>
+          <path d="M9 6.8V5.3A1.6 1.6 0 0 1 10.6 3.7h2.8A1.6 1.6 0 0 1 15 5.3v1.5"/>
+          <path d="M9.4 11.2v5.4M14.6 11.2v5.4"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>PackSpec</strong>
+        <em>Airline Baggage &amp; Weight Checker</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>100% On-Device</b> · Instant Check</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Will it fly? <span>Know before you pack.</span></h1>
+    <p>Pick your airline, add what's in your bag, and see instantly whether it fits the cabin or has to be checked — in kg or lb, cm or in.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> 12 airlines · Economy</span>
+      <span class="chip"><i>✓</i> Cabin &amp; checked limits</span>
+      <span class="chip"><i>✓</i> No sign-up</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+    </div>
+  </section>
+
+  <section id="tool">
+
+    <!-- ------------------------------ airline ------------------------------ -->
+    <div class="panel airline-card">
+      <div class="panel-head">
+        <div class="step"><span class="num">1</span><h2>Airline &amp; units</h2></div>
+        <div class="unit-toggle" role="group" aria-label="Measurement units">
+          <button type="button" data-unit="metric" class="on" aria-pressed="true">kg · cm</button>
+          <button type="button" data-unit="imperial" aria-pressed="false">lb · in</button>
+        </div>
+      </div>
+      <div class="airline-body">
+        <label class="sel-wrap">
+          <span class="sel-label">Economy allowance for</span>
+          <select id="airline" aria-label="Airline"></select>
+        </label>
+        <dl class="limits">
+          <div><dt>Carry-on size</dt><dd id="limCabinSize">—</dd></div>
+          <div><dt>Carry-on weight</dt><dd id="limCabinKg">—</dd></div>
+          <div><dt>Checked weight</dt><dd id="limCheckedKg">—</dd></div>
+          <div><dt>Checked size</dt><dd id="limCheckedSize">—</dd></div>
+        </dl>
+      </div>
+      <p class="airline-note"><span id="airlineNote"></span><span class="asof">Allowances checked Nov 2026</span></p>
+    </div>
+
+    <div class="tool-grid">
+
+      <!-- ---------------------------- packing ---------------------------- -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="step"><span class="num">2</span><h2>What's in your bag</h2></div>
+          <button class="btn btn-ghost" id="clearBtn" type="button">Clear</button>
+        </div>
+
+        <div class="quick">
+          <div class="q-title">Quick add <span>tap to add · tap again for more</span></div>
+          <div class="q-grid" id="qGrid"></div>
+        </div>
+
+        <div class="items">
+          <div class="items-head"><span>Packing list</span><span id="itemCount">0 items</span></div>
+          <div class="item-list" id="itemList"></div>
+          <div class="item-empty" id="itemEmpty">Nothing added yet — tap an item above, or type your bag's weight on the right.</div>
+        </div>
+
+        <div class="pack-foot">
+          <div class="pf-lab">Packed total <span>incl. a 1.5 kg empty bag</span></div>
+          <div class="packed"><b id="packedTotal">0.0 kg</b></div>
+        </div>
+      </div>
+
+      <!-- ----------------------------- result ---------------------------- -->
+      <div class="panel result-panel">
+        <div class="panel-head">
+          <div class="step"><span class="num">3</span><h2>Your bag &amp; the limits</h2></div>
+          <span class="live"><i></i>Live check</span>
+        </div>
+
+        <div class="bagblock">
+          <label><span class="lb">Length</span><span class="fin"><input id="dimL" type="number" min="0" step="0.1" value="55" inputmode="decimal" aria-label="Bag length"><em id="uL">cm</em></span></label>
+          <label><span class="lb">Width</span><span class="fin"><input id="dimW" type="number" min="0" step="0.1" value="40" inputmode="decimal" aria-label="Bag width"><em id="uW">cm</em></span></label>
+          <label><span class="lb">Height</span><span class="fin"><input id="dimH" type="number" min="0" step="0.1" value="20" inputmode="decimal" aria-label="Bag height"><em id="uH">cm</em></span></label>
+          <label class="full"><span class="lb">Weight <button type="button" class="mini" id="autoW" hidden>use packing list</button></span><span class="fin weigh"><input id="weightIn" type="number" min="0" step="0.1" inputmode="decimal" aria-label="Bag weight"><em id="uKg">kg</em></span></label>
+        </div>
+
+        <div class="verdict" id="verdict" aria-live="polite">
+          <span class="vico" id="vIco">✓</span>
+          <div class="vt">
+            <strong id="vTitle">Carry-on ready</strong>
+            <p id="vSub">Add items to see how much of the allowance is left.</p>
+          </div>
+        </div>
+
+        <div class="gauges">
+          <div class="gauge" id="gCab">
+            <div class="g-top">
+              <span class="g-name">Carry-on <em id="cabSpec">—</em></span>
+              <span class="g-val"><b id="cabVal">0.0</b><span id="cabLim"> / 10 kg</span></span>
+            </div>
+            <div class="g-bar"><i id="cabBar"></i></div>
+            <div class="g-foot"><span id="cabPct">0% of the weight limit</span><span class="g-size" id="cabSize">—</span></div>
+          </div>
+
+          <div class="gauge" id="gChk">
+            <div class="g-top">
+              <span class="g-name">Checked <em id="chkSpec">—</em></span>
+              <span class="g-val"><b id="chkVal">0.0</b><span id="chkLim"> / 23 kg</span></span>
+            </div>
+            <div class="g-bar"><i id="chkBar"></i></div>
+            <div class="g-foot"><span id="chkPct">0% of the weight limit</span><span class="g-size" id="chkSize">—</span></div>
+          </div>
+        </div>
+
+        <div class="compare">
+          <div class="cmp-head">Same bag, other airlines <span>economy</span></div>
+          <div class="cmp-grid" id="cmpGrid"></div>
+        </div>
+
+        <p class="res-note">Sizers measure <b>wheels and handles</b> too. Checked bags are weighed per piece — fare, route and codeshare rules can change both numbers.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- --------------------------- monetisation ---------------------------- -->
+  <section class="support" aria-label="Support and partners" style="grid-template-columns:minmax(0,1fr)">
+    <a class="sup sup-esim" href="https://go.saily.site/aff_c?offer_id=101&aff_id=18026" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="slot">Partner</span>
+      <span class="sup-ico" aria-hidden="true">✈️</span>
+      <span class="sup-body">
+        <strong>Traveling abroad? Save on eSIM</strong>
+        <span>Saily · instant data in 200+ destinations, no roaming fees</span>
+      </span>
+      <span class="sup-cta">Get deal →</span>
+    </a>
+  </section>
+
+
+  <!-- -------------------------------- faq -------------------------------- -->
+  <section class="faq" id="faq">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      <details open>
+        <summary>How accurate are these allowances? <span class="pm">＋</span></summary>
+        <p>Each figure is the airline's <b>typical Economy allowance</b>, checked against its published baggage pages in November 2026. Fare family, route, aircraft and codeshare partners can all change the number: a Ryanair Basic fare includes only an under-seat bag, Jetstar's Starter fare includes no checked bag, and a Korean Air Economy Saver gets one 23 kg bag even to the US. <b>Your e-ticket is the final word</b> — check it before you fly.</p>
+      </details>
+      <details>
+        <summary>Why do Delta and United have no carry-on weight limit? <span class="pm">＋</span></summary>
+        <p>They limit the size instead: your bag must fit the sizer (22 × 14 × 9 in) and you must be able to lift it into the bin yourself. Some airports and partner carriers still weigh bags, so a very heavy cabin bag can be sent to the hold at the gate.</p>
+      </details>
+      <details>
+        <summary>Does the empty bag itself count? <span class="pm">＋</span></summary>
+        <p>Yes. Nothing is weighed separately at the airport — a 1.5 kg cabin bag plus 8.5 kg of belongings is a 10 kg bag. PackSpec starts from a <b>1.5 kg empty bag</b> and adds every item; if you have a scale, type your own total in the weight field and it overrides the estimate.</p>
+      </details>
+      <details>
+        <summary>How is the size check measured? <span class="pm">＋</span></summary>
+        <p>Airlines compare each side of your bag with their limit, in any orientation, and some also cap the total of the three sides (115 cm for most cabin bags, 158 cm for checked bags). PackSpec sorts both sets of sides before comparing, so rotating your bag never changes the answer. Wheels and handles are included in the measurement.</p>
+      </details>
+      <details>
+        <summary>Is my packing list uploaded anywhere? <span class="pm">＋</span></summary>
+        <p><b>No.</b> The calculator is one HTML file that runs entirely in your browser. There is no account, no upload and no tracking call — open the Network tab and you will see nothing leave the page. It also works with the Wi-Fi off.</p>
+      </details>
+    </div>
+
+    <p class="disclaimer"><b>Disclaimer.</b> PackSpec is an independent tool and is not affiliated with, endorsed by or acting for any airline. Allowances shown are typical Economy figures for guidance, not a contract of carriage. Baggage rules change without notice and vary by fare, route and operating carrier; always confirm your allowance on the airline's website or your booking before travelling. Excess, overweight and oversized fees are set by the airline.</p>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>PackSpec</b> — a single HTML file with no server and no tracking.<br>
+      Airline names and marks belong to their owners and are used for identification only.<br>
+      <span class="disc">Some links on this page are affiliate links; we may earn a commission at no extra cost to you.</span></p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------- airlines -------------------------------- */
+  var AIRLINES = [
+    { id:'ke', name:'Korean Air', code:'KE', flag:'🇰🇷', region:'Asia · Korea',
+      cab:{l:55,w:40,h:20,kg:10}, chk:{kg:23,sizeCm:158},
+      note:'1 carry-on + 1 personal item, <b>10 kg combined</b>. Checked: 1 × 23 kg (2 to the Americas; Economy Saver 1).' },
+    { id:'oz', name:'Asiana Airlines', code:'OZ', flag:'🇰🇷', region:'Asia · Korea',
+      cab:{l:55,w:40,h:20,kg:10}, chk:{kg:23,sizeCm:158},
+      note:'1 carry-on + 1 personal item, <b>10 kg combined</b>. Checked: 1 × 23 kg (2 on US routes).' },
+    { id:'7c', name:'Jeju Air', code:'7C', flag:'🇰🇷', region:'Asia · Korea',
+      cab:{l:55,w:40,h:20,kg:10}, chk:{kg:15,sizeCm:158},
+      note:'1 carry-on + 1 personal item, <b>10 kg combined</b>. Checked: 15 kg on STANDARD — BASIC fares include none.' },
+    { id:'nh', name:'ANA (All Nippon Airways)', code:'NH', flag:'🇯🇵', region:'Asia · Japan',
+      cab:{l:55,w:40,h:25,kg:10}, chk:{kg:23,sizeCm:158},
+      note:'1 carry-on + 1 personal item, <b>10 kg combined</b>, 115 cm total. Checked: 23 kg per bag, 0–2 pieces by fare.' },
+    { id:'sq', name:'Singapore Airlines', code:'SQ', flag:'🇸🇬', region:'Asia · Singapore',
+      cab:{l:55,w:40,h:20,kg:7}, chk:{kg:25,sizeCm:158},
+      note:'1 piece, <b>7 kg</b>, 115 cm total. Checked: 25 kg on Lite/Value, 30 kg on Standard/Flex; 2 × 23 kg to/from the US.' },
+    { id:'dl', name:'Delta Air Lines', code:'DL', flag:'🇺🇸', region:'North America',
+      cab:{l:56,w:35,h:23,kg:null}, chk:{kg:23,sizeCm:157},
+      note:'1 carry-on + 1 personal item, <b>no airline weight limit</b> — the sizer decides. Checked: 23 kg, 157 cm total (fee applies).' },
+    { id:'ua', name:'United Airlines', code:'UA', flag:'🇺🇸', region:'North America',
+      cab:{l:56,w:35,h:23,kg:null}, chk:{kg:23,sizeCm:158},
+      note:'1 carry-on + 1 personal item, <b>no airline weight limit</b>. Basic Economy: personal item only. Checked: 23 kg, 158 cm.' },
+    { id:'qf', name:'Qantas', code:'QF', flag:'🇦🇺', region:'Oceania',
+      cab:{l:56,w:36,h:23,kg:7}, chk:{kg:23,sizeCm:158},
+      note:'1 overhead bag + 1 personal item, <b>7 kg</b>. Checked: 23 kg domestic, 30 kg most international routes, 32 kg to the Americas.' },
+    { id:'jq', name:'Jetstar', code:'JQ', flag:'🇦🇺', region:'Oceania',
+      cab:{l:56,w:36,h:23,kg:7}, chk:{kg:20,sizeCm:null},
+      note:'2 items, <b>7 kg combined</b>. Checked: Starter fares include none; bundles start at 20 kg, bought up to 40 kg.' },
+    { id:'ek', name:'Emirates', code:'EK', flag:'🇦🇪', region:'Middle East',
+      cab:{l:55,w:38,h:22,kg:7}, chk:{kg:23,sizeCm:300},
+      note:'1 piece, <b>7 kg</b>, 55 × 38 × 22 cm. Checked: 23 kg per bag (1–2 pieces by route), 300 cm total.' },
+    { id:'fr', name:'Ryanair', code:'FR', flag:'🇮🇪', region:'Europe',
+      cab:{l:55,w:40,h:20,kg:10}, chk:{kg:20,sizeCm:320},
+      note:'A free 40 × 30 × 20 cm under-seat bag; the <b>10 kg</b> 55 × 40 × 20 cabin bag needs Priority. Checked: 10/20/23 kg bought separately.' },
+    { id:'lh', name:'Lufthansa', code:'LH', flag:'🇩🇪', region:'Europe',
+      cab:{l:55,w:40,h:23,kg:8}, chk:{kg:23,sizeCm:158},
+      note:'1 carry-on, <b>8 kg</b>, 55 × 40 × 23 cm. Checked: 1 × 23 kg — Economy Light/Basic may include none.' }
+  ];
+
+  /* ------------------------------ item catalog ----------------------------- */
+  var CATALOG = [
+    { k:'laptop',    e:'💻', n:'Laptop',        g:1400 },
+    { k:'camera',    e:'📷', n:'Camera',        g:900  },
+    { k:'jacket',    e:'🧥', n:'Jacket',        g:800  },
+    { k:'toilet',    e:'🧴', n:'Toiletries',    g:700  },
+    { k:'shoes',     e:'👟', n:'Shoes',         g:900  },
+    { k:'powerbank', e:'🔋', n:'Power bank',    g:250  },
+    { k:'tablet',    e:'📱', n:'Tablet',        g:550  },
+    { k:'headphones',e:'🎧', n:'Headphones',    g:300  },
+    { k:'book',      e:'📖', n:'Book',          g:400  },
+    { k:'bottle',    e:'🥤', n:'Water bottle',  g:500  },
+    { k:'chargers',  e:'🔌', n:'Chargers',      g:350  },
+    { k:'clothes',   e:'👕', n:'Clothes 3 days', short:'Clothes 3d', g:1800 }
+  ];
+
+  var BASE_G = 1500;           // empty bag
+  var LB_G = 453.59237;        // grams per pound
+  var CM_IN = 2.54;
+
+  var state = {
+    air: AIRLINES[0],
+    unit: 'metric',
+    dims: { l:55, w:40, h:20 },
+    list: { laptop:1, camera:1, jacket:1, toilet:1, shoes:1 },  // demo starter
+    manualG: null
+  };
+
+  /* --------------------------------- utils --------------------------------- */
+  function $(id) { return document.getElementById(id); }
+  function round(v, d) { var p = Math.pow(10, d); return Math.round(v * p) / p; }
+  function trim(v) { return String(round(v, 1)).replace(/\.0$/, ''); }
+  function trimN(v, d) {
+    var s = round(v, d).toFixed(d);
+    if (s.indexOf('.') > -1) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return s;
+  }
+  function isMetric() { return state.unit === 'metric'; }
+  function lenUnit() { return isMetric() ? 'cm' : 'in'; }
+  function wtUnit() { return isMetric() ? 'kg' : 'lb'; }
+
+  function toLenOut(cm) { return isMetric() ? cm : cm / CM_IN; }
+  function toLenIn(v) { return isMetric() ? v : v * CM_IN; }
+  function toWtOut(g) { return isMetric() ? g / 1000 : g / LB_G; }
+  function toWtIn(v) { return isMetric() ? v * 1000 : v * LB_G; }
+
+  function fmtLen(cm) { return trim(toLenOut(cm)) + ' ' + lenUnit(); }
+  function fmtDims(o) {
+    return trim(toLenOut(o.l)) + ' × ' + trim(toLenOut(o.w)) + ' × ' + trim(toLenOut(o.h)) + ' ' + lenUnit();
+  }
+  function fmtTotal(cm) { return trim(toLenOut(cm)) + ' ' + lenUnit() + ' total'; }
+
+  // small weights read better in grams
+  function fmtWt(g) {
+    if (isMetric()) return g < 1000 ? Math.round(g) + ' g' : trim(g / 1000) + ' kg';
+    return trim(g / LB_G) + ' lb';
+  }
+  function fmtWKg(g) { return trim(toWtOut(g)) + ' ' + wtUnit(); }
+
+  function numOf(el) {
+    var v = parseFloat(String(el.value).replace(',', '.'));
+    return isFinite(v) ? v : 0;
+  }
+
+  /* ------------------------------- computation ----------------------------- */
+  function itemGrams() {
+    var t = 0;
+    for (var i = 0; i < CATALOG.length; i++) {
+      var q = state.list[CATALOG[i].k] || 0;
+      if (q) t += q * CATALOG[i].g;
+    }
+    return t;
+  }
+  function packedG() { return BASE_G + itemGrams(); }
+  function bagG() { return state.manualG == null ? packedG() : state.manualG; }
+
+  function sorted(a) { return a.slice().sort(function (x, y) { return y - x; }); }
+
+  function sideOver(bag, lim) {
+    var b = sorted([bag.l, bag.w, bag.h]), L = sorted([lim.l, lim.w, lim.h]), worst = 0;
+    for (var i = 0; i < 3; i++) worst = Math.max(worst, b[i] - L[i]);
+    return worst;
+  }
+  function sumDims(bag) { return bag.l + bag.w + bag.h; }
+
+  /* -------------------------------- rendering ------------------------------ */
+  function renderSelect() {
+    var sel = $('airline'), groups = [], map = {};
+    AIRLINES.forEach(function (a) {
+      if (!map[a.region]) { map[a.region] = []; groups.push(a.region); }
+      map[a.region].push(a);
+    });
+    var html = '';
+    groups.forEach(function (g) {
+      html += '<optgroup label="' + g + '">';
+      map[g].forEach(function (a) {
+        html += '<option value="' + a.id + '">' + a.name + ' (' + a.code + ')</option>';
+      });
+      html += '</optgroup>';
+    });
+    sel.innerHTML = html;
+  }
+
+  function renderLimits() {
+    var a = state.air, cab = a.cab, chk = a.chk;
+    $('limCabinSize').textContent = fmtDims(cab);
+    $('limCabinKg').textContent = cab.kg == null ? 'No set limit' : trim(toWtOut(cab.kg * 1000)) + ' ' + wtUnit();
+    $('limCheckedKg').textContent = trim(toWtOut(chk.kg * 1000)) + ' ' + wtUnit();
+    $('limCheckedSize').textContent = chk.sizeCm == null ? 'No linear limit' : fmtTotal(chk.sizeCm);
+    $('airlineNote').innerHTML = a.note;
+
+    $('cabSpec').textContent = fmtDims(cab);
+    $('chkSpec').textContent = chk.sizeCm == null ? (trim(toWtOut(chk.kg * 1000)) + ' ' + wtUnit() + ' · no size cap') : (trim(toWtOut(chk.kg * 1000)) + ' ' + wtUnit() + ' · ' + trim(toLenOut(chk.sizeCm)) + ' ' + lenUnit());
+
+    $('uL').textContent = lenUnit(); $('uW').textContent = lenUnit(); $('uH').textContent = lenUnit();
+    $('uKg').textContent = wtUnit();
+  }
+
+  function renderUnitButtons() {
+    var btns = document.querySelectorAll('[data-unit]');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-unit') === state.unit;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function renderQuick() {
+    var box = $('qGrid');
+    if (box.childNodes.length) {
+      // update labels + added state only
+      var btns = box.querySelectorAll('.qbtn');
+      for (var i = 0; i < btns.length; i++) {
+        var k = btns[i].getAttribute('data-k');
+        var cap = CATALOG.filter(function (c) { return c.k === k; })[0];
+        btns[i].querySelector('.qw').textContent = fmtWt(cap.g);
+        var q = state.list[k] || 0;
+        btns[i].classList.toggle('added', q > 0);
+        btns[i].querySelector('.plus').textContent = q > 0 ? '×' + q : '+';
+      }
+      return;
+    }
+    var html = '';
+    CATALOG.forEach(function (c) {
+      html += '<button type="button" class="qbtn" data-k="' + c.k + '">' +
+                '<span class="qe" aria-hidden="true">' + c.e + '</span>' +
+                '<span class="qn"><span class="qt">' + (c.short || c.n) + '</span><span class="qw">' + fmtWt(c.g) + '</span></span>' +
+                '<span class="plus">+</span>' +
+              '</button>';
+    });
+    box.innerHTML = html;
+  }
+
+  function renderList() {
+    var rows = '', count = 0, qty = 0;
+    CATALOG.forEach(function (c) {
+      var q = state.list[c.k] || 0;
+      if (!q) return;
+      count++; qty += q;
+      rows += '<div class="item-row" data-k="' + c.k + '">' +
+                '<span class="ie" aria-hidden="true">' + c.e + '</span>' +
+                '<span class="iname">' + c.n + '</span>' +
+                '<span class="iw">' + fmtWt(c.g * q) + '</span>' +
+                '<span class="stepper">' +
+                  '<button type="button" data-step="-1" aria-label="Remove one ' + c.n + '">−</button>' +
+                  '<span class="q">' + q + '</span>' +
+                  '<button type="button" data-step="1" aria-label="Add one ' + c.n + '">+</button>' +
+                '</span>' +
+              '</div>';
+    });
+    $('itemList').innerHTML = rows;
+    $('itemEmpty').style.display = count ? 'none' : 'block';
+    $('itemCount').textContent = count ? (qty + (qty === 1 ? ' item' : ' items')) : '0 items';
+    $('packedTotal').textContent = fmtWKg(packedG());
+  }
+
+  function renderInputs() {
+    var active = document.activeElement;
+    var l = $('dimL'), w = $('dimW'), h = $('dimH');
+    if (active !== l) l.value = trimN(toLenOut(state.dims.l), 1);
+    if (active !== w) w.value = trimN(toLenOut(state.dims.w), 1);
+    if (active !== h) h.value = trimN(toLenOut(state.dims.h), 1);
+    var wt = $('weightIn');
+    if (active !== wt) wt.value = trimN(toWtOut(bagG()), isMetric() ? 2 : 1);
+    $('autoW').hidden = state.manualG == null;
+  }
+
+  function paintGauge(prefix, valG, limKg, sizeTxt, sizeOk) {
+    var box = $(prefix === 'cab' ? 'gCab' : 'gChk');
+    var limG = limKg == null ? null : limKg * 1000;
+    $(prefix + 'Val').textContent = trim(toWtOut(valG));
+    $(prefix + 'Lim').textContent = limKg == null ? ' ' + wtUnit() : ' / ' + trim(toWtOut(limG)) + ' ' + wtUnit();
+
+    if (limG == null) {
+      box.className = 'gauge nolimit';
+      $(prefix + 'Pct').textContent = 'No airline weight cap · size decides';
+    } else {
+      var pct = limG > 0 ? (valG / limG) * 100 : 0;
+      box.className = 'gauge ' + (pct > 100 ? 'over' : pct >= 85 ? 'warn' : 'ok');
+      $(prefix + 'Bar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+      if (pct > 100) {
+        $(prefix + 'Pct').textContent = 'over by ' + fmtWKg(valG - limG);
+      } else {
+        $(prefix + 'Pct').textContent = Math.round(pct) + '% used · ' + fmtWKg(limG - valG) + ' left';
+      }
+    }
+    var sz = $(prefix + 'Size');
+    sz.textContent = sizeTxt;
+    sz.className = 'g-size' + (sizeOk ? '' : ' no');
+  }
+
+  function renderVerdict() {
+    var a = state.air, total = bagG(), bag = state.dims;
+    var cab = a.cab, chk = a.chk;
+
+    var overCabSide = sideOver(bag, cab);
+    var cabSizeOk = overCabSide <= 0.6;
+    var cabWtOk = cab.kg == null ? true : total <= cab.kg * 1000 + 1;
+    var fitsCab = cabSizeOk && cabWtOk;
+
+    var chkSizeOk = chk.sizeCm == null ? true : (sumDims(bag) <= chk.sizeCm + 1);
+    var chkWtOk = total <= chk.kg * 1000 + 1;
+    var fitsChk = chkSizeOk && chkWtOk;
+    paintGauge('cab', total, cab.kg,
+      cabSizeOk ? 'Size ✓ fits' : 'Size ✕ ' + trim(toLenOut(overCabSide)) + ' ' + lenUnit() + ' over',
+      cabSizeOk);
+    paintGauge('chk', total, chk.kg,
+      chk.sizeCm == null ? 'No linear size cap' : (chkSizeOk ? 'Size ✓ fits ' + trim(toLenOut(chk.sizeCm)) + ' ' + lenUnit()
+        : 'Size ✕ ' + trim(toLenOut(sumDims(bag) - chk.sizeCm)) + ' ' + lenUnit() + ' over'),
+      chkSizeOk);
+
+    var v = $('verdict'), ico = $('vIco'), t = $('vTitle'), s = $('vSub');
+    if (fitsCab) {
+      v.className = 'verdict';
+      ico.textContent = '✓';
+      t.textContent = 'Carry-on ready';
+      var left = cab.kg == null ? '' : fmtWKg(cab.kg * 1000 - total) + ' of the cabin allowance left';
+      s.textContent = cab.kg == null
+        ? 'Fits the ' + a.name + ' sizer — no airline weight cap, just lift it yourself.'
+        : 'Fits ' + a.name + ' cabin limits · ' + left + '.';
+    } else if (fitsChk) {
+      v.className = 'verdict warn';
+      ico.textContent = '!';
+      t.textContent = 'Too big for the cabin — check it in';
+      var why = [];
+      if (!cabWtOk) why.push(fmtWKg(total - cab.kg * 1000) + ' over the cabin weight limit');
+      if (!cabSizeOk) why.push(trim(toLenOut(overCabSide)) + ' ' + lenUnit() + ' too big for the sizer');
+      s.textContent = why.join(' · ') + ' — still ' + fmtWKg(chk.kg * 1000 - total) + ' inside the checked allowance.';
+    } else {
+      v.className = 'verdict over';
+      ico.textContent = '×';
+      t.textContent = 'Over the limit';
+      s.textContent = chkWtOk
+        ? 'Too large as a checked bag — split it or pay the oversize fee.'
+        : fmtWKg(total - chk.kg * 1000) + ' over the checked allowance — remove items or pay excess baggage.';
+    }
+
+    renderCompare(total, bag);
+  }
+
+  /* ------------------------------ comparison ------------------------------- */
+  function judge(air, total, bag) {
+    var cab = air.cab, chk = air.chk;
+    var cabOk = sideOver(bag, cab) <= 0.6 && (cab.kg == null || total <= cab.kg * 1000 + 1);
+    if (cabOk) return { cls:'ok', txt:'Carry-on ✓' };
+    var chkOk = (chk.sizeCm == null || sumDims(bag) <= chk.sizeCm + 1) && total <= chk.kg * 1000 + 1;
+    if (chkOk) return { cls:'warn', txt:'Check in' };
+    return { cls:'over', txt:'Over limit' };
+  }
+
+  function renderCompare(total, bag) {
+    var i0 = 0;
+    for (var i = 0; i < AIRLINES.length; i++) if (AIRLINES[i].id === state.air.id) i0 = i;
+    var html = '';
+    for (var k = 1; k <= 4; k++) {
+      var air = AIRLINES[(i0 + k) % AIRLINES.length];
+      var v = judge(air, total, bag);
+      html += '<div class="cmp ' + v.cls + '">' +
+                '<span class="cmp-code">' + air.code + '</span>' +
+                '<span class="cmp-name">' + air.name.replace(' Airlines', '').replace(' (All Nippon Airways)', '') + '</span>' +
+                '<span class="cmp-res">' + v.txt + '</span>' +
+              '</div>';
+    }
+    $('cmpGrid').innerHTML = html;
+  }
+
+  function render() {
+    renderUnitButtons();
+    renderLimits();
+    renderQuick();
+    renderList();
+    renderInputs();
+    renderVerdict();
+  }
+
+  /* --------------------------------- events -------------------------------- */
+  renderSelect();
+  $('airline').addEventListener('change', function () {
+    var id = this.value;
+    for (var i = 0; i < AIRLINES.length; i++) if (AIRLINES[i].id === id) state.air = AIRLINES[i];
+    render();
+  });
+
+  document.querySelectorAll('[data-unit]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var next = b.getAttribute('data-unit');
+      if (next === state.unit) return;
+      state.unit = next;   // state is kept in cm / grams, so only the display converts
+      render();
+    });
+  });
+
+  function commitDims() {
+    state.dims.l = Math.max(0, toLenIn(numOf($('dimL'))));
+    state.dims.w = Math.max(0, toLenIn(numOf($('dimW'))));
+    state.dims.h = Math.max(0, toLenIn(numOf($('dimH'))));
+  }
+
+  ['dimL','dimW','dimH'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      commitDims();
+      renderVerdict();
+    });
+  });
+
+  $('weightIn').addEventListener('input', function () {
+    var raw = String(this.value).trim();
+    state.manualG = raw === '' ? null : Math.max(0, toWtIn(numOf(this)));
+    $('autoW').hidden = state.manualG == null;
+    renderVerdict();
+    $('packedTotal').textContent = fmtWKg(packedG());
+  });
+  $('weightIn').addEventListener('blur', function () {
+    if (this.value === '') state.manualG = null;
+    render();
+  });
+
+  $('autoW').addEventListener('click', function () {
+    state.manualG = null;
+    render();
+  });
+
+  $('qGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('.qbtn');
+    if (!b) return;
+    var k = b.getAttribute('data-k');
+    state.list[k] = (state.list[k] || 0) + 1;
+    render();
+  });
+
+  $('itemList').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-step]');
+    if (!b) return;
+    var row = b.closest('.item-row'), k = row.getAttribute('data-k');
+    var d = parseInt(b.getAttribute('data-step'), 10);
+    state.list[k] = (state.list[k] || 0) + d;
+    if (state.list[k] <= 0) delete state.list[k];
+    render();
+  });
+
+  $('clearBtn').addEventListener('click', function () {
+    state.list = {};
+    render();
+  });
+
+  /* --------------------------------- boot ---------------------------------- */
+  render();
+})();
+</script>
+</body>
+</html>

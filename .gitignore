@@ -1,0 +1,6 @@
+# local verification artifacts (not part of the published site)
+shot_*.png
+chk_*.png
+zoom_*.png
+live_portal.png
+live_*.png

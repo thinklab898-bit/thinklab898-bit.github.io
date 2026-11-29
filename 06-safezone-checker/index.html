@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FrameSafe — Reels, Shorts &amp; TikTok Safe Zone Checker (Free, No Upload)</title>
+<meta name="description" content="See exactly where YouTube Shorts, Instagram Reels and TikTok cover your 9:16 creative. Drop an image, check it against the real UI safe zones, and download a guide PNG. Runs 100% in your browser.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/06-safezone-checker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="FrameSafe — Reels, Shorts &amp; TikTok Safe Zone Checker (Free, No Upload)">
+<meta property="og:description" content="See exactly where YouTube Shorts, Instagram Reels and TikTok cover your 9:16 creative. Drop an image, check it against the real UI safe zones, and download a guide PNG. Runs 100% in your browser.">
+<meta property="og:url" content="https://thinklab898-bit.github.io/06-safezone-checker/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='white'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="icon" href="data:,">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#4a5a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --danger:#ef4444; --danger-bg:#fff1f1;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(244,63,94,.09), transparent 70%);
+  }
+  .wrap{width:min(1160px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dd,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.88); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:68px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none; min-width:0}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12; min-width:0}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:20px 0 15px; text-align:center}
+  .hero h1{
+    font-size:clamp(23px,2.75vw,36px); line-height:1.15; letter-spacing:-1px;
+    font-weight:800; margin-bottom:10px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#e0446b 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:620px; margin-inline:auto; color:var(--ink2); font-size:15px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:5px 11px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr); gap:20px; align-items:stretch}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden; min-width:0;
+  }
+  .panel.editor{display:flex; flex-direction:column}
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:13px 16px; border-bottom:1px solid var(--line); background:#fff;
+  }
+  .step{display:flex; align-items:center; gap:9px; min-width:0}
+  .step .num{
+    width:21px; height:21px; border-radius:7px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:11px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:12px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+  .step-sub{font-size:11.5px; color:var(--ink3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  .btn{
+    cursor:pointer; border:1px solid var(--line2); background:#fff; color:var(--ink);
+    border-radius:10px; padding:7px 12px; font-size:12.5px; font-weight:700;
+    display:inline-flex; align-items:center; gap:6px; transition:.15s ease; white-space:nowrap;
+  }
+  .btn:hover{border-color:#bcc9db; box-shadow:0 4px 10px -6px rgba(15,23,42,.45)}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:14px; height:14px}
+  .btn-ghost{background:#f8fafc}
+  .btn-brand{background:#fff; border-color:#cbdcff; color:var(--brand-d); background:linear-gradient(180deg,#f7faff,#eef5ff)}
+  .btn-brand:hover{border-color:#9fc0ff}
+
+  /* -------------------------------- stage ---------------------------------- */
+  .stage{
+    position:relative; flex:1 1 auto; height:600px; padding:18px;
+    display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.10) 1px, transparent 0) 0 0/18px 18px,
+      radial-gradient(600px 300px at 50% 0%, #22304a, transparent 70%),
+      #101827;
+    overflow:hidden;
+  }
+  .stage.over{background:
+      radial-gradient(circle at 1px 1px, rgba(147,197,253,.22) 1px, transparent 0) 0 0/18px 18px,
+      radial-gradient(600px 300px at 50% 0%, #1e3a6b, transparent 70%),
+      #0d1526}
+  .phone{
+    position:relative; height:100%; aspect-ratio:9/16; flex:0 0 auto;
+    background:#0b1220; border-radius:14px; overflow:hidden;
+    box-shadow:0 26px 60px -20px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.14);
+    cursor:grab; touch-action:none; user-select:none;
+  }
+  .phone.grabbing{cursor:grabbing}
+  .phone canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+  #ov{pointer-events:none}
+  .phone .empty{
+    position:absolute; left:50%; top:44%; transform:translate(-50%,-50%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:7px; text-align:center; padding:18px 20px; width:min(78%, 250px);
+    color:#dbe6f5; cursor:pointer; border-radius:16px;
+    background:rgba(11,18,32,.78); border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 18px 40px -18px rgba(0,0,0,.9);
+    backdrop-filter:blur(3px);
+  }
+  .phone .empty.hide{display:none}
+  .empty .eico{
+    width:44px; height:44px; border-radius:13px; display:grid; place-items:center; margin-bottom:2px;
+    background:rgba(255,255,255,.10); border:1px dashed rgba(255,255,255,.4);
+  }
+  .empty .eico svg{width:21px; height:21px; stroke:#dbe6f5}
+  .empty strong{font-size:12.5px; font-weight:750; letter-spacing:-.1px}
+  .empty small{font-size:10.5px; line-height:1.45; color:#9fb0c9; max-width:190px}
+  .empty .browse{font-size:10.5px; font-weight:800; color:#bfd4ff; margin-top:3px}
+
+  /* stage toolbar */
+  .stage-bar{
+    display:flex; align-items:center; gap:9px; padding:8px 14px 9px;
+    border-top:1px solid var(--line); background:#fbfcff;
+  }
+  .stage-bar .lab{font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#8896a8}
+  .zb{
+    width:26px; height:26px; border-radius:8px; border:1px solid var(--line2); background:#fff;
+    display:grid; place-items:center; cursor:pointer; font-size:15px; font-weight:800; line-height:1; color:#334155;
+  }
+  .zb:hover{border-color:#bcc9db; background:#f4f8ff; color:var(--brand-d)}
+  .zb:active{transform:translateY(1px)}
+  .zval{
+    font-size:11.5px; font-weight:800; color:#243349; min-width:46px; text-align:center;
+    font-variant-numeric:tabular-nums; background:#fff; border:1px solid var(--line); border-radius:8px; padding:3px 6px;
+  }
+  .stage-bar .hint{margin-left:auto; font-size:10.5px; color:var(--ink3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .mini-btn{
+    font-size:10.5px; font-weight:800; color:#475569; background:#fff; border:1px solid var(--line2);
+    border-radius:8px; padding:4px 9px; cursor:pointer;
+  }
+  .mini-btn:hover{border-color:#bcc9db; color:var(--brand-d)}
+
+  /* legend */
+  .legend{display:flex; flex-wrap:wrap; gap:10px; margin-top:9px; font-size:10.5px; font-weight:650; color:#5b6b7f}
+  .legend span{display:inline-flex; align-items:center; gap:5px; white-space:nowrap}
+  .legend i{width:9px; height:9px; border-radius:3px; display:inline-block}
+  .legend .ok{background:#34d399}
+  .legend .bad{background:rgba(239,68,68,.55); border:1px solid #f19999}
+  .legend .grid{background:#fff; border:1.5px dashed #b9c6d8}
+
+  /* ------------------------------- controls -------------------------------- */
+  .panel.side{display:flex; flex-direction:column}
+  .sec{padding:11px 15px; border-top:1px solid var(--line)}
+  .sec:first-of-type{border-top:0}
+  .sec-h{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+  .sec-h .num{
+    width:19px; height:19px; border-radius:6px; flex:0 0 auto; display:grid; place-items:center;
+    font-size:10.5px; font-weight:800; background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .sec-h h3{font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; font-weight:800; color:#64748b}
+  .sec-h .hint{margin-left:auto; font-size:11px; color:var(--ink3); font-weight:600}
+
+  .plats{display:grid; gap:7px}
+  .plat{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer;
+    padding:8px 10px; border-radius:11px; border:1px solid var(--line); background:#fff;
+    transition:.15s ease;
+  }
+  .plat:hover{border-color:#c4d3e8; background:#fbfcff}
+  .plat:focus-visible{outline:2px solid #93b8ff; outline-offset:1px}
+  .plat[aria-pressed="true"]{border-color:#9fc0ff; background:linear-gradient(180deg,#f6faff,#eaf2ff); box-shadow:0 2px 10px -6px rgba(37,99,235,.6)}
+  .plat .logo{
+    width:29px; height:29px; border-radius:8px; flex:0 0 auto; display:grid; place-items:center; color:#fff;
+  }
+  .plat .logo svg{width:16px; height:16px}
+  .plat[data-platform="shorts"] .logo{background:#ff0033}
+  .plat[data-platform="reels"] .logo{background:linear-gradient(135deg,#f9ce34,#ee2a7b 55%,#6228d7)}
+  .plat[data-platform="tiktok"] .logo{background:#101010}
+  .plat-txt{display:flex; flex-direction:column; line-height:1.25; min-width:0; flex:1 1 auto}
+  .plat-txt b{font-size:13px; font-weight:750; letter-spacing:-.1px}
+  .plat-txt small{font-size:10.5px; color:var(--ink3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .plat .tick{
+    width:16px; height:16px; border-radius:50%; border:1.5px solid #cbd5e1; flex:0 0 auto; display:grid; place-items:center;
+  }
+  .plat[aria-pressed="true"] .tick{border-color:var(--brand); background:var(--brand); color:#fff}
+  .plat .tick svg{width:9px; height:9px; stroke-width:3.4; display:none}
+  .plat[aria-pressed="true"] .tick svg{display:block}
+
+  /* range */
+  .rng-row{display:flex; align-items:center; gap:10px; margin-top:2px}
+  .rng-row label{font-size:11.5px; font-weight:700; color:#475569; white-space:nowrap}
+  .rng-row output{font-size:11.5px; font-weight:800; color:var(--brand-d); min-width:38px; text-align:right; font-variant-numeric:tabular-nums}
+  input[type="range"]{
+    -webkit-appearance:none; appearance:none; width:100%; height:18px; background:transparent; cursor:pointer; margin:0;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{height:5px; border-radius:99px; background:linear-gradient(90deg,#93b8ff,#e2e9f4)}
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:15px; height:15px; border-radius:50%; margin-top:-5px;
+    background:#fff; border:2px solid var(--brand); box-shadow:0 1px 4px rgba(15,23,42,.35);
+  }
+  input[type="range"]::-moz-range-track{height:5px; border-radius:99px; background:#dbe4f0}
+  input[type="range"]::-moz-range-thumb{width:13px; height:13px; border:2px solid var(--brand); background:#fff; border-radius:50%}
+
+  /* switches */
+  .sw{
+    display:flex; align-items:center; gap:10px; padding:7px 0; border-top:1px dashed #e9eef6; cursor:pointer;
+  }
+  .sw:first-of-type{border-top:0}
+  .sw input{position:absolute; opacity:0; width:1px; height:1px}
+  .sw .track{
+    width:36px; height:21px; border-radius:99px; background:#d7dfea; position:relative; flex:0 0 auto;
+    transition:.18s ease; border:1px solid #ccd6e4;
+  }
+  .sw .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.35); transition:.18s ease;
+  }
+  .sw input:checked + .track{background:var(--brand); border-color:var(--brand-d)}
+  .sw input:checked + .track::after{transform:translateX(15px)}
+  .sw input:focus-visible + .track{outline:2px solid #93b8ff; outline-offset:2px}
+  .sw-txt{display:flex; flex-direction:column; line-height:1.25; min-width:0}
+  .sw-txt b{font-size:12.5px; font-weight:700}
+  .sw-txt small{font-size:10.5px; color:var(--ink3)}
+
+  /* readout */
+  .kv{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:2px}
+  .kv > div{border:1px solid var(--line); border-radius:9px; padding:6px 7px; background:#fbfcfe; min-width:0}
+  .kv dt{font-size:8.5px; letter-spacing:.06em; text-transform:uppercase; font-weight:800; color:#8896a8; white-space:nowrap}
+  .kv dd{font-size:12px; font-weight:800; color:#243349; letter-spacing:-.3px; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .kv dd span{display:block; font-weight:650; color:var(--ink3); font-size:9px; letter-spacing:0}
+  .spec-note{font-size:10.5px; color:var(--ink3); margin-top:7px; line-height:1.45}
+
+  /* export */
+  .actions{padding:12px 15px 14px; border-top:1px solid var(--line); background:#fcfdff; margin-top:auto}
+  .btn-download{
+    width:100%; justify-content:center; gap:9px; padding:13px 16px; border:0; border-radius:12px;
+    background:linear-gradient(135deg,#2563eb,#1b46c2); color:#fff; font-size:14.5px; font-weight:800; letter-spacing:-.1px;
+    box-shadow:0 12px 24px -12px rgba(29,78,216,.9), inset 0 1px 0 rgba(255,255,255,.22);
+    transition:.16s ease; cursor:pointer; display:inline-flex; align-items:center;
+  }
+  .btn-download:hover:not(:disabled){transform:translateY(-1px); box-shadow:0 16px 30px -12px rgba(29,78,216,.95)}
+  .btn-download:disabled{opacity:.45; cursor:not-allowed; box-shadow:none; background:linear-gradient(135deg,#94a3b8,#7c8ba1)}
+  .btn-download svg{width:17px; height:17px}
+  .ex-row{display:flex; align-items:center; gap:8px; margin-top:10px}
+  .ex-row .sw{padding:0; border:0; flex:1 1 auto}
+  .fine{margin-top:9px; font-size:10.5px; color:var(--ink3); text-align:center; line-height:1.5}
+
+  /* ------------------------------- monetisation ---------------------------- */
+  .support{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:56px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:13px 15px; border-radius:15px; border:1px solid var(--line); background:#fff;
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#cfdaea}
+  .sup-ico{width:38px; height:38px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center; font-size:18px}
+  .sup-coffee .sup-ico{background:#fff6e8; border:1px solid #f7e3c3}
+  .sup-esim{background:linear-gradient(180deg,#ffffff,#f7fbff); border-color:#d8e8f7}
+  .sup-esim .sup-ico{background:#eaf6ff; border:1px solid #cfe8fb}
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.5px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.5px; color:var(--ink3)}
+  .sup-cta{font-size:12px; font-weight:800; color:var(--brand-d); white-space:nowrap; padding:7px 11px; border-radius:9px; background:#f1f6ff; border:1px solid #dbe8ff}
+  .sup-coffee .sup-cta{color:#8a5a00; background:#fff8ec; border-color:#f3e2c4}
+  .slot{
+    position:absolute; top:-7px; right:12px; font-size:9px; font-weight:800; letter-spacing:.07em;
+    text-transform:uppercase; color:#64748b; background:#eef2f8; border:1px solid #e1e7f0;
+    padding:1px 6px; border-radius:5px;
+  }
+  .adslot{position:relative; margin-top:14px; border:1px dashed #cbd6e5; border-radius:14px; background:rgba(255,255,255,.6); padding:9px}
+  .adlabel{
+    position:absolute; top:-8px; left:14px; font-size:9px; letter-spacing:.12em; text-transform:uppercase;
+    font-weight:800; color:#94a3b8; background:var(--bg); padding:0 6px;
+  }
+  .adbox{
+    height:90px; border-radius:9px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    background:repeating-linear-gradient(135deg,rgba(148,163,184,.08) 0 12px,rgba(148,163,184,.02) 12px 24px);
+    color:#94a3b8; text-align:center;
+  }
+  .adbox b{font-size:12px; letter-spacing:.06em; font-weight:800; color:#8794a7}
+  .adbox small{font-size:10.5px}
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:34px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:12px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details{border-top:1px solid var(--line)}
+  details:first-child{border-top:0}
+  summary{
+    cursor:pointer; list-style:none; padding:14px 17px; font-size:14px; font-weight:700;
+    display:flex; align-items:center; justify-content:space-between; gap:12px; color:#1e293b;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary .pm{font-size:16px; color:#94a3b8; font-weight:600; transition:.15s}
+  details[open] summary .pm{transform:rotate(45deg); color:var(--brand)}
+  details p{padding:0 17px 15px; font-size:13.5px; color:var(--ink2); line-height:1.65}
+  details p b{color:#1e293b}
+  details p code{background:#f1f5fb; border:1px solid #e5ecf6; border-radius:5px; padding:1px 5px; font-size:12px}
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{border-top:1px solid var(--line); margin-top:34px; background:#fff}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:20px; padding:22px 0 34px; font-size:12px; color:var(--ink3)}
+  .foot p{line-height:1.6; max-width:640px}
+  .foot b{color:#334155}
+  .foot nav{display:flex; gap:16px; flex-wrap:wrap}
+  .foot nav a{text-decoration:none; font-weight:650; color:#64748b}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px); z-index:60;
+    background:#0f172a; color:#fff; font-size:13px; font-weight:650; padding:10px 16px; border-radius:11px;
+    box-shadow:0 14px 30px -14px rgba(15,23,42,.8); opacity:0; pointer-events:none; transition:.22s ease;
+    max-width:calc(100% - 30px); text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1000px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+    .stage{height:560px}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 30px)}
+    .hdr{flex-wrap:wrap; padding:9px 0; gap:8px}
+    .trust{font-size:11px; padding:5px 10px}
+    .hero{padding:22px 0 18px}
+    .hero h1{letter-spacing:-.7px}
+    .hero p{font-size:13.5px}
+    .chips{gap:6px; margin-top:12px}
+    .chip{font-size:11px; padding:4px 9px}
+    .stage{height:520px; padding:14px}
+    .support{grid-template-columns:1fr}
+    .adbox{height:78px}
+    .faq{margin-top:26px}
+    .foot{flex-direction:column; gap:12px}
+  }
+  @media (max-width:480px){
+    .panel-head{flex-wrap:nowrap; gap:6px; padding:10px 11px}
+    .panel-head .step{width:auto; gap:6px; flex:0 0 auto}
+    .panel-head .step h2{font-size:10.5px; letter-spacing:.04em}
+    .panel-head .hd-btns{flex:1 1 auto; justify-content:flex-end; gap:5px}
+    .panel-head .hd-btns .btn{flex:0 1 auto; padding:6px 8px; font-size:11px; min-width:0}
+    .panel-head .hd-btns .btn svg{display:none}
+    .stage-bar .hint{display:none}
+    .stage{height:460px}
+    .kv{gap:6px}
+    .kv dd{font-size:11.5px}
+    .sec{padding:12px 13px}
+    .actions{padding:12px 13px 14px}
+    .btn-download{font-size:13.5px; padding:12px 14px}
+  }
+  @media (max-width:420px){
+    .brand-txt em{display:none}
+    .step-sub{display:none}
+    .panel-head{padding:10px 11px}
+    .stage{height:440px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+
+  /* --------------------------- unified site chrome -------------------------- */
+  .hub{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:#4a5a6e; text-decoration:none; padding:7px 12px; border:1px solid var(--line2,#d7e0ec);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease}
+  .hub:hover{color:var(--brand-d,#1d4ed8); border-color:#cfdaea}
+  .foot .disc{color:#8794a7}
+  .slot, .sup-tag{top:-9px; padding:2px 7px; border-radius:6px; background:#fff;
+    border:1px solid var(--line2,#d7e0ec); color:#64748b; letter-spacing:.08em; z-index:1}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M6.5 7.5h11M6.5 16.5h11M9.5 11.2h5M9.5 13.4h3"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>FrameSafe</strong>
+        <em>Shorts, Reels &amp; TikTok Safe Zone</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>100% On-Device</b> · Instant Preview</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Stop losing your text <span>behind the like button.</span></h1>
+    <p>Drop a 9:16 creative and see exactly where Shorts, Reels and TikTok draw their buttons, captions and audio bar — then move your text into the safe box before you post.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> Real UI safe zones</span>
+      <span class="chip"><i>✓</i> PNG guide export</span>
+      <span class="chip"><i>✓</i> No upload</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+    </div>
+  </section>
+
+  <section class="tool-grid" id="tool">
+
+    <!-- ------------------------------ preview ------------------------------ -->
+    <div class="panel editor">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">1</span>
+          <h2>Preview</h2>
+          <span class="step-sub" id="platformSub">YouTube Shorts · 1080 × 1920</span>
+        </div>
+        <div class="hd-btns" style="display:flex; gap:7px">
+          <button class="btn btn-ghost" id="btnSample" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.1"/></svg>
+            Try sample creative
+          </button>
+          <button class="btn btn-brand" id="btnUpload" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+            Upload
+          </button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="phone" id="phone">
+          <canvas id="view" width="1080" height="1920" aria-label="Creative preview"></canvas>
+          <canvas id="ov" width="1080" height="1920" aria-hidden="true"></canvas>
+          <div class="empty" id="empty" role="button" tabindex="0" aria-label="Add a creative">
+            <span class="eico">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4.4" width="18.4" height="15.2" rx="3"/><circle cx="8.6" cy="10" r="1.7"/><path d="m4 17.4 4.6-4.2 3.2 2.8 3.4-3.3 4.8 4.7"/></svg>
+            </span>
+            <strong>Drop a 9:16 creative</strong>
+            <small>JPG, PNG or WebP · stays in this tab</small>
+            <span class="browse">or click to browse</span>
+          </div>
+        </div>
+      </div>
+      <div class="stage-bar">
+        <span class="lab">Zoom</span>
+        <button class="zb" id="zoomOut" type="button" aria-label="Zoom out">−</button>
+        <span class="zval" id="zoomVal">100%</span>
+        <button class="zb" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+        <button class="mini-btn" id="btnFit" type="button">Reset</button>
+        <span class="hint" id="stageHint">Drag to pan · scroll to zoom · double-click to reset</span>
+      </div>
+    </div>
+
+    <!-- ------------------------------- controls ---------------------------- -->
+    <div class="panel side">
+
+      <div class="sec">
+        <div class="sec-h"><span class="num">2</span><h3>Platform</h3><span class="hint" id="platHint">shorts</span></div>
+        <div class="plats" role="group" aria-label="Platform">
+          <button class="plat" data-platform="shorts" type="button" aria-pressed="true">
+            <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.2 7.6v8.8l7.4-4.4z"/></svg></span>
+            <span class="plat-txt"><b>YouTube Shorts</b><small id="sub-shorts">top 210 · bottom 270 · right 180 px</small></span>
+            <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg></span>
+          </button>
+          <button class="plat" data-platform="reels" type="button" aria-pressed="false">
+            <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M9 3l2.6 5.5M15 3l2.6 5.5"/></svg></span>
+            <span class="plat-txt"><b>Instagram Reels</b><small id="sub-reels">top 190 · bottom 450 · right 180 px</small></span>
+            <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg></span>
+          </button>
+          <button class="plat" data-platform="tiktok" type="button" aria-pressed="false">
+            <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5v10.2a3.4 3.4 0 1 1-3.4-3.4"/><path d="M14.5 3.5c.3 2.4 1.9 3.9 4.3 4.1"/></svg></span>
+            <span class="plat-txt"><b>TikTok</b><small id="sub-tiktok">top 200 · bottom 280 · right 180 px</small></span>
+            <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h"><span class="num">3</span><h3>Overlay</h3><span class="hint" id="ovHint">UI on</span></div>
+        <div class="rng-row">
+          <label for="opacity">Opacity</label>
+          <input type="range" id="opacity" min="0" max="100" step="1" value="100" aria-label="Overlay opacity">
+          <output id="opacityVal">100%</output>
+        </div>
+        <label class="sw">
+          <input type="checkbox" id="swUI" checked>
+          <span class="track" aria-hidden="true"></span>
+          <span class="sw-txt"><b>Platform UI overlay</b><small>Buttons, caption bar and audio ticker</small></span>
+        </label>
+        <label class="sw">
+          <input type="checkbox" id="swGrid" checked>
+          <span class="track" aria-hidden="true"></span>
+          <span class="sw-txt"><b>Grid lines</b><small>Safe box + rule of thirds</small></span>
+        </label>
+        <label class="sw">
+          <input type="checkbox" id="swTint" checked>
+          <span class="track" aria-hidden="true"></span>
+          <span class="sw-txt"><b>Danger zone tint</b><small>Red = covered by the app</small></span>
+        </label>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h"><span class="num">4</span><h3>Safe margins</h3><span class="hint">1080 × 1920</span></div>
+        <dl class="kv">
+          <div><dt>Top</dt><dd id="kvTop">210 px <span>10.9%</span></dd></div>
+          <div><dt>Bottom</dt><dd id="kvBottom">270 px <span>14.1%</span></dd></div>
+          <div><dt>Right</dt><dd id="kvRight">180 px <span>9.4%</span></dd></div>
+          <div><dt>Safe box</dt><dd id="kvBox">860 × 1440</dd></div>
+        </dl>
+        <p class="spec-note">Inside the green box your text survives. Outside it the app paints its own buttons and captions.</p>
+        <div class="legend">
+          <span><i class="ok"></i>Safe zone</span>
+          <span><i class="bad"></i>Covered by app</span>
+          <span><i class="grid"></i>Thirds</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-download" id="btnDownload" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11m0 0 4.2-4.2M12 14.5 7.8 10.3"/><path d="M4.5 16.5v2A2 2 0 0 0 6.5 20.5h11a2 2 0 0 0 2-2v-2"/></svg>
+          Download safe-zone guide PNG
+        </button>
+        <div class="ex-row">
+          <label class="sw">
+            <input type="checkbox" id="swExport" checked>
+            <span class="track" aria-hidden="true"></span>
+            <span class="sw-txt"><b>Include guide in PNG</b><small id="exportNote">1080 × 1920 · current overlay</small></span>
+          </label>
+        </div>
+        <p class="fine">Your image never leaves this tab. Guides are baked in only when you export with them on.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- --------------------------- monetisation ---------------------------- -->
+  <section class="support" aria-label="Support and partners" style="grid-template-columns:minmax(0,1fr)">
+    <a class="sup sup-esim" href="https://go.saily.site/aff_c?offer_id=101&aff_id=18026" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="slot">Partner</span>
+      <span class="sup-ico" aria-hidden="true">✈️</span>
+      <span class="sup-body">
+        <strong>Traveling abroad? Save on eSIM</strong>
+        <span>Saily · instant data in 200+ destinations, no roaming fees</span>
+      </span>
+      <span class="sup-cta">Get deal →</span>
+    </a>
+  </section>
+
+
+  <!-- -------------------------------- faq -------------------------------- -->
+  <section class="faq" id="faq">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      <details open>
+        <summary>What are the safe margins for 9:16 Reels, Shorts and TikTok? <span class="pm">＋</span></summary>
+        <p>At <b>1080 × 1920</b>, plan for roughly <b>200 px at the top</b>, <b>270–450 px at the bottom</b> and <b>180 px on the right</b>. The top strip holds the app's title bar and tabs, the bottom strip holds the username, caption, audio ticker and CTA, and the right strip holds the like / comment / share buttons. FrameSafe shows the exact numbers for each platform in the margins panel, so you get a <b>860 × 1440</b>-ish safe box instead of the full frame. Top and bottom are percentages of the height and the right margin of the width, so they scale to any 9:16 export (720 × 1280, 1080 × 1920, 2160 × 3840).</p>
+      </details>
+      <details>
+        <summary>Why does the right side need 180 px? <span class="pm">＋</span></summary>
+        <p>Every vertical feed stacks its action rail on the right edge: like, comment, share, save and, on TikTok, the rotating audio disc. Those buttons are roughly <b>90–110 px wide plus a tap target</b>, and they float over your video for the whole clip. Anything you put in that band — a price tag, a logo, a <code>swipe up</code> arrow — will sit underneath them.</p>
+      </details>
+      <details>
+        <summary>Are these numbers exact for my app version? <span class="pm">＋</span></summary>
+        <p>Treat them as <b>reliable working margins, not a spec</b>. Each platform adjusts its overlay by app version, device aspect ratio and A/B test, and Android / iOS differ by a few pixels. The shapes here mirror the 2026 layouts at 1080 × 1920. Keep important content a little inside the green box — 20–40 px of slack — and preview one draft in the real app before you build a whole series.</p>
+      </details>
+      <details>
+        <summary>Where should my hook, captions and logo go? <span class="pm">＋</span></summary>
+        <p>Put the hook and any key text in the <b>vertical middle band</b> (roughly 25–70% of the height) and keep the subject's face centered horizontally. Burned-in subtitles are safest around <b>60–70%</b> of the height: high enough to clear the caption bar, low enough not to collide with the top tabs. Logos belong top-left inside the safe box, never top-right — that is where the camera icon and search button live on most platforms.</p>
+      </details>
+      <details>
+        <summary>Is my image uploaded anywhere? <span class="pm">＋</span></summary>
+        <p><b>No.</b> The image is drawn to an HTML5 canvas inside your browser and the guide PNG is generated locally. There is no upload request, no account and no tracking — open the Network tab and you will see nothing leave the page. It also works with Wi-Fi turned off, which is handy on a shoot.</p>
+      </details>
+      <details>
+        <summary>What does the exported PNG contain? <span class="pm">＋</span></summary>
+        <p>Exactly what you see: your creative at <b>1080 × 1920</b>, plus the UI overlay, danger tint and grid as they are switched on right now. Turn <b>Include guide in PNG</b> off to export the clean creative instead — useful for handing a framer a plain 9:16 master. Either way the file is a normal PNG you can drop straight into Figma, Canva or a review folder.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>FrameSafe</b> — a single HTML file, no server, no tracking. Not affiliated with YouTube, Instagram or TikTok; safe-zone figures are editorial estimates of their current app overlays, so always confirm against a live preview of your own post.<br>
+      <span id="footBuild">Build 06 · LocalKit</span><br>
+      <span class="disc">Some links on this page are affiliate links; we may earn a commission at no extra cost to you.</span></p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script>
+(function () {
+  'use strict';
+
+  var W = 1080, H = 1920;
+
+  /* ------------------------------- platforms -------------------------------- */
+  /* Regions are in 1080×1920 canvas space, mirroring the 2026 app overlays. */
+  var PLATFORMS = {
+    shorts: {
+      id: 'shorts', name: 'YouTube Shorts',
+      safe: { l: 40, t: 210, r: 900, b: 1650 },
+      accent: '#ff0033'
+    },
+    reels: {
+      id: 'reels', name: 'Instagram Reels',
+      safe: { l: 40, t: 190, r: 900, b: 1470 },
+      accent: '#e1306c'
+    },
+    tiktok: {
+      id: 'tiktok', name: 'TikTok',
+      safe: { l: 40, t: 200, r: 900, b: 1640 },
+      accent: '#101010'
+    }
+  };
+
+  var S = {
+    platform: 'shorts',
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+    opacity: 1,
+    showUI: true,
+    showGrid: true,
+    showTint: true,
+    exportGuide: true,
+    img: null,          // HTMLImageElement | HTMLCanvasElement
+    iw: 0, ih: 0,
+    name: ''
+  };
+
+  var view = document.getElementById('view');
+  var ov = document.getElementById('ov');
+  var vctx = view.getContext('2d');
+  var octx = ov.getContext('2d');
+  var stage = document.getElementById('stage');
+  var phone = document.getElementById('phone');
+  var emptyEl = document.getElementById('empty');
+  var toastEl = document.getElementById('toast');
+  var btnDownload = document.getElementById('btnDownload');
+
+  /* --------------------------------- toast --------------------------------- */
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
+  }
+
+  /* --------------------------------- icons --------------------------------- */
+  var P = function (d) { return new Path2D(d); };
+  var ICO = {
+    heart: P('M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z'),
+    comment: P('M7.9 20A9 9 0 1 0 4 16.1L2 22Z'),
+    send: P('m22 2-7 20-4-9-9-4Z M22 2 11 13'),
+    bookmark: P('m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'),
+    thumbUp: P('M7 10v12 M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z'),
+    thumbDown: P('M17 14V2 M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z'),
+    music: P('M9 18V5l12-2v13 M12 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M24 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0'),
+    remix: P('M17 2l4 4-4 4 M3 11v-1a4 4 0 0 1 4-4h14 M7 22l-4-4 4-4 M21 13v1a4 4 0 0 1-4 4H3'),
+    camera: P('M14.5 5.5h-5L7 8.5H4.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2H17l-2.5-3z M12 14.5a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4'),
+    search: P('M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16 M21 21l-4.3-4.3'),
+    play: P('M8 5v14l11-7z'),
+    plus: P('M12 5v14 M5 12h14'),
+    dots: P('M5 12h.01 M12 12h.01 M19 12h.01'),
+    back: P('M19 12H5 M12 19l-7-7 7-7')
+  };
+
+  function drawIcon(c, name, x, y, size, opts) {
+    opts = opts || {};
+    var k = size / 24;
+    c.save();
+    c.translate(x - size / 2, y - size / 2);
+    c.scale(k, k);
+    c.lineWidth = opts.lw || 2;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.strokeStyle = opts.color || '#fff';
+    if (opts.fill) {
+      c.fillStyle = opts.color || '#fff';
+      c.fill(ICO[name]);
+      if (!opts.noStroke) c.stroke(ICO[name]);
+    } else {
+      c.stroke(ICO[name]);
+    }
+    c.restore();
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function textShadow(c, on) {
+    if (on) { c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 8; c.shadowOffsetY = 2; }
+    else { c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0; }
+  }
+
+  var FONT = '-apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+
+  /* ------------------------------ sample art -------------------------------- */
+  function buildSample() {
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+
+    // sky
+    var sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#2b1b4d');
+    sky.addColorStop(.32, '#7b3f8f');
+    sky.addColorStop(.58, '#e2647a');
+    sky.addColorStop(.78, '#f3a15e');
+    sky.addColorStop(1, '#ffd68a');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, W, H);
+
+    // sun
+    var sun = g.createRadialGradient(760, 1190, 20, 760, 1190, 380);
+    sun.addColorStop(0, 'rgba(255,246,214,.98)');
+    sun.addColorStop(.42, 'rgba(255,206,120,.55)');
+    sun.addColorStop(1, 'rgba(255,170,110,0)');
+    g.fillStyle = sun;
+    g.beginPath(); g.arc(760, 1190, 380, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fff3cf';
+    g.beginPath(); g.arc(760, 1190, 96, 0, Math.PI * 2); g.fill();
+
+    // mountains
+    function ridge(baseY, col, pts) {
+      g.fillStyle = col;
+      g.beginPath();
+      g.moveTo(0, baseY);
+      pts.forEach(function (p) { g.lineTo(p[0], p[1]); });
+      g.lineTo(W, baseY); g.lineTo(W, H); g.lineTo(0, H);
+      g.closePath(); g.fill();
+    }
+    ridge(1330, 'rgba(58,32,76,.80)', [[150, 1090], [330, 1250], [470, 1120], [640, 1300], [820, 1150], [980, 1280]]);
+    ridge(1450, 'rgba(31,20,48,.92)', [[0, 1360], [220, 1230], [400, 1400], [610, 1270], [860, 1420], [1080, 1310]]);
+    ridge(1600, 'rgba(18,13,32,.97)', [[0, 1520], [260, 1440], [520, 1550], [760, 1460], [1080, 1540]]);
+
+    // decorative circles (edge-to-edge so coverage is obvious)
+    g.globalAlpha = .5;
+    g.fillStyle = '#ffd9e8';
+    g.beginPath(); g.arc(120, 380, 78, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(1010, 560, 46, 0, Math.PI * 2); g.fill();
+    g.globalAlpha = 1;
+
+    // top label
+    g.textAlign = 'center';
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    g.font = '700 30px ' + FONT;
+    g.save();
+    g.letterSpacing = '10px';
+    g.fillText('CREATIVE TEST', W / 2, 400);
+    g.restore();
+
+    // headline
+    textShadow(g, true);
+    g.fillStyle = '#ffffff';
+    g.font = '800 156px ' + FONT;
+    g.fillText('SUNSET', W / 2, 660);
+    g.fillText('DROP', W / 2, 812);
+    g.font = '700 46px ' + FONT;
+    g.fillStyle = 'rgba(255,255,255,.92)';
+    g.fillText('new collection · friday 6pm', W / 2, 900);
+    textShadow(g, false);
+
+    // pill CTA in the middle band
+    g.fillStyle = 'rgba(255,255,255,.94)';
+    roundRect(g, W / 2 - 210, 990, 420, 96, 48);
+    g.fill();
+    g.fillStyle = '#3b2350';
+    g.font = '800 38px ' + FONT;
+    g.fillText('SHOP THE DROP', W / 2, 1050);
+
+    // bottom-left: will be covered by the caption bar
+    g.textAlign = 'left';
+    g.fillStyle = 'rgba(255,255,255,.94)';
+    g.font = '800 44px ' + FONT;
+    g.fillText('Follow for part 2 →', 60, 1790);
+    g.font = '600 32px ' + FONT;
+    g.fillStyle = 'rgba(255,255,255,.78)';
+    g.fillText('this line sits under the caption bar', 60, 1840);
+
+    // right edge: will be covered by the action rail
+    g.save();
+    g.translate(1020, 1180);
+    g.rotate(Math.PI / 2);
+    g.textAlign = 'center';
+    g.fillStyle = 'rgba(255,255,255,.9)';
+    g.font = '800 34px ' + FONT;
+    g.fillText('NEW IN', 0, 0);
+    g.restore();
+
+    // top-right corner brand (covered by camera/search)
+    g.textAlign = 'right';
+    g.fillStyle = 'rgba(255,255,255,.9)';
+    g.font = '800 34px ' + FONT;
+    g.fillText('@studio', 1030, 90);
+
+    return c;
+  }
+
+  /* ------------------------------- rendering -------------------------------- */
+  function baseScale() {
+    return Math.max(W / S.iw, H / S.ih);
+  }
+
+  function clampPan() {
+    if (!S.img) return;
+    var s = baseScale() * S.zoom;
+    var maxX = Math.max(0, (S.iw * s - W) / 2);
+    var maxY = Math.max(0, (S.ih * s - H) / 2);
+    S.panX = Math.min(maxX, Math.max(-maxX, S.panX));
+    S.panY = Math.min(maxY, Math.max(-maxY, S.panY));
+  }
+
+  function drawImageTo(c) {
+    c.save();
+    var g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#16213a');
+    g.addColorStop(1, '#0c1424');
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+    if (S.img) {
+      var s = baseScale() * S.zoom;
+      var dw = S.iw * s, dh = S.ih * s;
+      var dx = (W - dw) / 2 + S.panX;
+      var dy = (H - dh) / 2 + S.panY;
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(S.img, dx, dy, dw, dh);
+    }
+    c.restore();
+  }
+
+  function drawTint(c, p, alpha) {
+    var s = p.safe;
+    c.save();
+    c.globalAlpha = alpha;
+    c.fillStyle = 'rgba(239,68,68,.30)';
+    // top band
+    c.fillRect(0, 0, W, s.t);
+    // bottom band
+    c.fillRect(0, s.b, W, H - s.b);
+    // right band
+    c.fillRect(s.r, s.t, W - s.r, s.b - s.t);
+    // left band
+    c.fillRect(0, s.t, s.l, s.b - s.t);
+
+    // hatch on the bands
+    c.globalAlpha = alpha * .6;
+    c.strokeStyle = 'rgba(255,90,90,.55)';
+    c.lineWidth = 2;
+    c.save();
+    c.beginPath(); c.rect(0, 0, W, s.t); c.rect(0, s.b, W, H - s.b);
+    c.rect(s.r, s.t, W - s.r, s.b - s.t); c.rect(0, s.t, s.l, s.b - s.t);
+    c.clip();
+    for (var i = -H; i < W + H; i += 26) {
+      c.beginPath(); c.moveTo(i, 0); c.lineTo(i + H, H); c.stroke();
+    }
+    c.restore();
+    c.restore();
+  }
+
+  function drawGrid(c, p) {
+    var s = p.safe;
+    c.save();
+    // rule of thirds
+    c.strokeStyle = 'rgba(255,255,255,.26)';
+    c.lineWidth = 1.5;
+    c.setLineDash([10, 12]);
+    [W / 3, W * 2 / 3].forEach(function (x) {
+      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke();
+    });
+    [H / 3, H * 2 / 3].forEach(function (y) {
+      c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
+    });
+    c.setLineDash([]);
+
+    // safe box
+    c.strokeStyle = 'rgba(52,211,153,.95)';
+    c.lineWidth = 4;
+    c.setLineDash([18, 12]);
+    c.strokeRect(s.l, s.t, s.r - s.l, s.b - s.t);
+    c.setLineDash([]);
+
+    // corner ticks
+    c.strokeStyle = '#34d399';
+    c.lineWidth = 6;
+    var L = 46;
+    [[s.l, s.t, 1, 1], [s.r, s.t, -1, 1], [s.l, s.b, 1, -1], [s.r, s.b, -1, -1]].forEach(function (k) {
+      c.beginPath();
+      c.moveTo(k[0] + k[2] * L, k[1]); c.lineTo(k[0], k[1]); c.lineTo(k[0], k[1] + k[3] * L);
+      c.stroke();
+    });
+
+    // label
+    c.font = '800 22px ' + FONT;
+    var label = 'SAFE AREA ' + (s.r - s.l) + ' × ' + (s.b - s.t);
+    var tw = c.measureText(label).width;
+    c.fillStyle = 'rgba(16,185,129,.92)';
+    roundRect(c, s.l, s.t - 40, tw + 26, 32, 7);
+    c.fill();
+    c.fillStyle = '#04231a';
+    c.textAlign = 'left';
+    c.fillText(label, s.l + 13, s.t - 16);
+    c.restore();
+  }
+
+  /* ------------------------------ UI overlays ------------------------------- */
+  function chromeShorts(c, a) {
+    // top gradient + wordmark
+    var g = c.createLinearGradient(0, 0, 0, 210);
+    g.addColorStop(0, 'rgba(0,0,0,.72)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.globalAlpha = a; c.fillStyle = g; c.fillRect(0, 0, W, 210); c.globalAlpha = 1;
+
+    c.globalAlpha = a;
+    drawIcon(c, 'back', 78, 92, 40);
+    drawIcon(c, 'search', 1002, 92, 40);
+    // "Shorts" wordmark with play badge
+    c.fillStyle = '#fff';
+    c.beginPath(); c.arc(470, 92, 20, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ff0033';
+    c.beginPath(); c.moveTo(464, 82); c.lineTo(480, 92); c.lineTo(464, 102); c.closePath(); c.fill();
+    c.fillStyle = '#fff';
+    c.font = '800 38px ' + FONT;
+    c.textAlign = 'left';
+    c.fillText('Shorts', 500, 106);
+    c.globalAlpha = 1;
+
+    // right rail
+    var railX = 990;
+    var items = [
+      { y: 1075, ico: 'thumbUp', label: '12K' },
+      { y: 1180, ico: 'thumbDown', label: '3' },
+      { y: 1285, ico: 'comment', label: '482' },
+      { y: 1390, ico: 'send', label: 'Share' },
+      { y: 1495, ico: 'remix', label: 'Remix' },
+      { y: 1600, ico: 'music', label: 'Sound' }
+    ];
+    c.globalAlpha = a;
+    items.forEach(function (it) {
+      c.save();
+      c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 10;
+      drawIcon(c, it.ico, railX, it.y, 54);
+      c.restore();
+      c.fillStyle = '#fff';
+      c.font = '700 24px ' + FONT;
+      c.textAlign = 'center';
+      textShadow(c, true);
+      c.fillText(it.label, railX, it.y + 46);
+      textShadow(c, false);
+    });
+    c.globalAlpha = 1;
+
+    // bottom scrim
+    var b = c.createLinearGradient(0, H - 470, 0, H);
+    b.addColorStop(0, 'rgba(0,0,0,0)');
+    b.addColorStop(.45, 'rgba(0,0,0,.55)');
+    b.addColorStop(1, 'rgba(0,0,0,.86)');
+    c.globalAlpha = a; c.fillStyle = b; c.fillRect(0, H - 470, W, 470); c.globalAlpha = 1;
+
+    c.globalAlpha = a;
+    // channel row
+    c.fillStyle = '#fff';
+    c.beginPath(); c.arc(92, 1700, 38, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ff0033';
+    c.beginPath(); c.arc(92, 1700, 38, 0, Math.PI * 2);
+    c.globalAlpha = a * .9; c.fill(); c.globalAlpha = a;
+    c.fillStyle = '#fff';
+    c.font = '800 34px ' + FONT;
+    c.textAlign = 'left';
+    textShadow(c, true);
+    c.fillText('Your Channel', 150, 1694);
+    textShadow(c, false);
+    // subscribe
+    c.fillStyle = '#ff0033';
+    roundRect(c, 150, 1714, 168, 54, 27); c.fill();
+    c.fillStyle = '#fff';
+    c.font = '800 26px ' + FONT;
+    c.textAlign = 'center';
+    c.fillText('Subscribe', 234, 1749);
+
+    // caption
+    c.textAlign = 'left';
+    c.font = '600 36px ' + FONT;
+    c.fillStyle = 'rgba(255,255,255,.95)';
+    c.fillText('Your caption goes here — line one is all', 60, 1826);
+    // audio ticker
+    drawIcon(c, 'music', 74, 1874, 26);
+    c.fillStyle = 'rgba(255,255,255,.92)';
+    c.font = '600 28px ' + FONT;
+    c.fillText('original sound · your track · trending', 100, 1884);
+
+    // progress
+    c.fillStyle = 'rgba(255,255,255,.32)';
+    c.fillRect(0, H - 10, W, 6);
+    c.fillStyle = '#fff';
+    c.fillRect(0, H - 10, W * .42, 6);
+    c.globalAlpha = 1;
+  }
+
+  function chromeReels(c, a) {
+    var g = c.createLinearGradient(0, 0, 0, 190);
+    g.addColorStop(0, 'rgba(0,0,0,.66)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.globalAlpha = a; c.fillStyle = g; c.fillRect(0, 0, W, 190); c.globalAlpha = 1;
+
+    c.globalAlpha = a;
+    c.fillStyle = '#fff';
+    c.font = '800 46px ' + FONT;
+    c.textAlign = 'left';
+    textShadow(c, true);
+    c.fillText('Reels', 60, 118);
+    textShadow(c, false);
+    drawIcon(c, 'camera', 1006, 96, 46);
+    c.globalAlpha = 1;
+
+    // right rail
+    var railX = 1000;
+    var items = [
+      { y: 1010, ico: 'heart', label: '1.2M' },
+      { y: 1125, ico: 'comment', label: '2,431' },
+      { y: 1240, ico: 'send', label: '8,902' },
+      { y: 1355, ico: 'bookmark', label: 'Saved' },
+      { y: 1470, ico: 'dots', label: '' }
+    ];
+    c.globalAlpha = a;
+    items.forEach(function (it) {
+      c.save();
+      c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 10;
+      drawIcon(c, it.ico, railX, it.y, 56);
+      c.restore();
+      if (it.label) {
+        c.fillStyle = '#fff'; c.font = '700 26px ' + FONT; c.textAlign = 'center';
+        textShadow(c, true);
+        c.fillText(it.label, railX, it.y + 48);
+        textShadow(c, false);
+      }
+    });
+    c.globalAlpha = 1;
+
+    var b = c.createLinearGradient(0, H - 620, 0, H);
+    b.addColorStop(0, 'rgba(0,0,0,0)');
+    b.addColorStop(.5, 'rgba(0,0,0,.5)');
+    b.addColorStop(1, 'rgba(0,0,0,.82)');
+    c.globalAlpha = a; c.fillStyle = b; c.fillRect(0, H - 620, W, 620); c.globalAlpha = 1;
+
+    c.globalAlpha = a;
+    // author row
+    c.fillStyle = '#fff';
+    c.beginPath(); c.arc(92, 1520, 34, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#8b5cf6';
+    c.beginPath(); c.arc(92, 1520, 34, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fff';
+    c.font = '800 34px ' + FONT;
+    c.textAlign = 'left';
+    textShadow(c, true);
+    c.fillText('your.handle', 142, 1514);
+    textShadow(c, false);
+    // follow
+    c.strokeStyle = '#fff'; c.lineWidth = 3;
+    roundRect(c, 142, 1534, 132, 50, 25); c.stroke();
+    c.fillStyle = '#fff'; c.font = '800 25px ' + FONT;
+    c.fillText('Follow', 208, 1568);
+
+    c.font = '600 36px ' + FONT;
+    c.fillStyle = 'rgba(255,255,255,.95)';
+    c.fillText('Your caption — keep it above this line.', 60, 1680);
+    c.fillText('Second line of your hook #reels', 60, 1728);
+
+    drawIcon(c, 'music', 74, 1800, 26);
+    c.fillStyle = 'rgba(255,255,255,.92)';
+    c.font = '600 28px ' + FONT;
+    c.fillText('your.handle · Original audio', 100, 1810);
+
+    c.fillStyle = 'rgba(255,255,255,.30)';
+    c.fillRect(0, H - 8, W, 5);
+    c.fillStyle = '#fff';
+    c.fillRect(0, H - 8, W * .35, 5);
+    c.globalAlpha = 1;
+  }
+
+  function chromeTikTok(c, a) {
+    // top tabs
+    var g = c.createLinearGradient(0, 0, 0, 210);
+    g.addColorStop(0, 'rgba(0,0,0,.62)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.globalAlpha = a; c.fillStyle = g; c.fillRect(0, 0, W, 210); c.globalAlpha = 1;
+
+    c.globalAlpha = a;
+    c.textAlign = 'center';
+    c.font = '600 38px ' + FONT;
+    c.fillStyle = 'rgba(255,255,255,.66)';
+    textShadow(c, true);
+    c.fillText('Following', 448, 108);
+    textShadow(c, false);
+    c.fillStyle = '#fff'; c.font = '800 38px ' + FONT;
+    c.fillText('For You', 632, 108);
+    c.fillStyle = '#fff';
+    c.fillRect(586, 124, 92, 4);
+    c.fillStyle = 'rgba(255,255,255,.65)';
+    c.fillRect(392, 124, 112, 4);
+    drawIcon(c, 'search', 1004, 100, 44);
+    c.globalAlpha = 1;
+
+    // right rail
+    var railX = 998;
+    // avatar + follow badge
+    c.globalAlpha = a;
+    c.fillStyle = '#fff';
+    c.beginPath(); c.arc(railX, 1170, 44, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#111';
+    c.beginPath(); c.arc(railX, 1170, 40, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fe2c55';
+    c.beginPath(); c.arc(railX, 1208, 17, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(railX - 7, 1208); c.lineTo(railX + 7, 1208);
+    c.moveTo(railX, 1201); c.lineTo(railX, 1215); c.stroke();
+
+    var items = [
+      { y: 1300, ico: 'heart', label: '24.1K' },
+      { y: 1405, ico: 'comment', label: '802' },
+      { y: 1510, ico: 'bookmark', label: '1,204' },
+      { y: 1615, ico: 'send', label: 'Share' }
+    ];
+    items.forEach(function (it) {
+      c.save();
+      c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 10;
+      drawIcon(c, it.ico, railX, it.y, 56);
+      c.restore();
+      c.fillStyle = '#fff'; c.font = '700 25px ' + FONT; c.textAlign = 'center';
+      textShadow(c, true);
+      c.fillText(it.label, railX, it.y + 44);
+      textShadow(c, false);
+    });
+    // spinning disc
+    c.beginPath(); c.arc(railX, 1730, 40, 0, Math.PI * 2);
+    c.fillStyle = '#1b1b1b'; c.fill();
+    c.beginPath(); c.arc(railX, 1730, 26, 0, Math.PI * 2);
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.stroke();
+    c.beginPath(); c.arc(railX, 1730, 9, 0, Math.PI * 2);
+    c.fillStyle = '#e8b4c8'; c.fill();
+    c.globalAlpha = 1;
+
+    var b = c.createLinearGradient(0, H - 420, 0, H);
+    b.addColorStop(0, 'rgba(0,0,0,0)');
+    b.addColorStop(.55, 'rgba(0,0,0,.5)');
+    b.addColorStop(1, 'rgba(0,0,0,.8)');
+    c.globalAlpha = a; c.fillStyle = b; c.fillRect(0, H - 420, W, 420); c.globalAlpha = 1;
+
+    c.globalAlpha = a;
+    c.textAlign = 'left';
+    c.fillStyle = '#fff';
+    c.font = '800 40px ' + FONT;
+    textShadow(c, true);
+    c.fillText('@your.handle', 48, 1672);
+    c.font = '600 34px ' + FONT;
+    c.fillStyle = 'rgba(255,255,255,.95)';
+    c.fillText('Your caption sits here. #fyp #safezone', 48, 1726);
+    textShadow(c, false);
+    drawIcon(c, 'music', 72, 1808, 26);
+    c.fillStyle = 'rgba(255,255,255,.92)';
+    c.font = '600 28px ' + FONT;
+    c.fillText('original sound - your.handle', 100, 1818);
+
+    c.fillStyle = 'rgba(255,255,255,.30)';
+    c.fillRect(0, H - 8, W, 4);
+    c.fillStyle = '#fff';
+    c.fillRect(0, H - 8, W * .28, 4);
+    c.globalAlpha = 1;
+  }
+
+  function drawChrome(c, p, a) {
+    if (!a) return;
+    c.save();
+    // soft right scrim so white rail icons stay readable on light creatives
+    var rg = c.createLinearGradient(W - 220, 0, W, 0);
+    rg.addColorStop(0, 'rgba(0,0,0,0)');
+    rg.addColorStop(1, 'rgba(0,0,0,.40)');
+    c.globalAlpha = a;
+    c.fillStyle = rg;
+    c.fillRect(W - 220, 0, 220, H);
+    c.globalAlpha = 1;
+    c.restore();
+
+    c.save();
+    if (p.id === 'shorts') chromeShorts(c, a);
+    else if (p.id === 'reels') chromeReels(c, a);
+    else chromeTikTok(c, a);
+    c.restore();
+
+    // region outlines at low alpha so the covered areas are unmistakable
+    c.save();
+    c.globalAlpha = a * .5;
+    c.strokeStyle = 'rgba(255,255,255,.5)';
+    c.lineWidth = 2;
+    c.setLineDash([8, 8]);
+    var s = p.safe;
+    c.beginPath();
+    c.moveTo(0, s.t); c.lineTo(W, s.t);
+    c.moveTo(0, s.b); c.lineTo(W, s.b);
+    c.moveTo(s.r, 0); c.lineTo(s.r, H);
+    c.stroke();
+    c.restore();
+  }
+
+  function render() {
+    var p = PLATFORMS[S.platform];
+    drawImageTo(vctx);
+    octx.clearRect(0, 0, W, H);
+    if (S.showTint) drawTint(octx, p, S.opacity);
+    if (S.showGrid) drawGrid(octx, p);
+    if (S.showUI) drawChrome(octx, p, S.opacity);
+    emptyEl.classList.toggle('hide', !!S.img);
+    btnDownload.disabled = !S.img;
+  }
+
+  /* -------------------------------- readout --------------------------------- */
+  function updateReadout() {
+    var p = PLATFORMS[S.platform];
+    var s = p.safe;
+    var bottom = H - s.b, right = W - s.r;
+    function pc(v, total) { return (Math.round(v / total * 1000) / 10) + '% of ' + (total === H ? 'h' : 'w'); }
+    document.getElementById('kvTop').innerHTML = s.t + ' px <span>' + pc(s.t, H) + '</span>';
+    document.getElementById('kvBottom').innerHTML = bottom + ' px <span>' + pc(bottom, H) + '</span>';
+    document.getElementById('kvRight').innerHTML = right + ' px <span>' + pc(right, W) + '</span>';
+    document.getElementById('kvBox').textContent = (s.r - s.l) + ' × ' + (s.b - s.t);
+    document.getElementById('platformSub').textContent = p.name + ' · 1080 × 1920';
+    document.getElementById('platHint').textContent = S.platform;
+    document.getElementById('ovHint').textContent = S.showUI ? 'UI on' : 'UI off';
+    document.getElementById('sub-shorts').textContent = 'top 210 · bottom 270 · right 180 px';
+    document.getElementById('sub-reels').textContent = 'top 190 · bottom 450 · right 180 px';
+    document.getElementById('sub-tiktok').textContent = 'top 200 · bottom 280 · right 180 px';
+  }
+
+  /* -------------------------------- controls -------------------------------- */
+  function setPlatform(id) {
+    if (!PLATFORMS[id]) return;
+    S.platform = id;
+    S.panX = 0; S.panY = 0; S.zoom = 1;
+    Array.prototype.forEach.call(document.querySelectorAll('.plat'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-platform') === id));
+    });
+    syncZoom();
+    updateReadout();
+    render();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.plat'), function (b) {
+    b.addEventListener('click', function () { setPlatform(b.getAttribute('data-platform')); });
+  });
+
+  var opacityEl = document.getElementById('opacity');
+  opacityEl.addEventListener('input', function () {
+    S.opacity = +opacityEl.value / 100;
+    document.getElementById('opacityVal').textContent = opacityEl.value + '%';
+    render();
+  });
+
+  document.getElementById('swUI').addEventListener('change', function (e) {
+    S.showUI = e.target.checked; updateReadout(); render();
+  });
+  document.getElementById('swGrid').addEventListener('change', function (e) {
+    S.showGrid = e.target.checked; render();
+  });
+  document.getElementById('swTint').addEventListener('change', function (e) {
+    S.showTint = e.target.checked; render();
+  });
+  document.getElementById('swExport').addEventListener('change', function (e) {
+    S.exportGuide = e.target.checked;
+    document.getElementById('exportNote').textContent = S.exportGuide
+      ? '1080 × 1920 · current overlay'
+      : '1080 × 1920 · clean creative only';
+    btnDownload.lastChild.textContent = S.exportGuide
+      ? ' Download safe-zone guide PNG'
+      : ' Download clean PNG (no guide)';
+  });
+
+  /* zoom */
+  function syncZoom() {
+    document.getElementById('zoomVal').textContent = Math.round(S.zoom * 100) + '%';
+  }
+  function setZoom(z) {
+    if (!S.img) { S.zoom = 1; syncZoom(); return; }
+    S.zoom = Math.min(4, Math.max(1, z));
+    clampPan();
+    syncZoom();
+    render();
+  }
+  document.getElementById('zoomIn').addEventListener('click', function () { setZoom(S.zoom + 0.25); });
+  document.getElementById('zoomOut').addEventListener('click', function () { setZoom(S.zoom - 0.25); });
+  document.getElementById('btnFit').addEventListener('click', function () {
+    S.panX = 0; S.panY = 0; setZoom(1);
+  });
+
+  phone.addEventListener('wheel', function (e) {
+    if (!S.img) return;
+    e.preventDefault();
+    setZoom(S.zoom - e.deltaY * 0.0015);
+  }, { passive: false });
+
+  phone.addEventListener('dblclick', function () {
+    S.panX = 0; S.panY = 0; setZoom(1);
+  });
+
+  /* pan */
+  var drag = null;
+  phone.addEventListener('pointerdown', function (e) {
+    if (!S.img) return;
+    drag = { x: e.clientX, y: e.clientY, px: S.panX, py: S.panY, id: e.pointerId };
+    phone.classList.add('grabbing');
+    try { phone.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  phone.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var r = view.getBoundingClientRect();
+    var k = W / r.width;
+    S.panX = drag.px + (e.clientX - drag.x) * k;
+    S.panY = drag.py + (e.clientY - drag.y) * k;
+    clampPan();
+    render();
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    drag = null;
+    phone.classList.remove('grabbing');
+  }
+  phone.addEventListener('pointerup', endDrag);
+  phone.addEventListener('pointercancel', endDrag);
+
+  /* ------------------------------- image load ------------------------------- */
+  function setImage(src, iw, ih) {
+    S.img = src; S.iw = iw; S.ih = ih;
+    S.zoom = 1; S.panX = 0; S.panY = 0;
+    syncZoom();
+    render();
+  }
+
+  function loadSample() {
+    var c = buildSample();
+    setImage(c, W, H);
+    S.name = 'sample-creative';
+    toast('Sample creative loaded — spot the text under the buttons');
+  }
+
+  function loadFile(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { toast('That file is not an image'); return; }
+    if (file.size > 30 * 1024 * 1024) { toast('Please use an image under 30 MB'); return; }
+    var url = URL.createObjectURL(file);
+    var im = new Image();
+    im.onload = function () {
+      var tooSmall = im.naturalWidth < 200 || im.naturalHeight < 200;
+      setImage(im, im.naturalWidth, im.naturalHeight);
+      S.name = (file.name || 'creative').replace(/\.[^.]+$/, '');
+      toast(tooSmall ? 'Loaded — that image is small, so it will look soft' : 'Loaded ' + file.name);
+      URL.revokeObjectURL(url);
+    };
+    im.onerror = function () {
+      toast('Could not read that image');
+      URL.revokeObjectURL(url);
+    };
+    im.src = url;
+  }
+
+  document.getElementById('btnSample').addEventListener('click', loadSample);
+  document.getElementById('btnUpload').addEventListener('click', function () {
+    document.getElementById('file').click();
+  });
+  emptyEl.addEventListener('click', function () { document.getElementById('file').click(); });
+  emptyEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); document.getElementById('file').click(); }
+  });
+  document.getElementById('file').addEventListener('change', function (e) {
+    if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]);
+  });
+
+  /* drag & drop */
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    stage.addEventListener(ev, function (e) {
+      e.preventDefault(); e.stopPropagation();
+      stage.classList.add('over');
+    });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    stage.addEventListener(ev, function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (ev === 'dragleave' && e.target !== stage) return;
+      stage.classList.remove('over');
+    });
+  });
+  stage.addEventListener('drop', function (e) {
+    var dt = e.dataTransfer;
+    if (!dt) return;
+    if (dt.files && dt.files[0]) loadFile(dt.files[0]);
+  });
+  document.addEventListener('dragover', function (e) { e.preventDefault(); });
+  document.addEventListener('drop', function (e) { e.preventDefault(); });
+
+  /* -------------------------------- export ---------------------------------- */
+  function exportPNG() {
+    if (!S.img) return null;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var cx = c.getContext('2d');
+    drawImageTo(cx);
+    if (S.exportGuide) {
+      var p = PLATFORMS[S.platform];
+      if (S.showTint) drawTint(cx, p, S.opacity);
+      if (S.showGrid) drawGrid(cx, p);
+      if (S.showUI) drawChrome(cx, p, S.opacity);
+    }
+    return c;
+  }
+
+  btnDownload.addEventListener('click', function () {
+    var c = exportPNG();
+    if (!c) return;
+    c.toBlob(function (blob) {
+      if (!blob) { toast('Export failed in this browser'); return; }
+      var a = document.createElement('a');
+      var url = URL.createObjectURL(blob);
+      a.href = url;
+      a.download = 'framesafe-' + S.platform + '-1080x1920' + (S.exportGuide ? '-guide' : '') + '.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      toast(S.exportGuide ? 'Guide PNG saved (1080 × 1920)' : 'Clean PNG saved (1080 × 1920)');
+    }, 'image/png');
+  });
+
+  /* -------------------------------- keyboard -------------------------------- */
+  document.addEventListener('keydown', function (e) {
+    if (!S.img) return;
+    if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+    var step = 24;
+    if (e.key === 'ArrowLeft') { S.panX += step; }
+    else if (e.key === 'ArrowRight') { S.panX -= step; }
+    else if (e.key === 'ArrowUp') { S.panY += step; }
+    else if (e.key === 'ArrowDown') { S.panY -= step; }
+    else return;
+    e.preventDefault();
+    clampPan(); render();
+  });
+
+  /* -------------------------------- start-up -------------------------------- */
+  updateReadout();
+  render();   // empty 9:16 frame with the platform chrome already sketched in
+
+  // public handle for automated checks
+  window.FrameSafe = {
+    state: S,
+    setPlatform: setPlatform,
+    loadSample: loadSample,
+    exportPNG: exportPNG,
+    render: render,
+    buildSample: buildSample,
+    platforms: PLATFORMS
+  };
+})();
+</script>
+</body>
+</html>
