@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TipCalc — Tipping, Tax &amp; Final Bill Calculator for 11 Countries</title>
+<meta name="description" content="Work out the customary tip, whether a service charge is already on the bill, the local tax, and the exact per-person total in 11 countries. Free, offline and instant — no sign-up.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/18-tip-calc/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="TipCalc — Tipping, Tax &amp; Final Bill Calculator for 11 Countries">
+<meta property="og:description" content="Customary tip, service charge, local tax and the exact per-person total for the USA, Japan, France, Korea, Thailand and more — calculated in your browser.">
+<meta property="og:url" content="https://thinklab898-bit.github.io/18-tip-calc/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='7' y='7' width='18' height='18' rx='4' fill='none' stroke='white' stroke-width='2.2'/%3E%3Cpath d='M12 12h8M16 12v9M13.6 16.4h4.8' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#4a5a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --warn:#b45309; --warn-bg:#fff7e8; --warn-line:#f3dfb6;
+    --bad:#dc2626; --bad-bg:#fdf0f0; --bad-line:#f6d5d5;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(14,165,164,.10), transparent 70%);
+  }
+  .wrap{width:min(1180px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dt,dd,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+  input,select{font:inherit; color:inherit; min-width:0}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.88); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:66px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+  .hub{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:#4a5a6e; text-decoration:none; padding:7px 12px; border:1px solid var(--line2);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease}
+  .hub:hover{color:var(--brand-d); border-color:#cfdaea}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:22px 0 16px; text-align:center}
+  .hero h1{
+    font-size:clamp(23px,2.7vw,34px); line-height:1.14; letter-spacing:-1px;
+    font-weight:800; margin-bottom:9px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#0f9d9c 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:700px; margin-inline:auto; color:var(--ink2); font-size:14px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:11px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:4px 10px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr); gap:18px; align-items:start}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:11px 15px; border-bottom:1px solid var(--line); background:#fff;
+  }
+  .step{display:flex; align-items:center; gap:9px; min-width:0}
+  .step .num{
+    width:21px; height:21px; border-radius:7px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:11px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:12px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+  .pill{
+    font-size:11px; font-weight:800; letter-spacing:.02em; padding:3px 9px; border-radius:999px;
+    color:#475569; background:#f1f5f9; border:1px solid #e2e8f0; white-space:nowrap;
+  }
+  .pill.ok{color:#0b7a55; background:var(--ok-bg); border-color:var(--ok-line)}
+  .pill.warn{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-line)}
+  .btn{
+    cursor:pointer; border:1px solid var(--line2); background:#fff; color:var(--ink);
+    border-radius:10px; padding:6px 11px; font-size:12.5px; font-weight:700;
+    display:inline-flex; align-items:center; gap:6px; transition:.15s ease; white-space:nowrap;
+  }
+  .btn:hover{border-color:#bcc9db; box-shadow:0 4px 10px -6px rgba(15,23,42,.45)}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:14px; height:14px}
+  .btn-ghost{background:#f8fafc}
+
+  /* -------------------------------- country -------------------------------- */
+  .pickers{padding:13px 15px 0}
+  .flabel{font-size:10px; letter-spacing:.07em; text-transform:uppercase; font-weight:800; color:#8494a8; display:block; margin-bottom:5px}
+  .selectwrap{position:relative}
+  .selectwrap::after{
+    content:"▾"; position:absolute; right:10px; top:50%; transform:translateY(-50%);
+    font-size:10px; color:#8494a8; pointer-events:none;
+  }
+  select{
+    -webkit-appearance:none; appearance:none; cursor:pointer; width:100%;
+    border:1px solid var(--line2); background:#fff; border-radius:10px;
+    padding:9px 26px 9px 11px; font-size:13.2px; font-weight:700; color:#22314a;
+  }
+  select:focus,input:focus,button:focus-visible{outline:2px solid #93b6fb; outline-offset:1px}
+  .countrycard{
+    display:flex; align-items:center; gap:10px; margin-top:8px;
+    border:1px solid var(--line); border-radius:11px; background:linear-gradient(180deg,#fbfdff,#f6f9ff); padding:8px 11px;
+  }
+  .flag{
+    flex:0 0 auto; display:grid; place-items:center; width:32px; height:24px; border-radius:6px;
+    font-size:10.5px; font-weight:800; letter-spacing:.04em; color:#2b4f91;
+    background:#eef4ff; border:1px solid #dbe7fb;
+  }
+  .cc-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .cc-body strong{font-size:12.6px; font-weight:750; letter-spacing:-.1px; color:#22314a}
+  .cc-body span{font-size:10.8px; color:var(--ink3); font-weight:600}
+  .cc-cur{font-size:12px; font-weight:800; color:#475569; white-space:nowrap}
+
+  /* -------------------------------- services ------------------------------- */
+  .services{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:12px 15px 0}
+  .svc{
+    cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding:8px 4px 7px; border:1px solid var(--line); border-radius:11px; background:#fff; transition:.15s ease;
+  }
+  .svc:hover{border-color:#c6d4e6; background:#fbfdff}
+  .svc .si{width:16px; height:16px; color:#64748b; display:block}
+  .svc .si svg{width:16px; height:16px; display:block}
+  .svc[aria-pressed="true"] .si{color:var(--brand-d)}
+  .field[hidden]{display:none}
+  .svc .st{font-size:10.4px; font-weight:750; color:#475569; letter-spacing:-.1px}
+  .svc[aria-pressed="true"]{border-color:#8fb6ff; background:linear-gradient(180deg,#f7faff,#eef5ff); box-shadow:0 0 0 3px rgba(37,99,235,.09)}
+  .svc[aria-pressed="true"] .st{color:var(--brand-d)}
+
+  /* --------------------------------- fields -------------------------------- */
+  .fields{padding:12px 15px 0; display:grid; gap:8px}
+  .frow{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .field{display:flex; flex-direction:column; gap:4px; min-width:0}
+  .field label{font-size:10px; letter-spacing:.06em; text-transform:uppercase; font-weight:800; color:#8494a8}
+  .money{position:relative; display:flex; align-items:center}
+  .money .cur{
+    position:absolute; left:10px; font-size:12px; font-weight:800; color:#8494a8; pointer-events:none;
+  }
+  .money input{
+    width:100%; border:1px solid var(--line2); border-radius:10px; background:#fff;
+    padding:9px 10px 9px 32px; font-size:15px; font-weight:750; color:#12213a;
+    font-variant-numeric:tabular-nums; text-align:right;
+  }
+  .num{
+    width:100%; border:1px solid var(--line2); border-radius:10px; background:#fff;
+    padding:8px 10px; font-size:13px; font-weight:700; color:#22314a;
+    font-variant-numeric:tabular-nums; text-align:right;
+  }
+  .withpct{position:relative; display:flex; align-items:center}
+  .withpct .pct{position:absolute; right:10px; font-size:11px; font-weight:800; color:#8494a8; pointer-events:none}
+  .withpct input{padding-right:22px}
+  .check{
+    display:flex; align-items:center; gap:7px; font-size:11.4px; font-weight:650; color:#4b5a6e;
+    padding:2px 0 0;
+  }
+  .check input{accent-color:#2563eb; width:14px; height:14px; margin:0}
+  .note-inline{font-size:10.4px; color:var(--ink3); line-height:1.45; margin-top:-2px}
+
+  /* --------------------------------- result -------------------------------- */
+  .hero-res{padding:14px 16px 0}
+  .tipbig{
+    display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap;
+    border:1px solid #cfe0fb; border-radius:14px; background:linear-gradient(180deg,#f7fbff,#eef5ff);
+    padding:12px 14px;
+  }
+  .tipbig .tlabel{font-size:10px; letter-spacing:.07em; text-transform:uppercase; font-weight:800; color:#6b8fc7; width:100%}
+  .tipbig .tval{font-size:30px; line-height:1; font-weight:800; letter-spacing:-1.2px; color:#12213a; font-variant-numeric:tabular-nums}
+  .tipbig .tpct{
+    font-size:13px; font-weight:800; color:var(--brand-d); background:#fff; border:1px solid #cfe0fb;
+    padding:3px 9px; border-radius:999px; margin-bottom:2px;
+  }
+  .tipbig .trange{margin-left:auto; text-align:right; font-size:10.6px; color:#6b7f99; font-weight:650; line-height:1.35}
+  .tipbig .trange b{display:block; font-size:12px; color:#33465e; font-weight:800; font-variant-numeric:tabular-nums}
+  .warnline{
+    margin-top:8px; font-size:11.2px; line-height:1.45; font-weight:650;
+    border-radius:9px; padding:7px 10px; border:1px solid var(--ok-line); background:var(--ok-bg); color:#0d5c42;
+  }
+  .warnline.warn{border-color:var(--warn-line); background:var(--warn-bg); color:#7a5500}
+  .warnline b{font-weight:800}
+
+  .breakdown{padding:12px 16px 0}
+  .brow{display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px dashed #edf1f7; font-size:12.4px}
+  .brow:last-child{border-bottom:0}
+  .brow dt{display:flex; flex-direction:column; min-width:0; line-height:1.3}
+  .brow dt b{font-weight:700; color:#33465e; font-size:12.3px}
+  .brow dt small{font-size:10.1px; color:var(--ink3); font-weight:600}
+  .brow dd{font-weight:800; color:#17263d; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .brow.total{border-top:1px solid var(--line); margin-top:4px; padding-top:8px; border-bottom:0}
+  .brow.total dt b{font-size:13.2px; color:var(--ink)}
+  .brow.total dd{font-size:18px; letter-spacing:-.4px}
+  .brow.incl dd{color:#0b7a55}
+  .brow.zero dd{color:#94a3b8}
+
+  .splitbox{
+    margin:12px 16px 0; border:1px solid var(--line); border-radius:13px; overflow:hidden;
+    background:linear-gradient(180deg,#fbfdff,#f5f9ff);
+  }
+  .split-top{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px}
+  .split-top span{font-size:10px; letter-spacing:.07em; text-transform:uppercase; font-weight:800; color:#8494a8}
+  .split-top b{font-size:22px; font-weight:800; letter-spacing:-.8px; color:#12213a; font-variant-numeric:tabular-nums}
+  .split-ctrl{display:flex; align-items:center; gap:6px; padding:0 12px 10px}
+  .sbtn{
+    width:28px; height:28px; border-radius:8px; border:1px solid var(--line2); background:#fff;
+    font-size:15px; font-weight:800; color:#475569; cursor:pointer; display:grid; place-items:center; line-height:1;
+  }
+  .sbtn:hover{border-color:#b9c8dc; color:var(--brand-d)}
+  .scount{font-size:12.5px; font-weight:800; color:#22314a; min-width:74px; text-align:center}
+  .roundnote{margin-left:auto; font-size:10.8px; color:#6b7f99; font-weight:650; text-align:right; line-height:1.3}
+  .roundnote b{color:#22314a; font-weight:800; display:block; font-size:11.6px}
+
+  .tipnote{padding:12px 16px 13px; border-top:1px solid var(--line); background:#fcfdff; margin-top:13px}
+  .tipnote h3{font-size:10px; letter-spacing:.07em; text-transform:uppercase; font-weight:800; color:#8494a8; margin-bottom:4px}
+  .tipnote p{font-size:11.6px; color:var(--ink2); line-height:1.55}
+  .tipnote p b{color:#33465e; font-weight:750}
+  .tipnote .dis{display:block; margin-top:6px; font-size:10.3px; color:#98a5b6; line-height:1.5}
+
+  /* ------------------------------ monetisation ------------------------------ */
+  .support{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:16px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:13px 15px; border-radius:15px; border:1px solid #d8e8f7; background:linear-gradient(180deg,#ffffff,#f7fbff);
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#bfdcf3}
+  .sup-ico{width:38px; height:38px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center;
+    font-size:18px; background:#eaf6ff; border:1px solid #cfe8fb}
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.4px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.3px; color:var(--ink3)}
+  .sup-cta{font-size:12px; font-weight:800; color:var(--brand-d); white-space:nowrap;
+    padding:7px 11px; border-radius:9px; background:#f1f6ff; border:1px solid #dbe8ff}
+  .slot{
+    position:absolute; top:-9px; right:12px; font-size:9px; font-weight:800; letter-spacing:.08em;
+    text-transform:uppercase; color:#64748b; background:#fff; border:1px solid var(--line2);
+    padding:2px 7px; border-radius:6px; z-index:1;
+  }
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:30px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:10px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details.faqitem{border-top:1px solid var(--line)}
+  details.faqitem:first-child{border-top:0}
+  .faqitem summary{
+    cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:13px 16px; font-size:13.6px; font-weight:700; letter-spacing:-.1px;
+  }
+  .faqitem summary::-webkit-details-marker{display:none}
+  .faqitem summary .pm{color:var(--brand); font-weight:800; font-size:16px; line-height:1; transition:transform .18s}
+  .faqitem[open] summary .pm{transform:rotate(45deg)}
+  .faqitem p{padding:0 16px 14px; color:var(--ink2); font-size:13px; max-width:96ch}
+  .faqitem p b{color:var(--ink); font-weight:700}
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{margin:32px 0 26px; padding-top:16px; border-top:1px solid var(--line)}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .foot p{font-size:11.5px; color:var(--ink3); max-width:680px; line-height:1.6}
+  .foot p b{color:#4a5a6e}
+  .foot .disc{color:#8794a7}
+  .foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+  .foot nav a{text-decoration:none}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px); z-index:60;
+    background:#0f172a; color:#fff; font-size:13px; font-weight:650; padding:10px 16px; border-radius:11px;
+    box-shadow:0 14px 30px -14px rgba(15,23,42,.8); opacity:0; pointer-events:none; transition:.22s ease;
+    max-width:calc(100vw - 32px); text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+  .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1000px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 28px)}
+    .hdr{flex-wrap:wrap; padding:9px 0; gap:8px; min-height:0}
+    .trust{font-size:11px; padding:5px 10px}
+    .hero{padding:18px 0 14px}
+    .hero h1{letter-spacing:-.6px}
+    .hero p{font-size:13px}
+    .chip{font-size:10.5px; padding:3px 8px}
+    .faq{margin-top:24px}
+    .faq h2{font-size:17.5px}
+    .tipbig .tval{font-size:26px}
+  }
+  @media (max-width:480px){
+    .panel-head{flex-wrap:wrap; row-gap:7px}
+    .frow{grid-template-columns:1fr}
+    .services{grid-template-columns:repeat(2,1fr)}
+    .tipbig .trange{margin-left:0; text-align:left; width:100%}
+    .split-top b{font-size:20px}
+  }
+  @media (max-width:420px){
+    .brand-txt em{display:none}
+    .hdr{gap:8px; min-height:54px}
+    .mark{width:33px; height:33px; border-radius:10px}
+    .mark svg{width:18px; height:18px}
+    .brand-txt strong{font-size:16px}
+    .trust{font-size:9.7px; padding:4px 9px 4px 8px; gap:5px}
+    .sup{padding:11px 12px; gap:9px}
+    .sup-cta{padding:6px 9px; font-size:11px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool" aria-label="TipCalc home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4"/>
+          <path d="M8.4 8.4h7.2M12 8.4v7.6M10 12.4h4"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>TipCalc</strong>
+        <em>Tipping &amp; Final Bill</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>No sign-up</b> · Works offline</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>How much do you actually leave? <span>And what is already on the bill?</span></h1>
+    <p>Pick the country and the service, type the bill, and see the customary tip, whether a service charge is already included, the local tax, and the exact amount each person pays — in eleven countries where the answer is not the same.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> 11 countries × 4 services</span>
+      <span class="chip"><i>✓</i> Service charge check</span>
+      <span class="chip"><i>✓</i> Per-person split</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+    </div>
+  </section>
+
+  <section class="tool-grid" id="tool">
+
+    <!-- -------------------------------- inputs -------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">1</span>
+          <h2>The bill</h2>
+        </div>
+        <span class="pill" id="pillCur">USD</span>
+      </div>
+
+      <div class="pickers">
+        <label class="flabel" for="fCountry">Where are you?</label>
+        <div class="selectwrap">
+          <select id="fCountry"></select>
+        </div>
+        <div class="countrycard">
+          <span class="flag" id="ccFlag" aria-hidden="true">US</span>
+          <span class="cc-body">
+            <strong id="ccTax">Sales tax 8.5% added at checkout</strong>
+            <span id="ccRule">Tip 18–22% on the pre-tax bill</span>
+          </span>
+          <span class="cc-cur" id="ccCur">USD</span>
+        </div>
+      </div>
+
+      <div class="services" role="group" aria-label="Service type">
+        <button class="svc" type="button" data-svc="restaurant" aria-pressed="true">
+          <span class="si" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8.2M9.6 3v8.2M7 11.2h2.6M8.3 11.2V21"/><path d="M16.6 3c1.4 0 2.2 1.6 2.2 3.9 0 1.7-.7 3-1.8 3.4V21"/></svg></span>
+          <span class="st">Restaurant</span>
+        </button>
+        <button class="svc" type="button" data-svc="taxi" aria-pressed="false">
+          <span class="si" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.2v-3.1l1.8-3.4A2 2 0 0 1 7.6 8.5h8.8a2 2 0 0 1 1.8 1.2l1.8 3.4v3.1"/><path d="M3.6 16.2h16.8M6.4 16.4v2.1M17.6 16.4v2.1M7.4 12.9h9.2"/></svg></span>
+          <span class="st">Taxi</span>
+        </button>
+        <button class="svc" type="button" data-svc="hotel" aria-pressed="false">
+          <span class="si" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 18.5v-13M3.5 15.5h17v3M3.5 12.2h17v3.3"/><path d="M7.4 12.2V9.6a1.4 1.4 0 0 1 1.4-1.4h2.1a1.4 1.4 0 0 1 1.4 1.4v2.6"/></svg></span>
+          <span class="st">Hotel</span>
+        </button>
+        <button class="svc" type="button" data-svc="tour" aria-pressed="false">
+          <span class="si" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1 5.1-2.1Z"/></svg></span>
+          <span class="st">Tour guide</span>
+        </button>
+      </div>
+
+      <div class="fields">
+        <div class="field">
+          <label for="fBill" id="lbBill">Bill before tax</label>
+          <div class="money">
+            <span class="cur" id="curSym">US$</span>
+            <input id="fBill" type="number" min="0" max="9999999" step="0.01" value="27.00" inputmode="decimal">
+          </div>
+        </div>
+        <div class="frow">
+          <div class="field">
+            <label for="fTax">Local tax rate</label>
+            <div class="withpct">
+              <input class="num" id="fTax" type="number" min="0" max="40" step="0.1" value="8.5" inputmode="decimal">
+              <span class="pct">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fSvc">Service charge on bill</label>
+            <div class="withpct">
+              <input class="num" id="fSvc" type="number" min="0" max="30" step="0.5" value="0" inputmode="decimal">
+              <span class="pct">%</span>
+            </div>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="cTaxIncl"> Prices already include the tax</label>
+        <label class="check"><input type="checkbox" id="cSvcIncl"> Service charge is already inside the price</label>
+        <p class="note-inline" id="autoNote">Tax and service defaults follow the country you pick — edit them if your bill says otherwise.</p>
+        <div class="field" id="nightsField" hidden>
+          <label for="fNights">Nights</label>
+          <input class="num" id="fNights" type="number" min="1" max="30" step="1" value="2" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="tipnote" style="margin-top:12px; border-top:1px solid var(--line)">
+        <h3>Tip basis</h3>
+        <p id="basisNote">Percentages apply to the bill before tax. On a US restaurant bill that is the subtotal, not the total.</p>
+      </div>
+    </div>
+
+    <!-- -------------------------------- result -------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">2</span>
+          <h2>What you pay</h2>
+        </div>
+        <span class="pill" id="pillVerdict">—</span>
+      </div>
+
+      <div class="hero-res">
+        <div class="tipbig">
+          <span class="tlabel" id="tLabel">Customary tip</span>
+          <span class="tval" id="tVal">US$5.40</span>
+          <span class="tpct" id="tPct">20%</span>
+          <span class="trange">Usual range<b id="tRange">18–22%</b></span>
+        </div>
+        <p class="warnline" id="svcLine">No service charge on this bill — the tip is the whole service payment.</p>
+      </div>
+
+      <div class="breakdown">
+        <div class="brow">
+          <dt><b>Bill</b><small id="bBillSub">before tax</small></dt>
+          <dd id="bBill">US$27.00</dd>
+        </div>
+        <div class="brow" id="rowTax">
+          <dt><b>Tax</b><small id="bTaxSub">8.5% added</small></dt>
+          <dd id="bTax">US$2.30</dd>
+        </div>
+        <div class="brow" id="rowSvc">
+          <dt><b>Service charge</b><small id="bSvcSub">not on the bill</small></dt>
+          <dd id="bSvc">US$0.00</dd>
+        </div>
+        <div class="brow">
+          <dt><b>Tip</b><small id="bTipSub">20% of the bill</small></dt>
+          <dd id="bTip">US$5.40</dd>
+        </div>
+        <div class="brow total">
+          <dt><b>Total to pay</b></dt>
+          <dd id="bTotal">US$34.70</dd>
+        </div>
+      </div>
+
+      <div class="splitbox">
+        <div class="split-top">
+          <span>Each person pays</span>
+          <b id="perHead">US$11.57</b>
+        </div>
+        <div class="split-ctrl">
+          <button class="sbtn" id="btnMinus" type="button" aria-label="Fewer people">−</button>
+          <span class="scount" id="splitCount">3 people</span>
+          <button class="sbtn" id="btnPlus" type="button" aria-label="More people">+</button>
+          <span class="roundnote">Round the total up<b id="roundUp">US$35.00 · US$11.67 each</b></span>
+        </div>
+      </div>
+
+      <div class="tipnote">
+        <h3>Local custom</h3>
+        <p id="customNote">In the US, sit-down restaurant staff rely on tips; 20% on the pre-tax bill is the everyday standard, and 18% is the floor for normal service. Parties of six or more often have an 18% gratuity added automatically — check the bill before tipping again.</p>
+        <span class="dis">Customary ranges are general guidance, not a rule: cities, venues and the quality of service vary. Always check the bill for a service charge or auto-gratuity first.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- --------------------------- monetisation ---------------------------- -->
+  <section class="support" aria-label="Support and partners">
+    <a class="sup" href="https://www.klook.com/?aid=145726" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="slot">Partner</span>
+      <span class="sup-ico" aria-hidden="true">🎟️</span>
+      <span class="sup-body">
+        <strong>Book the tour before you tip for it</strong>
+        <span>Klook · tickets, tours and transfers with instant confirmation</span>
+      </span>
+      <span class="sup-cta">Browse →</span>
+    </a>
+  </section>
+
+  <!-- -------------------------------- faq -------------------------------- -->
+  <section class="faq" id="faq">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      <details class="faqitem" open>
+        <summary>Should the tip be calculated on the bill before or after tax? <span class="pm">＋</span></summary>
+        <p>In the US and Canada the convention is <b>before tax</b>: the tip is a payment for service, and sales tax is not part of that service. The gap is small — 20% of a $27 bill is $5.40, while 20% of the $29.30 taxed total is $5.86 — but over a trip it adds up. In countries where the menu price already includes VAT (the UK, France, Germany, Japan, Korea, Thailand, Australia) the price you see is the price, so the distinction disappears.</p>
+      </details>
+      <details class="faqitem">
+        <summary>How do I know whether service is already included? <span class="pm">＋</span></summary>
+        <p>Read the bill for a line that says <b>service charge</b>, <b>service compris</b> (France, typically 15% and included by law), <b>servizio</b> or <b>coperto</b> (Italy — a cover charge per person, not a tip), or <b>discretionary service charge</b> (UK, often 12.5%). Where it appears, the service is already paid and anything extra is a rounding gesture. TipCalc flags this per country and lets you put the exact percentage from your bill.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Which countries in this tool expect no tip at all? <span class="pm">＋</span></summary>
+        <p><b>Japan</b> and <b>South Korea</b>: tipping is not customary and can cause awkwardness — in Japan it may even be refused. Some upscale Korean hotels and restaurants add a 10% service charge, which is why the service field exists. Thailand and Australia sit in between: a tip is welcome but not expected, and rounding up is usually enough.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Why does the hotel option ask for nights? <span class="pm">＋</span></summary>
+        <p>Hotel housekeeping is tipped <b>per night</b>, not as a percentage of the room rate: typically $2–5 in the US and Canada, €1–2 in much of Europe, ¥0 in Japan. The calculator multiplies the local nightly amount by your nights, so a two-night stay is two tips — usually left daily, since the person cleaning may change.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>TipCalc</b> — a single HTML file with no server and no tracking, no account and no saved bills.<br>
+      Tax rates and tipping ranges are general defaults for the country, not your bill: rates vary by state, city and venue, so edit them to match what is printed. Check the bill before you pay.<br>
+      <span class="disc">Some links on this page are affiliate links; we may earn a commission at no extra cost to you.</span></p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+
+  /* ================================= data ================================= */
+  /* Tip ranges are customary guidance. svc = service charge default on the bill. */
+  var COUNTRIES = {
+    us: {
+      name: 'United States', code: 'US', cur: 'USD',
+      tax: { rate: 8.5, incl: false, label: 'Sales tax' },
+      svc: { rate: 0, incl: false },
+      rule: 'Tip 18–22% on the pre-tax bill',
+      tip: {
+        restaurant: { low: 18, rec: 20, high: 22, note: 'In the US, sit-down restaurant staff rely on tips; 20% on the pre-tax bill is the everyday standard and 18% is the floor for normal service. Parties of six or more often have an 18% gratuity added automatically — check the bill before tipping again.' },
+        taxi: { low: 15, rec: 18, high: 20, note: 'Metered taxis and ride-hail both expect a tip; 15–20% of the fare, or at least a dollar or two on a short ride.' },
+        hotel: { flat: 3, low: 2, high: 5, note: 'Housekeeping is tipped per night, $2–5 depending on the hotel. A porter gets $1–2 per bag, handed over on arrival.' },
+        tour: { low: 15, rec: 18, high: 20, note: 'Guides on paid walking tours and day trips: 15–20% of the ticket price, in cash, at the end.' }
+      },
+      basis: 'Percentages apply to the bill before tax. On a US restaurant bill that is the subtotal, not the total.'
+    },
+    ca: {
+      name: 'Canada', code: 'CA', cur: 'CAD',
+      tax: { rate: 13, incl: false, label: 'HST (Ontario); GST 5% in Alberta' },
+      svc: { rate: 0, incl: false },
+      rule: 'Tip 15–20% on the pre-tax bill',
+      tip: {
+        restaurant: { low: 15, rec: 18, high: 20, note: 'Canadian tipping mirrors the US but a little lower: 15–20% on the pre-tax amount, and 15% for acceptable service. Interac machines often suggest 15/18/20% before tax.' },
+        taxi: { low: 10, rec: 15, high: 15, note: '10–15% of the fare, or round up to the next dollar on a short trip.' },
+        hotel: { flat: 3, low: 2, high: 5, note: 'C$2–5 per night for housekeeping; C$1–2 per bag for a porter.' },
+        tour: { low: 10, rec: 15, high: 15, note: '10–15% for a guide on a paid tour.' }
+      },
+      basis: 'Tip on the pre-tax amount; HST/GST is added at checkout on top of menu prices.'
+    },
+    uk: {
+      name: 'United Kingdom', code: 'GB', cur: 'GBP',
+      tax: { rate: 20, incl: true, label: 'VAT' },
+      svc: { rate: 12.5, incl: false },
+      rule: 'Tip 10–15% unless 12.5% is already added',
+      tip: {
+        restaurant: { low: 10, rec: 12.5, high: 15, note: 'Menu prices include VAT. Many sit-down restaurants add a "discretionary service charge" of 12.5% — if it is on the bill, you are not expected to tip again, and you may ask for it to be removed if the service was poor. Otherwise 10–15%.' },
+        taxi: { low: 10, rec: 10, high: 15, note: 'Black cabs and minicabs: 10–15%, or simply round up. Nothing is expected on a card payment that already shows a tip screen.' },
+        hotel: { flat: 2, low: 1, high: 3, note: '£1–2 per night for housekeeping, £1–2 per bag for a porter. Not compulsory.' },
+        tour: { low: 10, rec: 10, high: 15, note: '10–15% for a private guide; £5–10 for a group walking tour.' }
+      },
+      basis: 'Prices include VAT, so the service charge and tip are calculated on the price you see.'
+    },
+    fr: {
+      name: 'France', code: 'FR', cur: 'EUR',
+      tax: { rate: 10, incl: true, label: 'TVA (restaurant rate)' },
+      svc: { rate: 15, incl: true },
+      rule: 'Service compris is included by law — round up',
+      tip: {
+        restaurant: { low: 0, rec: 3, high: 5, note: 'French law requires the service charge ("service compris", about 15%) to be included in the price, so nothing extra is required. For good service leave €1–2 per person or round up; 5–10% only in fine dining.' },
+        taxi: { low: 0, rec: 0, high: 5, note: 'Not necessary — round up to the nearest euro, or leave the change.' },
+        hotel: { flat: 2, low: 1, high: 3, note: '€1–2 per bag for a porter, €2–5 per day for housekeeping if you want to.' },
+        tour: { low: 5, rec: 5, high: 10, note: 'Discretionary: €2–5 per person for a group tour, 10% for an exceptional private guide.' }
+      },
+      basis: 'The service charge is inside the menu price by law, so the tip is a small extra on top of the bill.'
+    },
+    it: {
+      name: 'Italy', code: 'IT', cur: 'EUR',
+      tax: { rate: 10, incl: true, label: 'IVA (restaurant rate)' },
+      svc: { rate: 10, incl: false },
+      rule: 'Coperto or servizio often on the bill — 0–10% extra',
+      tip: {
+        restaurant: { low: 0, rec: 5, high: 10, note: 'Look for "coperto" (a cover charge of €1–3 per person for bread and table service) and "servizio" (about 10%, common in tourist areas). If either is on the bill, no further tip is needed; otherwise round up or leave 5–10%.' },
+        taxi: { low: 0, rec: 0, high: 5, note: 'Not expected — round up to the nearest euro.' },
+        hotel: { flat: 2, low: 1, high: 2, note: '€1–2 per bag and per night, at your discretion.' },
+        tour: { low: 5, rec: 10, high: 10, note: 'About 10% for a guide; €5–10 for a half-day group tour.' }
+      },
+      basis: 'Coperto is a cover charge, not a tip; where servizio is already added, extra is a rounding gesture.'
+    },
+    es: {
+      name: 'Spain', code: 'ES', cur: 'EUR',
+      tax: { rate: 10, incl: true, label: 'IVA (restaurant rate)' },
+      svc: { rate: 0, incl: false },
+      rule: 'Round up, or 5–10% for good service',
+      tip: {
+        restaurant: { low: 0, rec: 5, high: 10, note: 'Tipping is appreciated but not obligatory: leave the small change, round up, or 5–10% in a sit-down restaurant. Nothing is expected at a bar counter.' },
+        taxi: { low: 0, rec: 0, high: 5, note: 'Round up to the nearest euro; nothing more is expected.' },
+        hotel: { flat: 2, low: 1, high: 2, note: '€1–2 per bag or per night is a kind gesture, not a rule.' },
+        tour: { low: 5, rec: 5, high: 10, note: '€5 or so per person for a group tour; 10% for a private guide.' }
+      },
+      basis: 'Prices include IVA; the tip is calculated on the price you see and is usually small.'
+    },
+    de: {
+      name: 'Germany', code: 'DE', cur: 'EUR',
+      tax: { rate: 19, incl: true, label: 'VAT' },
+      svc: { rate: 0, incl: false },
+      rule: 'Round up, or 5–10% ("Trinkgeld")',
+      tip: {
+        restaurant: { low: 5, rec: 7.5, high: 10, note: 'Service is included in the price, but rounding up or leaving 5–10% ("Trinkgeld") is normal. Tell the server the total you want to pay as you hand over the cash or card — that is how the tip is given.' },
+        taxi: { low: 5, rec: 5, high: 10, note: 'Round up to the next euro or add about 5–10%.' },
+        hotel: { flat: 2, low: 1, high: 2, note: '€1–2 per bag; housekeeping a couple of euros at the end of the stay.' },
+        tour: { low: 5, rec: 10, high: 10, note: '5–10% for a guide, handed over personally at the end.' }
+      },
+      basis: 'VAT is included in menu prices; the tip is an extra on the price you see.'
+    },
+    jp: {
+      name: 'Japan', code: 'JP', cur: 'JPY',
+      tax: { rate: 10, incl: true, label: 'Consumption tax' },
+      svc: { rate: 0, incl: false },
+      rule: 'No tipping — it is not customary',
+      tip: {
+        restaurant: { low: 0, rec: 0, high: 0, note: 'Do not tip. Service is part of the price, and leaving money can cause confusion or be refused. Some upscale restaurants add a 10% service charge — that is on the bill, not a tip.' },
+        taxi: { low: 0, rec: 0, high: 0, note: 'No tip. The meter is the price; the door is opened for you as part of the service.' },
+        hotel: { flat: 0, low: 0, high: 0, note: 'No tip for housekeeping. At a ryokan, a gratuity in an envelope is optional and increasingly uncommon.' },
+        tour: { low: 0, rec: 0, high: 0, note: 'Not expected. A private guide may accept a small gift rather than cash.' }
+      },
+      basis: 'Prices include consumption tax and service; there is nothing to add.'
+    },
+    kr: {
+      name: 'South Korea', code: 'KR', cur: 'KRW',
+      tax: { rate: 10, incl: true, label: 'VAT' },
+      svc: { rate: 0, incl: false },
+      rule: 'No tipping — 10% service charge only at some hotels',
+      tip: {
+        restaurant: { low: 0, rec: 0, high: 0, note: 'Tipping is not part of Korean dining; the price on the menu includes VAT and service. A 10% service charge appears at some hotel restaurants and upscale places — check the bill.' },
+        taxi: { low: 0, rec: 0, high: 0, note: 'No tip. The meter fare is what you pay.' },
+        hotel: { flat: 0, low: 0, high: 0, note: 'No housekeeping tip is expected; luxury hotels may add a service charge to the room bill.' },
+        tour: { low: 0, rec: 0, high: 0, note: 'Not customary for group tours; a private interpreter-guide may accept a small thank-you.' }
+      },
+      basis: 'Menu prices include VAT and service. Nothing is added at the table.'
+    },
+    th: {
+      name: 'Thailand', code: 'TH', cur: 'THB',
+      tax: { rate: 7, incl: true, label: 'VAT' },
+      svc: { rate: 10, incl: false },
+      rule: 'Round up; 5–10% where no service charge',
+      tip: {
+        restaurant: { low: 0, rec: 5, high: 10, note: 'Many tourist-area restaurants add a 10% service charge — if it is on the bill, no tip is needed. Elsewhere leave the change or 5–10% for good service; street food needs nothing.' },
+        taxi: { low: 0, rec: 0, high: 0, note: 'No tip required; rounding up to the nearest 20 baht is a friendly gesture. Metered taxis should use the meter — agree the price before getting in otherwise.' },
+        hotel: { flat: 40, low: 20, high: 50, note: '฿20–50 per night for housekeeping, ฿50–100 for a porter.' },
+        tour: { low: 5, rec: 5, high: 10, note: '฿100–300 per person for a day tour guide, depending on group size.' }
+      },
+      basis: 'VAT is included in the price; the tip is a small extra on the bill.'
+    },
+    au: {
+      name: 'Australia', code: 'AU', cur: 'AUD',
+      tax: { rate: 10, incl: true, label: 'GST' },
+      svc: { rate: 0, incl: false },
+      rule: 'Often nothing; 10% for great service',
+      tip: {
+        restaurant: { low: 0, rec: 0, high: 10, note: 'Australian staff are paid award wages, so tipping is optional. Round up or leave about 10% for excellent table service; nothing is expected at a counter.' },
+        taxi: { low: 0, rec: 0, high: 0, note: 'No tip needed — round up to the nearest dollar if you like.' },
+        hotel: { flat: 0, low: 0, high: 0, note: 'Not expected; A$2–5 for exceptional housekeeping is plenty.' },
+        tour: { low: 0, rec: 5, high: 10, note: 'A$5–10 for a guide on a day tour is a welcome gesture, not a rule.' }
+      },
+      basis: 'GST is included in the price; the total is usually the bill plus an optional tip.'
+    }
+  };
+
+  var SERVICES = { restaurant: 'Restaurant', taxi: 'Taxi', hotel: 'Hotel', tour: 'Tour guide' };
+
+  var SYMBOL = { USD: 'US$', CAD: 'C$', GBP: '£', EUR: '€', JPY: '¥', KRW: '₩', THB: '฿', AUD: 'A$' };
+  var DECIMALS = { JPY: 0, KRW: 0 };
+
+  function fmt(v, cur) {
+    var d = DECIMALS[cur] === undefined ? 2 : DECIMALS[cur];
+    var n = v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    return (SYMBOL[cur] || cur + ' ') + n;
+  }
+
+  /* ================================= state ================================ */
+  var state = {
+    country: 'us',
+    service: 'restaurant',
+    bill: 27,
+    taxRate: 8.5,
+    taxIncl: false,
+    svcRate: 0,
+    svcIncl: false,
+    split: 3,
+    nights: 2,
+    taxTouched: false,
+    svcTouched: false
+  };
+
+  function C() { return COUNTRIES[state.country]; }
+  function T() { return C().tip[state.service]; }
+
+  function totals() {
+    var c = C(), t = T();
+    var bill = state.bill;
+    var taxRate = state.taxRate;
+    var taxAmount = state.taxIncl ? bill - bill / (1 + taxRate / 100) : bill * taxRate / 100;
+    var svcAmount = bill * state.svcRate / 100;
+    var tip, tipPct;
+    if (state.service === 'hotel') {
+      tip = (t.flat || 0) * state.nights;
+      tipPct = null;
+    } else {
+      tipPct = t.rec;
+      tip = bill * tipPct / 100;
+    }
+    var total = bill
+      + (state.taxIncl ? 0 : taxAmount)
+      + (state.svcIncl ? 0 : svcAmount)
+      + tip;
+    var unit = state.country === 'jp' ? 100 : state.country === 'kr' ? 1000 : state.country === 'th' ? 20 : 1;
+    var rounded = Math.ceil(total / unit) * unit;
+    return {
+      bill: bill,
+      tax: taxAmount,
+      svc: svcAmount,
+      tip: tip,
+      tipPct: tipPct,
+      total: total,
+      perHead: total / state.split,
+      rounded: rounded,
+      roundedHead: rounded / state.split,
+      unit: unit,
+      cur: c.cur
+    };
+  }
+
+  /* ================================ rendering ============================= */
+  function fillCountries() {
+    var sel = $('fCountry');
+    Object.keys(COUNTRIES).forEach(function (id) {
+      var o = document.createElement('option');
+      o.value = id;
+      o.textContent = COUNTRIES[id].code + '  ·  ' + COUNTRIES[id].name;
+      sel.appendChild(o);
+    });
+    sel.value = state.country;
+  }
+
+  function syncFromCountry() {
+    var c = C(), t = T();
+    state.taxRate = c.tax.rate;
+    state.taxIncl = c.tax.incl;
+    state.svcRate = c.svc.rate;
+    state.svcIncl = c.svc.incl;
+    state.taxTouched = false;
+    state.svcTouched = false;
+
+    $('fTax').value = String(state.taxRate);
+    $('fSvc').value = String(state.svcRate);
+    $('cTaxIncl').checked = state.taxIncl;
+    $('cSvcIncl').checked = state.svcIncl;
+
+    $('ccFlag').textContent = c.code;
+    $('ccCur').textContent = c.cur;
+    $('pillCur').textContent = c.cur;
+    $('ccTax').textContent = c.tax.label + ' ' + c.tax.rate + '% ' + (c.tax.incl ? 'included in prices' : 'added at checkout');
+    $('ccRule').textContent = c.rule;
+    $('curSym').textContent = SYMBOL[c.cur];
+    $('lbBill').textContent = state.service === 'hotel' ? 'Room bill (before tax)' : (c.tax.incl ? 'Bill (tax included)' : 'Bill before tax');
+    $('basisNote').textContent = c.basis;
+  }
+
+  function render() {
+    var c = C(), t = T(), n = totals();
+
+    document.querySelectorAll('.svc').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.svc === state.service));
+    });
+    $('nightsField').hidden = state.service !== 'hotel';
+
+    /* headline */
+    $('tLabel').textContent = state.service === 'hotel' ? 'Housekeeping tip' : 'Customary tip';
+    $('tVal').textContent = fmt(n.tip, n.cur);
+    $('tPct').textContent = state.service === 'hotel'
+      ? fmt(t.flat || 0, n.cur) + ' × ' + state.nights + (state.nights === 1 ? ' night' : ' nights')
+      : (n.tipPct + '%');
+    $('tRange').textContent = state.service === 'hotel'
+      ? fmt(t.low || 0, n.cur) + '–' + fmt(t.high || 0, n.cur) + ' a night'
+      : t.low + '–' + t.high + '%';
+
+    /* service charge line */
+    var sline = $('svcLine');
+    if (state.svcRate <= 0) {
+      sline.textContent = state.service === 'hotel'
+        ? 'No service charge on the room bill — the nightly tip is separate.'
+        : 'No service charge on this bill — the tip is the whole service payment.';
+      sline.className = 'warnline';
+    } else if (state.svcIncl) {
+      sline.textContent = 'Service charge of ' + state.svcRate + '% is already included in the price (' + fmt(n.svc, n.cur) + ') — nothing extra is required.';
+      sline.className = 'warnline';
+    } else {
+      sline.textContent = 'Service charge of ' + state.svcRate + '% is added to this bill (' + fmt(n.svc, n.cur) + ') — check whether a tip is still expected on top.';
+      sline.className = 'warnline warn';
+    }
+
+    /* breakdown */
+    $('bBill').textContent = fmt(n.bill, n.cur);
+    $('bBillSub').textContent = state.taxIncl ? 'tax included in prices' : 'before tax';
+    $('bTax').textContent = (state.taxIncl ? 'incl. ' : '') + fmt(n.tax, n.cur);
+    $('bTaxSub').textContent = state.taxRate + '% ' + (state.taxIncl ? 'inside the price' : 'added');
+    $('rowTax').className = 'brow' + (state.taxRate === 0 ? ' zero' : state.taxIncl ? ' incl' : '');
+
+    $('bSvc').textContent = (state.svcIncl ? 'incl. ' : '') + fmt(n.svc, n.cur);
+    $('bSvcSub').textContent = state.svcRate === 0 ? 'not on the bill' : state.svcRate + '% ' + (state.svcIncl ? 'inside the price' : 'added');
+    $('rowSvc').className = 'brow' + (state.svcRate === 0 ? ' zero' : state.svcIncl ? ' incl' : '');
+
+    $('bTip').textContent = fmt(n.tip, n.cur);
+    $('bTipSub').textContent = state.service === 'hotel'
+      ? fmt(t.flat || 0, n.cur) + ' × ' + state.nights + ' nights'
+      : n.tipPct + '% of the bill';
+    $('bTotal').textContent = fmt(n.total, n.cur);
+
+    /* per person */
+    $('perHead').textContent = fmt(n.perHead, n.cur);
+    $('splitCount').textContent = state.split + (state.split === 1 ? ' person' : ' people');
+    $('roundUp').textContent = fmt(n.rounded, n.cur) + ' · ' + fmt(n.roundedHead, n.cur) + ' each';
+    $('perHead').textContent = fmt(n.perHead, n.cur);
+
+    /* verdict pill */
+    var pv = $('pillVerdict');
+    if (n.tip <= 0 && state.svcRate <= 0) {
+      pv.textContent = 'No tip expected';
+      pv.className = 'pill ok';
+    } else if (n.tip <= 0) {
+      pv.textContent = 'Service included';
+      pv.className = 'pill ok';
+    } else if (state.svcRate > 0) {
+      pv.textContent = 'Service + tip';
+      pv.className = 'pill warn';
+    } else {
+      pv.textContent = 'Tip expected';
+      pv.className = 'pill ok';
+    }
+
+    /* local custom */
+    $('customNote').textContent = t.note;
+    $('autoNote').textContent = state.taxTouched || state.svcTouched
+      ? 'Showing your edited figures — press a different country to load its defaults again.'
+      : 'Tax and service defaults follow the country you pick — edit them if your bill says otherwise.';
+  }
+
+  /* ================================= wiring =============================== */
+  fillCountries();
+
+  $('fCountry').addEventListener('change', function () {
+    state.country = this.value;
+    syncFromCountry();
+    render();
+  });
+
+  document.querySelectorAll('.svc').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.service = b.dataset.svc;
+      $('lbBill').textContent = state.service === 'hotel' ? 'Room bill (before tax)' : (C().tax.incl ? 'Bill (tax included)' : 'Bill before tax');
+      render();
+    });
+  });
+
+  $('fBill').addEventListener('input', function () {
+    var v = parseFloat(this.value);
+    state.bill = isNaN(v) || v < 0 ? 0 : v;
+    render();
+  });
+  $('fTax').addEventListener('input', function () {
+    var v = parseFloat(this.value);
+    state.taxRate = isNaN(v) || v < 0 ? 0 : v;
+    state.taxTouched = true;
+    render();
+  });
+  $('fSvc').addEventListener('input', function () {
+    var v = parseFloat(this.value);
+    state.svcRate = isNaN(v) || v < 0 ? 0 : v;
+    state.svcTouched = true;
+    render();
+  });
+  $('cTaxIncl').addEventListener('change', function () { state.taxIncl = this.checked; render(); });
+  $('cSvcIncl').addEventListener('change', function () { state.svcIncl = this.checked; render(); });
+  $('fNights').addEventListener('input', function () {
+    var v = parseInt(this.value, 10);
+    state.nights = isNaN(v) || v < 1 ? 1 : clamp(v, 1, 30);
+    render();
+  });
+  $('btnMinus').addEventListener('click', function () {
+    state.split = clamp(state.split - 1, 1, 40);
+    render();
+  });
+  $('btnPlus').addEventListener('click', function () {
+    state.split = clamp(state.split + 1, 1, 40);
+    render();
+  });
+
+  /* ================================= expose =============================== */
+  window.TipCalc = {
+    state: function () {
+      return {
+        country: state.country,
+        service: state.service,
+        bill: state.bill,
+        taxRate: state.taxRate,
+        taxIncl: state.taxIncl,
+        svcRate: state.svcRate,
+        svcIncl: state.svcIncl,
+        split: state.split,
+        nights: state.nights,
+        tipNote: T().note,
+        basis: C().basis
+      };
+    },
+    totals: totals,
+    setCountry: function (id) {
+      state.country = id;
+      $('fCountry').value = id;
+      syncFromCountry();
+      render();
+    },
+    setService: function (id) {
+      state.service = id;
+      render();
+    },
+    setBill: function (n) { state.bill = n; $('fBill').value = String(n); render(); },
+    setSplit: function (n) { state.split = clamp(n, 1, 40); render(); },
+    setNights: function (n) { state.nights = clamp(n, 1, 30); $('fNights').value = String(state.nights); render(); },
+    setTax: function (rate, incl) {
+      state.taxRate = rate;
+      state.taxTouched = true;
+      if (incl !== undefined) state.taxIncl = !!incl;
+      $('fTax').value = String(rate);
+      $('cTaxIncl').checked = state.taxIncl;
+      render();
+    },
+    setSvc: function (rate, incl) {
+      state.svcRate = rate;
+      state.svcTouched = true;
+      if (incl !== undefined) state.svcIncl = !!incl;
+      $('fSvc').value = String(rate);
+      $('cSvcIncl').checked = state.svcIncl;
+      render();
+    },
+    fmt: fmt
+  };
+
+  /* ================================= start ================================ */
+  syncFromCountry();
+  render();
+})();
+</script>
+</body>
+</html>

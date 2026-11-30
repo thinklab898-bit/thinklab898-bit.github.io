@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JetLag — Flight Jet Lag Sleep &amp; Light Planner (Free, No Sign-Up)</title>
+<meta name="description" content="Enter your flight times and your usual sleep window, and get a day-by-day pre-flight and arrival plan for sleep, caffeine cut-off and daylight — downloadable as a calendar file. Runs 100% in your browser.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/19-jet-lag/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="JetLag — Flight Jet Lag Sleep &amp; Light Planner (Free, No Sign-Up)">
+<meta property="og:description" content="Enter your flight times and your usual sleep window, and get a day-by-day pre-flight and arrival plan for sleep, caffeine cut-off and daylight — downloadable as a calendar file. Runs 100% in your browser.">
+<meta property="og:url" content="https://thinklab898-bit.github.io/19-jet-lag/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='white'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#495a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --bad:#dc2626; --bad-bg:#fef2f2; --bad-line:#fbd5d5;
+    --warn:#8a5a00; --warn-bg:#fff8e6; --warn-line:#f3e2c4;
+    --sleep:#5b5bd6; --light:#e8a10c; --avoid:#475569; --flight:#0ea5e9;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(14,165,164,.10), transparent 70%);
+  }
+  .wrap{width:min(1180px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dd,dt,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+  input,select{font:inherit; color:inherit; min-width:0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.92em; background:#f1f5f9; padding:1px 4px; border-radius:4px}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.9); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:66px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em}
+  .hub{
+    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:var(--ink2); text-decoration:none; padding:7px 12px; border:1px solid var(--line2);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease;
+  }
+  .hub:hover{color:var(--brand-d); border-color:#cfdaea}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:24px 0 18px; text-align:center}
+  .hero h1{
+    font-size:clamp(24px,2.9vw,35px); line-height:1.15; letter-spacing:-.9px;
+    font-weight:800; margin-bottom:9px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#0f9d9c 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:700px; margin-inline:auto; color:var(--ink2); font-size:14px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:11px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:4px 10px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr); gap:18px; align-items:start; scroll-margin-top:78px}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column; min-width:0;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 16px; border-bottom:1px solid var(--line); background:#fff;
+  }
+  .step{display:flex; align-items:center; gap:9px; min-width:0}
+  .step .num{
+    width:21px; height:21px; border-radius:7px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:11px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:12px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+  .pill{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:10.6px; font-weight:750; letter-spacing:.01em; color:#4a5a6e;
+    background:#f1f5f9; border:1px solid #e2e8f0; padding:2px 8px; border-radius:999px;
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .pill.ok{color:#0b7a55; background:var(--ok-bg); border-color:var(--ok-line)}
+  .pill.warn{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-line)}
+  .pill.bad{color:#b32222; background:var(--bad-bg); border-color:var(--bad-line)}
+
+  .btn{
+    cursor:pointer; border:1px solid var(--line2); background:#fff; color:var(--ink);
+    border-radius:10px; padding:7px 12px; font-size:12.5px; font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:.15s ease; white-space:nowrap;
+  }
+  .btn:hover{border-color:#bcc9db; box-shadow:0 4px 10px -6px rgba(15,23,42,.45)}
+  .btn:active{transform:translateY(1px)}
+  .btn-ghost{background:#f8fafc}
+  .btn-brand{
+    border:1px solid #bcd2ff; color:#12346f;
+    background:linear-gradient(180deg,#f3f8ff,#e3eeff);
+  }
+  .btn-brand:hover{border-color:#8fb4ff; background:linear-gradient(180deg,#eef5ff,#d7e6ff)}
+  .btn svg{width:14px; height:14px}
+
+  /* --------------------------------- form ---------------------------------- */
+  .form{padding:13px 16px 4px; display:grid; gap:12px}
+  .fset{display:grid; gap:6px}
+  .flabel{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+    font-weight:800; color:#8494a8;
+  }
+  .flabel em{font-style:normal; text-transform:none; letter-spacing:0; font-weight:650; color:#a6b2c1; font-size:10.5px}
+  .selectwrap{position:relative}
+  .selectwrap::after{
+    content:""; position:absolute; right:12px; top:50%; width:7px; height:7px; pointer-events:none;
+    border-right:2px solid #7c8899; border-bottom:2px solid #7c8899;
+    transform:translateY(-70%) rotate(45deg);
+  }
+  select{
+    width:100%; appearance:none; -webkit-appearance:none;
+    background:#fbfcfe; border:1px solid var(--line2); border-radius:10px;
+    padding:8px 32px 8px 11px; font-size:13px; font-weight:650; color:#17263d;
+    cursor:pointer;
+  }
+  select:focus,input:focus,button:focus-visible{outline:2px solid #93b6fb; outline-offset:1px}
+  input[type=datetime-local],input[type=time],input[type=number]{
+    width:100%; background:#fff; border:1px solid var(--line2); border-radius:10px;
+    padding:8px 10px; font-size:13px; font-weight:650; color:#17263d;
+    font-variant-numeric:tabular-nums;
+  }
+  .pair{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .dz{display:block; font-size:11px; color:#8494a8; font-weight:650; margin-top:2px; line-height:1.45}
+  .dz b{color:#4a5a6e; font-weight:750}
+  .quick{display:flex; gap:6px; flex-wrap:wrap}
+  .qbtn{
+    cursor:pointer; border:1px solid var(--line2); background:#fbfcfe; border-radius:8px;
+    padding:4px 8px; font-size:11px; font-weight:700; color:#4a5a6e;
+  }
+  .qbtn:hover{border-color:#a9c6f5; color:var(--brand-d); background:#f4f8ff}
+  .qbtn.on{background:#eaf2ff; border-color:#a9c6f5; color:var(--brand-d)}
+  .switch{
+    display:flex; align-items:center; gap:9px; padding:9px 11px; border:1px solid var(--line);
+    border-radius:10px; background:#fbfcfe; cursor:pointer; font-size:12.5px; font-weight:650; color:#334155;
+  }
+  .switch input{width:15px; height:15px; accent-color:var(--brand); margin:0}
+  .switch span small{display:block; font-size:10.5px; color:var(--ink3); font-weight:600}
+
+  .form-foot{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    padding:11px 16px 13px; border-top:1px solid var(--line); background:#fcfdff;
+  }
+  .form-foot .btn{font-size:11.5px; padding:6px 10px}
+  .form-foot .grow{margin-right:auto}
+
+  /* -------------------------------- results -------------------------------- */
+  .res{padding:13px 16px 0}
+  .verdict{
+    display:flex; align-items:center; gap:11px;
+    border-radius:13px; padding:11px 13px; border:1px solid #dbe6fb;
+    background:linear-gradient(180deg,#f7faff,#eef4ff);
+  }
+  .verdict.west{border-color:#f3e2c4; background:linear-gradient(180deg,#fffaf0,#fff5e2)}
+  .verdict.flat{border-color:var(--ok-line); background:linear-gradient(180deg,#f2fbf6,#e9f8f1)}
+  .verdict.err{border-color:var(--bad-line); background:linear-gradient(180deg,#fff6f6,#fdeeee)}
+  .v-ico{
+    width:32px; height:32px; border-radius:10px; flex:0 0 auto; display:grid; place-items:center;
+    background:#dbe8ff; color:#1b46a8; font-size:16px;
+  }
+  .verdict.west .v-ico{background:#fdebc9; color:#8a5a00}
+  .verdict.flat .v-ico{background:#d9f2e5; color:#0a7a54}
+  .verdict.err .v-ico{background:#fbdede; color:#b91c1c}
+  .v-body{display:flex; flex-direction:column; line-height:1.3; min-width:0}
+  .v-body strong{font-size:15.5px; font-weight:800; letter-spacing:-.35px; color:#12346f; font-variant-numeric:tabular-nums}
+  .verdict.west .v-body strong{color:#7a4d00}
+  .verdict.flat .v-body strong{color:#0a6a49}
+  .verdict.err .v-body strong{color:#b32222}
+  .v-body span{font-size:11.4px; color:#5a6f8c; font-weight:650}
+  .verdict.west .v-body span{color:#8a7040}
+  .verdict.flat .v-body span{color:#4d6b60}
+  .verdict.err .v-body span{color:#8a5a5a}
+
+  .flight{
+    display:flex; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap;
+    padding:9px 12px; border:1px solid var(--line); border-radius:11px; background:#fbfcfe;
+    font-size:12px; color:#33465e; font-weight:700; font-variant-numeric:tabular-nums;
+  }
+  .flight .fz{display:flex; flex-direction:column; line-height:1.2}
+  .flight .fz b{font-size:13px; font-weight:800; letter-spacing:-.2px}
+  .flight .fz small{font-size:10px; color:#93a0b1; font-weight:700; letter-spacing:.04em; text-transform:uppercase}
+  .flight .arrow{
+    flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:1px; color:#94a3b8; font-size:10.5px;
+  }
+  .flight .arrow i{font-style:normal; font-size:13px; color:#64748b}
+  .flight .spacer{margin-left:auto}
+  .flight .dur{
+    font-size:10.6px; font-weight:800; color:#1b46a8; background:#eef4ff; border:1px solid #dbe6fb;
+    padding:3px 8px; border-radius:999px; letter-spacing:.02em;
+  }
+
+  /* ------------------------------- timeline -------------------------------- */
+  .legend{display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 0; font-size:10.5px; font-weight:700; color:#7c8899}
+  .legend span{display:inline-flex; align-items:center; gap:5px}
+  .sw{width:11px; height:8px; border-radius:2px; display:inline-block}
+  .sw.sleep{background:var(--sleep)} .sw.light{background:var(--light)}
+  .sw.avoid{background:repeating-linear-gradient(135deg,#475569 0 3px,#94a3b8 3px 6px)}
+  .sw.caf{background:#b45309; height:9px; width:3px; border-radius:1px}
+
+  .axis{position:relative; height:15px; margin:9px 0 4px; border-bottom:1px solid #eef2f7}
+  .axis i{position:absolute; top:0; bottom:0; width:1px; background:#eef2f7}
+  .axis b{position:absolute; top:-1px; font-size:9.5px; font-weight:750; color:#a6b2c1; transform:translateX(-50%); font-variant-numeric:tabular-nums}
+
+  .daylist{display:grid; gap:8px; padding-bottom:2px}
+  .day{border:1px solid var(--line); border-radius:12px; background:#fff; padding:9px 11px 10px}
+  .day.pre{background:linear-gradient(180deg,#fdfdff,#fafbff)}
+  .day.arr{border-color:#dfe8f5}
+  .day-h{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; margin-bottom:6px}
+  .day-h b{font-size:12.6px; font-weight:800; letter-spacing:-.15px}
+  .day-h .sub{font-size:10.5px; color:#93a0b1; font-weight:700}
+  .day-h .badge{
+    margin-left:auto; font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+    padding:2px 6px; border-radius:5px; background:#eef4ff; color:#2b4f91; border:1px solid #dbe6fb;
+  }
+  .day.arr .day-h .badge{background:var(--ok-bg); color:#0b7a55; border-color:var(--ok-line)}
+  .tl{position:relative; height:14px; border-radius:5px; background:#f1f5f9; overflow:hidden}
+  .seg{position:absolute; top:0; bottom:0; border-radius:3px}
+  .seg.sleep{background:linear-gradient(180deg,#6f6fe0,#5b5bd6)}
+  .seg.light{background:linear-gradient(180deg,#f5b83d,#e8a10c)}
+  .seg.avoid{background:repeating-linear-gradient(135deg,#4b5768 0 4px,#8b97a8 4px 8px); opacity:.75}
+  .seg.caf{width:2px; background:#b45309; border-radius:1px}
+  .seg.plane{background:linear-gradient(180deg,#38bdf8,#0ea5e9)}
+  .day-stats{display:flex; flex-wrap:wrap; gap:5px 12px; margin-top:6px; font-size:11px; color:#54657a; font-weight:650}
+  .day-stats span{display:inline-flex; align-items:center; gap:4px; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .day-stats b{color:#17263d; font-weight:800}
+  .day-stats .dot{width:7px; height:7px; border-radius:2px; display:inline-block}
+  .dot.s{background:var(--sleep)} .dot.l{background:var(--light)} .dot.a{background:#64748b} .dot.c{background:#b45309}
+  .day-note{margin-top:5px; font-size:10.8px; color:#8494a8; line-height:1.45}
+  .day-note b{color:#54657a; font-weight:750}
+
+  .actions{padding:11px 16px 13px; margin-top:11px; border-top:1px solid var(--line); background:#fcfdff}
+  .btn-download{
+    width:100%; justify-content:center; gap:9px; padding:12px 16px; border:0; border-radius:12px; cursor:pointer;
+    background:linear-gradient(135deg,#2563eb,#1b46c2); color:#fff; font-size:14px; font-weight:800; letter-spacing:-.1px;
+    box-shadow:0 12px 24px -12px rgba(29,78,216,.9), inset 0 1px 0 rgba(255,255,255,.22);
+    transition:.16s ease; display:inline-flex; align-items:center;
+  }
+  .btn-download:hover{transform:translateY(-1px); box-shadow:0 16px 30px -12px rgba(29,78,216,.95)}
+  .btn-download:disabled{opacity:.45; cursor:not-allowed; box-shadow:none; background:linear-gradient(135deg,#94a3b8,#7c8ba1)}
+  .btn-download svg{width:17px; height:17px}
+  .fine{margin-top:8px; font-size:11px; color:var(--ink3); text-align:center; line-height:1.5}
+
+  /* ------------------------------ monetisation ----------------------------- */
+  .support{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:18px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:12px 15px; border-radius:15px; border:1px solid var(--line); background:#fff;
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease; min-width:0;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#cfdaea}
+  .sup-ico{
+    width:38px; height:38px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center; font-size:18px;
+    background:#fff6e8; border:1px solid #f7e3c3;
+  }
+  .sup-klook{background:linear-gradient(180deg,#ffffff,#fffaf3); border-color:#f3e2c4}
+  .sup-klook .sup-ico{background:#fff4e4; border:1px solid #f7e3c3}
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.4px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.3px; color:var(--ink3)}
+  .sup-cta{
+    font-size:12px; font-weight:800; white-space:nowrap; color:#8a5a00;
+    padding:7px 11px; border-radius:9px; background:#fff8ec; border:1px solid #f3e2c4;
+  }
+  .slot{
+    position:absolute; top:-8px; right:12px; font-size:9px; font-weight:800; letter-spacing:.1em;
+    text-transform:uppercase; color:#94a3b8; background:#fff; border:1px solid var(--line2);
+    padding:1px 6px; border-radius:5px;
+  }
+  .inq{margin:18px 0 0; font-size:11.5px; color:#8794a7}
+  .disc{color:#8794a7}
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:30px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:10px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details.faqitem{border-top:1px solid var(--line)}
+  details.faqitem:first-child{border-top:0}
+  .faqitem summary{
+    cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:13px 16px; font-size:13.8px; font-weight:700; letter-spacing:-.1px;
+  }
+  .faqitem summary::-webkit-details-marker{display:none}
+  .faqitem summary .pm{color:var(--brand); font-weight:800; font-size:16px; line-height:1; transition:transform .18s}
+  .faqitem[open] summary .pm{transform:rotate(45deg)}
+  .faqitem p{padding:0 16px 14px; color:var(--ink2); font-size:13px; max-width:96ch}
+  .faqitem p b{color:var(--ink); font-weight:700}
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{margin:32px 0 26px; padding-top:16px; border-top:1px solid var(--line)}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .foot p{font-size:11.5px; color:var(--ink3); max-width:680px; line-height:1.6}
+  .foot p b{color:#4a5a6e}
+  .foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+  .foot nav a{text-decoration:none}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translate(-50%,16px); z-index:60;
+    background:#0f172a; color:#fff; font-size:12.5px; font-weight:650; padding:10px 15px; border-radius:11px;
+    box-shadow:0 14px 30px -14px rgba(15,23,42,.8); opacity:0; pointer-events:none; transition:.22s ease;
+    max-width:calc(100% - 32px); text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+  .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1020px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 28px)}
+    .hide-sm{display:none; font-style:normal}
+    .hdr{flex-wrap:wrap; padding:9px 0; gap:6px; min-height:0}
+    .trust{font-size:10.8px; padding:5px 10px}
+    .hero{padding:16px 0 14px}
+    .hero h1{letter-spacing:-.6px}
+    .hero p{font-size:13px}
+    .chips{gap:5px; margin-top:9px}
+    .chip{font-size:10.5px; padding:3px 8px}
+    .tool-grid{gap:13px}
+    .panel-head{padding:9px 12px}
+    .form{padding:11px 12px 4px}
+    .form-foot{padding:9px 12px 10px}
+    .res{padding:11px 12px 0}
+    .actions{padding:10px 12px 12px}
+    .v-body strong{font-size:14.4px}
+    .faq{margin-top:24px}
+    .faq h2{font-size:17.5px}
+    .faqitem summary{font-size:13px; padding:12px 13px}
+    .faqitem p{font-size:12.4px; padding:0 13px 13px}
+    .foot nav{gap:12px}
+  }
+  @media (max-width:420px){
+    .brand-txt em{display:none}
+    .hdr{flex-wrap:wrap; gap:6px 8px; min-height:54px}
+    .brand{gap:8px}
+    .mark{width:33px; height:33px; border-radius:10px}
+    .mark svg{width:18px; height:18px}
+    .brand-txt strong{font-size:16px}
+    .trust{font-size:9.7px; padding:4px 9px 4px 8px; gap:5px}
+    .trust .dot{width:5px; height:5px; box-shadow:0 0 0 2px rgba(14,159,110,.16)}
+    .pair{grid-template-columns:1fr 1fr}
+    .sup{padding:11px 12px; gap:9px}
+    .sup-cta{padding:6px 9px; font-size:11px}
+    .sup-body strong{font-size:12.6px}
+    .sup-body span{font-size:10.6px}
+    .day-stats{font-size:10.4px; gap:4px 9px}
+    .flight{font-size:11px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool" aria-label="JetLag home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.7 8.7 0 1 0 11.1 11.1z"/>
+          <path d="M16.6 3.4v3M15.1 4.9h3"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>JetLag</strong>
+        <em>Flight Sleep &amp; Light Planner</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>100% On-Device</b><i class="hide-sm"> · Nothing uploaded</i></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Land in the right time zone, <span>not the wrong one.</span></h1>
+    <p>Give JetLag your two cities, your flight times and the hours you normally sleep. It builds a day-by-day plan — when to sleep, when to chase daylight, when your last coffee has to be — and hands it to your calendar as a file you keep.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> 3 days before + 5 after</span>
+      <span class="chip"><i>✓</i> Daylight-aware zones</span>
+      <span class="chip"><i>✓</i> Downloadable .ics</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+    </div>
+  </section>
+
+  <section class="tool-grid" id="tool">
+
+    <!-- --------------------------------- inputs -------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">1</span>
+          <h2>Your flight</h2>
+        </div>
+        <span class="pill" id="pillShift">—</span>
+      </div>
+
+      <div class="form">
+        <div class="fset">
+          <label class="flabel" for="fOrigin">Flying from <em id="origOffset">—</em></label>
+          <div class="selectwrap"><select id="fOrigin"></select></div>
+        </div>
+
+        <div class="fset">
+          <label class="flabel" for="fDest">Flying to <em id="destOffset">—</em></label>
+          <div class="selectwrap"><select id="fDest"></select></div>
+        </div>
+
+        <div class="fset">
+          <label class="flabel" for="fDep">Departure <em>local time at origin</em></label>
+          <input id="fDep" type="datetime-local" value="2026-12-05T09:20" step="60">
+        </div>
+
+        <div class="fset">
+          <label class="flabel" for="fArr">Arrival <em>local time at destination</em></label>
+          <input id="fArr" type="datetime-local" value="2026-12-05T15:10" step="60">
+          <div class="dz" id="arrHint">—</div>
+        </div>
+
+        <div class="fset">
+          <label class="flabel">Your usual sleep window <em>at home</em></label>
+          <div class="pair">
+            <input id="fBed" type="time" value="23:00" step="300" aria-label="Usual bedtime">
+            <input id="fWake" type="time" value="07:00" step="300" aria-label="Usual wake time">
+          </div>
+          <div class="dz" id="sleepHint">—</div>
+        </div>
+
+        <div class="fset">
+          <label class="flabel">Usual caffeine <em>last cup, roughly</em></label>
+          <div class="quick" id="cafQuick">
+            <button class="qbtn" type="button" data-caf="0">None</button>
+            <button class="qbtn on" type="button" data-caf="1">1–2 cups</button>
+            <button class="qbtn" type="button" data-caf="2">3+ cups</button>
+          </div>
+        </div>
+
+        <label class="switch" for="fSleepPlane">
+          <input id="fSleepPlane" type="checkbox" checked>
+          <span>I'd rather sleep on the plane
+            <small>Changes the in-flight block and the coffee cut-off</small>
+          </span>
+        </label>
+      </div>
+
+      <div class="form-foot">
+        <button class="btn btn-brand grow" type="button" id="btnSample">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
+          Load sample flight
+        </button>
+        <button class="btn btn-ghost" type="button" id="btnNow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          My zone
+        </button>
+      </div>
+    </div>
+
+    <!-- -------------------------------- results -------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">2</span>
+          <h2>Your plan</h2>
+        </div>
+        <span class="pill ok" id="pillLive">● live</span>
+      </div>
+
+      <div class="res">
+        <div class="verdict" id="verdict">
+          <span class="v-ico" id="vIco" aria-hidden="true">↔</span>
+          <span class="v-body" aria-live="polite">
+            <strong id="vHead">—</strong>
+            <span id="vSub">—</span>
+          </span>
+        </div>
+
+        <div class="flight" id="flightStrip">
+          <span class="fz"><small>Depart</small><b id="fDepTxt">—</b></span>
+          <span class="arrow"><i>→</i><span id="fDurTxt">—</span></span>
+          <span class="fz"><small>Arrive</small><b id="fArrTxt">—</b></span>
+          <span class="spacer"></span>
+          <span class="dur" id="fBodyTxt">—</span>
+        </div>
+
+        <div class="legend">
+          <span><i class="sw sleep"></i>Sleep</span>
+          <span><i class="sw light"></i>Seek daylight</span>
+          <span><i class="sw avoid"></i>Dim / avoid light</span>
+          <span><i class="sw caf"></i>Caffeine cut-off</span>
+        </div>
+
+        <div class="axis" aria-hidden="true">
+          <b style="left:2%">0</b><b style="left:25%">6</b><b style="left:50%">12</b><b style="left:75%">18</b><b style="left:98%">24</b>
+          <i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i>
+        </div>
+
+        <div class="daylist" id="dayList"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-download" id="btnIcs" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17M12 13v5m0 0 2-2m-2 2-2-2"/></svg>
+          Download calendar file (.ics)
+        </button>
+        <p class="fine">Events land in your own calendar app in local time — nothing is sent anywhere to build this file.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ----------------------------- monetisation ----------------------------- -->
+  <section class="support" aria-label="Support and partners">
+    <a class="sup sup-klook" href="https://www.klook.com/?aid=145726" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="slot">Partner</span>
+      <span class="sup-ico" aria-hidden="true">🧳</span>
+      <span class="sup-body">
+        <strong>Land and get moving — airport transfers, tours and tickets</strong>
+        <span>Klook · book the ride from the gate before you fly, mobile voucher, no queue at the desk</span>
+      </span>
+      <span class="sup-cta">Browse Klook →</span>
+    </a>
+  </section>
+
+  <!-- ---------------------------------- faq ---------------------------------- -->
+  <section class="faq" id="faq">
+    <h2>Jet lag, without the folklore</h2>
+    <div class="faq-list">
+      <details class="faqitem" open>
+        <summary>Why does the plan start before I fly? <span class="pm">＋</span></summary>
+        <p>Jet lag is your internal clock sitting hours away from the new day, and it resets at roughly <b>one hour a day</b>. Starting three days early moves part of that distance at home, where a shifted bedtime costs you very little. Going east the plan walks your bedtime <b>earlier</b>; going west it walks it <b>later</b>. The total shift is capped at three hours, because trying to move four days' worth of clock in three days usually collapses into a night of no sleep.</p>
+      </details>
+      <details class="faqitem">
+        <summary>East is worse than west — is that real? <span class="pm">＋</span></summary>
+        <p>Yes, and it is the single most useful thing to know. Your body clock naturally runs slightly longer than 24 hours, so <b>staying up later (west) is easier than falling asleep earlier (east)</b>. Most people adapt to a westward trip in a bit under a day per hour, and to an eastward trip in a bit over. That is why the same nine-hour hop feels bearable one way and brutal the other, and why the plan gives eastward flights more daylight work in the morning.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Why light instead of “just sleep when it's dark”? <span class="pm">＋</span></summary>
+        <p>Bright light is the strongest signal your clock has. Light in the <b>morning</b> pulls the clock earlier; light in the <b>late evening</b> pushes it later. So the direction of your trip decides which end of the day you want light at, and which end you want dim. Sitting in a lit hotel room at 23:00 when you have flown east tells your body it is still afternoon — the plan's “dim / avoid light” band is there to stop exactly that. A window and a walk count; a phone screen at arm's length counts much less.</p>
+      </details>
+      <details class="faqitem">
+        <summary>How is the caffeine cut-off worked out? <span class="pm">＋</span></summary>
+        <p>The plan uses a conservative <b>eight-hour</b> rule before your target bedtime, on top of a second cut-off for the in-flight block if you chose to sleep on the plane. Caffeine's half-life is commonly quoted around <b>five to six hours</b>, so a 16:00 coffee still has about a quarter of its punch in your system at midnight. If you drink three or more cups a day, the plan tightens the cut-off by an hour — withdrawal headaches are real, so taper over the last two days at home rather than quitting on the aircraft.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Should I take melatonin? <span class="pm">＋</span></summary>
+        <p>That is a decision for you and a pharmacist or doctor, not a calculator. What the research supports is <b>timing, not heroics</b>: a small dose taken a few hours before your target bedtime is what eastward-travel studies used, and taking it at the wrong hour can push your clock the wrong way. In Korea melatonin is a prescription item, in the US it is sold over the counter at doses far above what those studies used, and in Australia it is restricted. JetLag deliberately gives you the timing of your sleep and light windows so a professional has something concrete to work with.</p>
+      </details>
+      <details class="faqitem">
+        <summary>What does the .ics file actually contain? <span class="pm">＋</span></summary>
+        <p>One event per instruction: the sleep block, the daylight window, the dim-light window and the caffeine cut-off for each day, with the times written as proper <b>UTC timestamps</b> so they show up at the right local hour in Google Calendar, Apple Calendar or Outlook — even if your phone's time zone changes at the airport. Import it once and the plan survives the flight; that is the point of a file rather than a page you close.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Is this medical advice? <span class="pm">＋</span></summary>
+        <p><b>No.</b> It is an arithmetic planner built on the general shape of circadian research: about an hour of adaptation per time zone, morning light advancing the clock, evening light delaying it, and caffeine's long tail. Shift workers, people on prescribed medication, pregnant travellers and anyone with a sleep disorder should treat it as a starting point to discuss, not a prescription. If a plan tells you to be awake for 20 hours, trust your body and adjust.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>JetLag</b> — a single HTML file with no server, no analytics and no external requests. Every time zone is calculated by your own browser's built-in time zone database, so DST changes are handled where you are.<br>
+      Planning guidance only, not medical advice.<br>
+      <span class="disc">Some links on this page are affiliate links; we may earn a commission at no extra cost to you.</span></p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="text-align:center;padding:20px">JetLag builds the plan in your browser with JavaScript. Please enable it to use the planner.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  var MIN = 60000, DAY = 86400000;
+
+  /* ------------------------------- time zones ------------------------------- */
+  var ZONES = [
+    ['Pacific','Pacific/Auckland','Auckland'], ['Pacific','Pacific/Fiji','Suva'],
+    ['Pacific','Pacific/Honolulu','Honolulu'],
+    ['Australia','Australia/Sydney','Sydney'], ['Australia','Australia/Melbourne','Melbourne'],
+    ['Australia','Australia/Brisbane','Brisbane'], ['Australia','Australia/Adelaide','Adelaide'],
+    ['Australia','Australia/Perth','Perth'],
+    ['Asia','Asia/Seoul','Seoul'], ['Asia','Asia/Tokyo','Tokyo'], ['Asia','Asia/Shanghai','Shanghai'],
+    ['Asia','Asia/Hong_Kong','Hong Kong'], ['Asia','Asia/Taipei','Taipei'], ['Asia','Asia/Singapore','Singapore'],
+    ['Asia','Asia/Kuala_Lumpur','Kuala Lumpur'], ['Asia','Asia/Manila','Manila'],
+    ['Asia','Asia/Bangkok','Bangkok'], ['Asia','Asia/Ho_Chi_Minh','Ho Chi Minh City'],
+    ['Asia','Asia/Jakarta','Jakarta'], ['Asia','Asia/Kathmandu','Kathmandu'],
+    ['Asia','Asia/Kolkata','Mumbai / Delhi'], ['Asia','Asia/Dhaka','Dhaka'],
+    ['Asia','Asia/Dubai','Dubai'], ['Asia','Asia/Riyadh','Riyadh'], ['Asia','Asia/Tehran','Tehran'],
+    ['Europe','Europe/Istanbul','Istanbul'], ['Europe','Europe/Moscow','Moscow'],
+    ['Europe','Europe/Athens','Athens'], ['Europe','Europe/Helsinki','Helsinki'],
+    ['Europe','Europe/Berlin','Berlin'], ['Europe','Europe/Paris','Paris'],
+    ['Europe','Europe/Madrid','Madrid'], ['Europe','Europe/Rome','Rome'],
+    ['Europe','Europe/Amsterdam','Amsterdam'], ['Europe','Europe/Zurich','Zurich'],
+    ['Europe','Europe/Stockholm','Stockholm'], ['Europe','Europe/Vienna','Vienna'],
+    ['Europe','Europe/Warsaw','Warsaw'], ['Europe','Europe/Lisbon','Lisbon'],
+    ['Europe','Europe/London','London'],
+    ['Africa','Africa/Cairo','Cairo'], ['Africa','Africa/Johannesburg','Johannesburg'],
+    ['Africa','Africa/Lagos','Lagos'], ['Africa','Africa/Nairobi','Nairobi'],
+    ['Americas','America/Sao_Paulo','São Paulo'], ['Americas','America/Argentina/Buenos_Aires','Buenos Aires'],
+    ['Americas','America/Santiago','Santiago'], ['Americas','America/Bogota','Bogotá'],
+    ['Americas','America/Lima','Lima'], ['Americas','America/New_York','New York'],
+    ['Americas','America/Toronto','Toronto'], ['Americas','America/Chicago','Chicago'],
+    ['Americas','America/Mexico_City','Mexico City'], ['Americas','America/Denver','Denver'],
+    ['Americas','America/Phoenix','Phoenix'], ['Americas','America/Los_Angeles','Los Angeles'],
+    ['Americas','America/Vancouver','Vancouver'], ['Americas','America/Anchorage','Anchorage'],
+    ['UTC','Etc/UTC','UTC']
+  ];
+
+  var originSel = $('fOrigin'), destSel = $('fDest');
+
+  function offsetMinutes(utcMs, tz) {
+    var dtf;
+    try {
+      dtf = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz, hour12: false,
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    } catch (e) { return 0; }
+    var p = dtf.formatToParts(new Date(utcMs)), o = {};
+    for (var i = 0; i < p.length; i++) o[p[i].type] = p[i].value;
+    var h = parseInt(o.hour, 10); if (h === 24) h = 0;
+    var asUtc = Date.UTC(parseInt(o.year, 10), parseInt(o.month, 10) - 1, parseInt(o.day, 10),
+                         h, parseInt(o.minute, 10), parseInt(o.second, 10));
+    return Math.round((asUtc - utcMs) / MIN);
+  }
+
+  function gmtLabel(mins) {
+    var sign = mins < 0 ? '−' : '+';
+    var abs = Math.abs(mins);
+    var h = Math.floor(abs / 60), m = abs % 60;
+    return 'GMT' + sign + h + (m ? ':' + (m < 10 ? '0' + m : m) : '');
+  }
+
+  function zoneLabel(tz) {
+    var off = offsetMinutes(Date.now(), tz);
+    return gmtLabel(off);
+  }
+
+  /* wall-clock in a zone -> utc ms */
+  function wallToUtc(y, mo, d, h, mi, tz) {
+    var guess = Date.UTC(y, mo - 1, d, h, mi, 0);
+    var off = offsetMinutes(guess, tz);
+    var t = guess - off * MIN;
+    var off2 = offsetMinutes(t, tz);
+    if (off2 !== off) t = guess - off2 * MIN;
+    return t;
+  }
+
+  /* utc ms -> wall clock fields in a zone (as a Date whose UTC fields are the wall time) */
+  function wallOf(utcMs, tz) {
+    return new Date(utcMs + offsetMinutes(utcMs, tz) * MIN);
+  }
+
+  var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  function dateLabel(w) { return WD[w.getUTCDay()] + ' ' + w.getUTCDate() + ' ' + MO[w.getUTCMonth()].slice(0, 3); }
+  function hhmm(m) {
+    m = ((m % 1440) + 1440) % 1440;
+    var h = Math.floor(m / 60), mi = m % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
+  }
+  function hhmmDay(m) {
+    if (m > 0 && m % 1440 === 0) return '24:00';
+    return hhmm(m);
+  }
+  function fmtHours(h) {
+    var r = Math.round(h * 10) / 10;
+    return (r % 1 === 0 ? String(r) : r.toFixed(1)) + ' h';
+  }
+  function hhmmSpan(mins) {
+    var h = Math.floor(mins / 60), m = Math.round(mins % 60);
+    return h + 'h' + (m ? ' ' + m + 'm' : '');
+  }
+  function parseDT(v) {
+    if (!v) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v);
+    if (!m) return null;
+    return { y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5] };
+  }
+  function parseTime(v) {
+    var m = /^(\d{2}):(\d{2})/.exec(v || '');
+    if (!m) return null;
+    return (+m[1]) * 60 + (+m[2]);
+  }
+
+  /* --------------------------------- state --------------------------------- */
+  var state = { caf: 1, planeSleep: true };
+
+  /* ------------------------------- computation ------------------------------ */
+  function compute() {
+    var oTz = originSel.value, dTz = destSel.value;
+    var dep = parseDT($('fDep').value), arr = parseDT($('fArr').value);
+    var bedHome = parseTime($('fBed').value), wakeHome = parseTime($('fWake').value);
+    if (bedHome === null) bedHome = 23 * 60;
+    if (wakeHome === null) wakeHome = 7 * 60;
+    if (!dep || !arr) return { ok: false, reason: 'Enter both a departure and an arrival time.' };
+
+    var depUtc = wallToUtc(dep.y, dep.mo, dep.d, dep.h, dep.mi, oTz);
+    var arrUtc = wallToUtc(arr.y, arr.mo, arr.d, arr.h, arr.mi, dTz);
+    var durMin = Math.round((arrUtc - depUtc) / MIN);
+    if (durMin <= 0) return { ok: false, reason: 'The arrival is before the departure — check the dates (and whether you cross the date line).' };
+    if (durMin > 60 * 40) return { ok: false, reason: 'That flight lasts more than 40 hours. Check the times.' };
+
+    var sleepDur = ((wakeHome - bedHome) % 1440 + 1440) % 1440;
+    if (sleepDur === 0) sleepDur = 480;
+    if (sleepDur > 14 * 60) sleepDur = 14 * 60;
+
+    var shiftRaw = (offsetMinutes(arrUtc, dTz) - offsetMinutes(depUtc, oTz)) / 60;
+    var shift = Math.round(shiftRaw * 4) / 4;            // quarter-hour granularity
+    if (shift > 14) shift = 14;
+    if (shift < -14) shift = -14;
+    var absShift = Math.abs(shift);
+    var east = shift > 0.01;
+
+    var days = [];
+
+    /* --- pre-flight: walk the home bedtime toward destination time --- */
+    var depWall = wallOf(depUtc, oTz);
+    for (var k = 3; k >= 1; k--) {
+      var w = new Date(depWall.getTime() - k * DAY);
+      var move = Math.min(4 - k, absShift) * (east ? -1 : 1);
+      var bed = bedHome + move * 60;
+      var wake = bed + sleepDur;
+      var seek, avoid;
+      if (east) { seek = [wake, wake + 120]; avoid = [bed - 180, bed]; }
+      else { seek = [bed - 300, bed - 120]; avoid = [wake, wake + 120]; }
+      days.push({
+        kind: 'pre', idx: 3 - k,
+        base: Date.UTC(w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate()),
+        label: dateLabel(w),
+        sub: k + (k === 1 ? ' day' : ' days') + ' before · at home',
+        badge: (move >= 0 ? '+' : '−') + Math.abs(move).toFixed(Math.abs(move) % 1 ? 1 : 0) + ' h',
+        bed: bed, wake: wake, seek: seek, avoid: avoid,
+        caf: bed - 480 - (state.caf === 2 ? 60 : 0),
+        note: 'Bed ' + hhmmDay(bed) + ' → ' + hhmm(wake) + ' at home — ' + (east ? 'earlier' : 'later') +
+              ' than your usual ' + hhmm(bedHome) + '–' + hhmm(wakeHome) + '. Small moves at home cost you almost nothing.'
+      });
+    }
+
+    /* --- flight --- */
+    var arrWall = wallOf(arrUtc, dTz);
+    var arrLocalMin = arrWall.getUTCHours() * 60 + arrWall.getUTCMinutes();
+    var planeBedEnd = arrLocalMin;                    // aim to wake about landing
+    var planeSleepMin = Math.min(sleepDur, Math.max(0, durMin - 90));
+    var planeBedStart = planeBedEnd - planeSleepMin;
+    var flightSeek = null, flightAvoid = null;
+    if (state.planeSleep) {
+      flightAvoid = [planeBedStart - 120, planeBedStart];
+    }
+    days.push({
+      kind: 'flight', label: dateLabel(arrWall), sub: 'in the air · ' + hhmmSpan(durMin),
+      base: Date.UTC(arrWall.getUTCFullYear(), arrWall.getUTCMonth(), arrWall.getUTCDate()),
+      badge: 'flight',
+      depTxt: hhmm(dep.h * 60 + dep.mi), arrTxt: hhmm(arrLocalMin),
+      plane: state.planeSleep ? [planeBedStart, planeBedEnd] : null,
+      seek: flightSeek, avoid: flightAvoid,
+      caf: state.planeSleep ? planeBedStart - 360 : null,
+      note: state.planeSleep
+        ? 'If you are going to sleep, aim for the last ' + hhmmSpan(planeSleepMin) + ' of the flight and wake with the cabin lights. Nothing after ' + hhmm(planeBedStart - 360) + ' if you want to land sleepy.'
+        : 'Staying awake on board? Then use the flight for light meals and water, and hold out until a normal local bedtime.'
+    });
+
+    /* --- arrival days --- */
+    var perDay = east ? 1.0 : 0.8;
+    var nArr = Math.min(5, Math.max(2, Math.ceil(absShift) + 1));
+    var localBed = bedHome, localWake = bedHome + sleepDur;
+    for (var d = 1; d <= nArr; d++) {
+      var aw = new Date(arrWall.getTime() + (d - 1) * DAY);
+      var seek2, avoid2;
+      if (east) { seek2 = [localWake, localWake + 120]; avoid2 = [localBed - 180, localBed]; }
+      else { seek2 = [localBed - 300, localBed - 120]; avoid2 = [localWake, localWake + 120]; }
+      var bodyBed = localBed - shift * 60;
+      var bodyWake = localWake - shift * 60;
+      days.push({
+        kind: 'arr', idx: d,
+        base: Date.UTC(aw.getUTCFullYear(), aw.getUTCMonth(), aw.getUTCDate()),
+        label: dateLabel(aw),
+        sub: d === 1 ? 'arrival day' : 'day ' + d + ' abroad',
+        badge: 'day ' + d,
+        bed: localBed, wake: localWake, seek: seek2, avoid: avoid2,
+        caf: localBed - 480 - (state.caf === 2 ? 60 : 0),
+        bodyBed: bodyBed, bodyWake: bodyWake,
+        remain: Math.max(0, absShift - (d - 1) * perDay),
+        note: d === 1
+          ? 'Your body reaches ' + hhmm(bodyBed) + ' when the clock says ' + hhmm(localBed) + '. Stay up to the local bedtime — that single evening does more than any supplement.'
+          : ((Math.max(0, absShift - (d - 1) * perDay) > 0.5)
+              ? 'Still about ' + fmtHours(Math.max(0, absShift - (d - 1) * perDay)) + ' out of step. Keep the daylight window; it is doing the work.'
+              : 'You should be close to local time now. Hold the light habit for one more day.')
+      });
+    }
+
+    /* severity + expectation */
+    var adaptDays = Math.max(1, Math.round(Math.min(absShift, 12) * perDay));
+    var bodyArr = arrLocalMin - shift * 60;
+    var bodyArrTxt = hhmm(bodyArr) + ((bodyArr < 0 || bodyArr >= 1440) ? ' (next day)' : '');
+    var severity = absShift < 1 ? 'none' : absShift <= 3 ? 'mild' : absShift <= 7 ? 'moderate' : 'hard';
+
+    return {
+      ok: true, shift: shift, east: east, absShift: absShift, severity: severity,
+      durMin: durMin, sleepDur: sleepDur, adaptDays: adaptDays,
+      bodyArrTxt: bodyArrTxt, arrLocalMin: arrLocalMin,
+      depLabel: dateLabel(depWall), arrLabel: dateLabel(arrWall),
+      depTxt: hhmm(dep.h * 60 + dep.mi),
+      arrTxt: hhmm(arrLocalMin),
+      days: days,
+      oTz: oTz, dTz: dTz,
+      depUtc: depUtc, arrUtc: arrUtc
+    };
+  }
+
+  /* --------------------------------- render -------------------------------- */
+  function splitRange(a, b) {
+    a = ((a % 1440) + 1440) % 1440;
+    var len = ((b - a) % 1440 + 1440) % 1440;
+    if (len === 0) len = 1440;
+    var end = a + len;
+    if (end <= 1440) return [[a, end]];
+    return [[a, 1440], [0, end - 1440]];
+  }
+
+  function segHtml(range, cls, title) {
+    if (!range) return '';
+    var parts = splitRange(range[0], range[1]), out = '';
+    for (var i = 0; i < parts.length; i++) {
+      var a = parts[i][0], b = parts[i][1];
+      if (b - a < 1) continue;
+      out += '<span class="seg ' + cls + '" style="left:' + (a / 1440 * 100).toFixed(2) + '%;width:' +
+             ((b - a) / 1440 * 100).toFixed(2) + '%" title="' + title + '"></span>';
+    }
+    return out;
+  }
+
+  function render() {
+    var r = compute();
+    var v = $('verdict'), vIco = $('vIco'), vHead = $('vHead'), vSub = $('vSub');
+    var pill = $('pillShift');
+
+    if (!r.ok) {
+      v.className = 'verdict err';
+      vIco.textContent = '!';
+      vHead.textContent = 'Check the flight times';
+      vSub.textContent = r.reason;
+      pill.className = 'pill bad'; pill.textContent = 'check input';
+      $('dayList').innerHTML = '<div class="day"><div class="day-note">' + esc(r.reason) + '</div></div>';
+      $('btnIcs').disabled = true;
+      $('fDepTxt').textContent = '—'; $('fArrTxt').textContent = '—'; $('fDurTxt').textContent = '—';
+      $('fBodyTxt').textContent = '—';
+      $('arrHint').textContent = '—';
+      return;
+    }
+    $('btnIcs').disabled = false;
+
+    /* verdict */
+    var dirTxt = r.absShift < 0.5 ? 'Same time zone' :
+      (r.east ? r.absShift + ' h east' : r.absShift + ' h west');
+    v.className = 'verdict' + (r.absShift < 0.5 ? ' flat' : (r.east ? '' : ' west'));
+    vIco.textContent = r.absShift < 0.5 ? '●' : (r.east ? '☀' : '☾');
+    if (r.absShift < 0.5) {
+      vHead.textContent = 'No time change to beat';
+      vSub.textContent = 'Your clock and theirs agree — the plan still keeps your usual sleep window in local time.';
+    } else if (r.east) {
+      vHead.textContent = 'Body clock ' + r.absShift + ' h behind — you will be fighting the morning';
+      vSub.textContent = 'Expect roughly ' + r.adaptDays + ' day' + (r.adaptDays === 1 ? '' : 's') + ' to settle. Morning light is your lever.';
+    } else {
+      vHead.textContent = 'Body clock ' + r.absShift + ' h ahead — you will wake too early';
+      vSub.textContent = 'Expect roughly ' + r.adaptDays + ' day' + (r.adaptDays === 1 ? '' : 's') + ' to settle. Evening light is your lever.';
+    }
+    if (r.absShift >= 0.5) vSub.textContent += ' Severity: ' + r.severity + '.';
+
+    pill.className = 'pill ' + (r.absShift < 0.5 ? 'ok' : (r.absShift > 7 ? 'warn' : ''));
+    pill.textContent = dirTxt;
+
+    /* flight strip */
+    $('fDepTxt').textContent = r.depTxt + ' · ' + r.depLabel;
+    $('fArrTxt').textContent = r.arrTxt + ' · ' + r.arrLabel;
+    $('fDurTxt').textContent = hhmmSpan(r.durMin);
+    $('fBodyTxt').textContent = 'body clock on landing: ' + r.bodyArrTxt;
+    $('arrHint').innerHTML = 'Flight time <b>' + hhmmSpan(r.durMin) + '</b> · you land when your body thinks it is <b>' + r.bodyArrTxt + '</b>';
+    $('sleepHint').innerHTML = 'You sleep <b>' + hhmmSpan(r.sleepDur) + '</b> a night — the plan keeps that length and moves the window.';
+
+    /* day cards */
+    var html = '';
+    for (var i = 0; i < r.days.length; i++) {
+      var d = r.days[i];
+      if (d.kind === 'flight') {
+        html += '<div class="day">' +
+          '<div class="day-h"><b>' + d.label + '</b><span class="sub">' + d.sub + '</span>' +
+          '<span class="badge">' + d.badge + '</span></div>' +
+          '<div class="tl">' +
+            (d.plane ? segHtml(d.plane, 'plane', 'Sleep on board') : '') +
+            segHtml(d.avoid, 'avoid', 'Dim light') +
+          '</div>' +
+          '<div class="day-stats">' +
+            '<span><i class="dot" style="background:#0ea5e9"></i>' + d.depTxt + ' → ' + d.arrTxt + '</span>' +
+            (d.plane ? '<span><i class="dot" style="background:#0ea5e9"></i>Sleep ' + hhmm(d.plane[0]) + '–' + hhmm(d.plane[1]) + ' local</span>' : '') +
+            (d.caf !== null && d.caf !== undefined ? '<span><i class="dot c"></i>No coffee after ' + hhmm(d.caf) + '</span>' : '') +
+          '</div>' +
+          '<div class="day-note">' + d.note + '</div>' +
+        '</div>';
+        continue;
+      }
+      var bodyTxt = '';
+      if (d.bodyBed !== undefined) {
+        if (d.idx === 1) bodyTxt = '<span><i class="dot a"></i>Body clock ' + hhmm(d.bodyBed) + '</span>';
+        else if (d.remain > 0.5) bodyTxt = '<span><i class="dot a"></i>Still ~' + fmtHours(d.remain) + ' out</span>';
+        else bodyTxt = '<span><i class="dot a"></i>Nearly on local time</span>';
+      }
+      html += '<div class="day ' + d.kind + '">' +
+        '<div class="day-h"><b>' + d.label + '</b><span class="sub">' + d.sub + '</span>' +
+        '<span class="badge">' + d.badge + '</span></div>' +
+        '<div class="tl">' +
+          segHtml(d.seek, 'light', 'Seek daylight') +
+          segHtml(d.avoid, 'avoid', 'Dim / avoid bright light') +
+          segHtml([d.bed, d.wake], 'sleep', 'Sleep') +
+          '<span class="seg caf" style="left:' + ((((d.caf % 1440) + 1440) % 1440) / 1440 * 100).toFixed(2) + '%" title="Caffeine cut-off ' + hhmm(d.caf) + '"></span>' +
+        '</div>' +
+        '<div class="day-stats">' +
+          '<span><i class="dot s"></i>Sleep ' + hhmmDay(d.bed) + '–' + hhmm(d.wake) + '</span>' +
+          '<span><i class="dot l"></i>Daylight ' + hhmm(d.seek[0]) + '–' + hhmm(d.seek[1]) + '</span>' +
+          '<span><i class="dot c"></i>No coffee after ' + hhmm(d.caf) + '</span>' +
+          bodyTxt +
+        '</div>' +
+        '<div class="day-note">' + d.note + '</div>' +
+      '</div>';
+    }
+    $('dayList').innerHTML = html;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* -------------------------------- calendar ------------------------------- */
+  function icsStamp(utcMs) {
+    var d = new Date(utcMs);
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + 'T' +
+           p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + 'Z';
+  }
+
+  function buildIcs() {
+    var r = compute();
+    if (!r.ok) return null;
+    var lines = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LocalKit//JetLag//EN',
+      'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'X-WR-CALNAME:JetLag plan', 'X-WR-TIMEZONE:Etc/UTC'
+    ];
+    var seq = 0, now = icsStamp(Date.now());
+
+    function dayUtc(baseWallMs, tz, minutesFromMidnight) {
+      return baseWallMs + minutesFromMidnight * MIN;
+    }
+
+    function push(title, startMs, endMs, desc) {
+      seq++;
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:jetlag-' + Date.now() + '-' + seq + '@localkit');
+      lines.push('DTSTAMP:' + now);
+      lines.push('DTSTART:' + icsStamp(startMs));
+      lines.push('DTEND:' + icsStamp(endMs));
+      lines.push('SUMMARY:' + title);
+      lines.push('DESCRIPTION:' + desc);
+      lines.push('TRANSP:TRANSPARENT');
+      lines.push('END:VEVENT');
+    }
+
+    for (var i = 0; i < r.days.length; i++) {
+      var d = r.days[i];
+      if (d.kind === 'flight') continue;
+      var tz = d.kind === 'pre' ? r.oTz : r.dTz;
+      var baseLocalMidnight = d.base;
+      var at = function (min) {
+        var day = Math.floor(min / 1440);
+        var rem = ((min % 1440) + 1440) % 1440;
+        var dd = new Date(baseLocalMidnight + day * DAY);
+        return wallToUtc(dd.getUTCFullYear(), dd.getUTCMonth() + 1, dd.getUTCDate(),
+                         Math.floor(rem / 60), rem % 60, tz);
+      };
+      push('Sleep — ' + hhmmDay(d.bed) + '–' + hhmm(d.wake) + ' (' + (d.kind === 'pre' ? 'home' : 'local') + ')',
+        at(d.bed), at(d.wake), 'JetLag plan · ' + d.sub);
+      push('Daylight — ' + hhmm(d.seek[0]) + '–' + hhmm(d.seek[1]), at(d.seek[0]), at(d.seek[1]),
+        'Get outside or sit by a bright window. This is the signal that moves your clock.');
+      push('Dim light — ' + hhmm(d.avoid[0]) + '–' + hhmm(d.avoid[1]), at(d.avoid[0]), at(d.avoid[1]),
+        'Low light, no bright screens overhead. Keeps the clock from drifting the wrong way.');
+      push('Last caffeine — ' + hhmm(d.caf), at(d.caf - 15), at(d.caf),
+        'Coffee, tea, cola, energy drinks. Caffeine keeps working for hours after the cup.');
+    }
+
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  /* --------------------------------- toast --------------------------------- */
+  var toastEl = $('toast'), toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2400);
+  }
+
+  /* --------------------------------- wiring -------------------------------- */
+  var groups = {};
+  ZONES.forEach(function (z) {
+    if (!groups[z[0]]) groups[z[0]] = [];
+    groups[z[0]].push(z);
+  });
+  Object.keys(groups).forEach(function (g) {
+    var og = document.createElement('optgroup');
+    og.label = g;
+    if (g === 'Americas') og.label = 'Americas';
+    groups[g].forEach(function (z) {
+      var o = document.createElement('option');
+      o.value = z[1];
+      o.textContent = z[2] + ' · ' + zoneLabel(z[1]);
+      og.appendChild(o);
+    });
+    originSel.appendChild(og.cloneNode(true));
+    destSel.appendChild(og);
+  });
+  originSel.value = 'Asia/Seoul';
+  destSel.value = 'Europe/London';
+
+  function refreshOffsets() {
+    $('origOffset').textContent = zoneLabel(originSel.value);
+    $('destOffset').textContent = zoneLabel(destSel.value);
+  }
+
+  function setCaf(v) {
+    state.caf = v;
+    var b = document.querySelectorAll('#cafQuick .qbtn');
+    for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', Number(b[i].getAttribute('data-caf')) === v);
+    render();
+  }
+
+  ['fOrigin', 'fDest', 'fDep', 'fArr', 'fBed', 'fWake'].forEach(function (id) {
+    $(id).addEventListener('input', function () { refreshOffsets(); render(); });
+    $(id).addEventListener('change', function () { refreshOffsets(); render(); });
+  });
+  $('fSleepPlane').addEventListener('change', function () { state.planeSleep = this.checked; render(); });
+  document.querySelectorAll('#cafQuick .qbtn').forEach(function (b) {
+    b.addEventListener('click', function () { setCaf(Number(b.getAttribute('data-caf'))); });
+  });
+
+  var SAMPLE = {
+    o: 'Asia/Seoul', d: 'Europe/London', dep: '2026-12-05T09:20', arr: '2026-12-05T15:10',
+    bed: '23:00', wake: '07:00', caf: 1, plane: true
+  };
+  $('btnSample').addEventListener('click', function () {
+    originSel.value = SAMPLE.o; destSel.value = SAMPLE.d;
+    $('fDep').value = SAMPLE.dep; $('fArr').value = SAMPLE.arr;
+    $('fBed').value = SAMPLE.bed; $('fWake').value = SAMPLE.wake;
+    $('fSleepPlane').checked = SAMPLE.plane; state.planeSleep = SAMPLE.plane;
+    setCaf(SAMPLE.caf);
+    refreshOffsets();
+    toast('Sample flight loaded — Seoul to London');
+  });
+
+  $('btnNow').addEventListener('click', function () {
+    var tz = 'Etc/UTC';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
+    var found = ZONES.some(function (z) { return z[1] === tz; });
+    if (!found) {
+      var o = document.createElement('option');
+      o.value = tz; o.textContent = tz + ' · ' + zoneLabel(tz);
+      originSel.insertBefore(o, originSel.firstChild);
+    }
+    originSel.value = tz;
+    refreshOffsets();
+    render();
+    toast('Origin set to your browser time zone');
+  });
+
+  $('btnIcs').addEventListener('click', function () {
+    var ics = buildIcs();
+    if (!ics) { toast('Check the flight times first'); return; }
+    var r = compute();
+    var name = 'jetlag-' + (originSel.value.split('/').pop() || 'origin').toLowerCase() + '-' +
+               (destSel.value.split('/').pop() || 'destination').toLowerCase() + '.ics';
+    var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast('Calendar file ready · ' + r.days.filter(function (x) { return x.kind !== 'flight'; }).length * 4 + ' events');
+  });
+
+  /* --------------------------------- boot ---------------------------------- */
+  refreshOffsets();
+  render();
+
+  window.JetLag = {
+    zones: ZONES,
+    compute: compute,
+    render: render,
+    buildIcs: buildIcs,
+    setCaf: setCaf,
+    zoneLabel: zoneLabel,
+    offsetMinutes: offsetMinutes,
+    sample: function () { $('btnSample').click(); },
+    state: function () {
+      var r = compute();
+      return {
+        ok: r.ok, shift: r.shift, east: r.east, severity: r.severity,
+        durMin: r.durMin, adaptDays: r.adaptDays, bodyArr: r.bodyArrTxt,
+        days: r.ok ? r.days.map(function (d) {
+          return { kind: d.kind, label: d.label, bed: d.bed, wake: d.wake, caf: d.caf };
+        }) : []
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>
