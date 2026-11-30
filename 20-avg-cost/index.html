@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AvgCost — Stock &amp; Crypto DCA Average Cost &amp; Break-Even Calculator</title>
+<meta name="description" content="Add your existing holding and every buy, and see your true blended average cost, the price you need just to break even after fees, and the target price for the profit you want. Runs 100% in your browser.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/20-avg-cost/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="AvgCost — Stock &amp; Crypto DCA Average Cost &amp; Break-Even Calculator">
+<meta property="og:description" content="Add your existing holding and every buy, and see your true blended average cost, the price you need just to break even after fees, and the target price for the profit you want. Runs 100% in your browser.">
+<meta property="og:url" content="https://thinklab898-bit.github.io/20-avg-cost/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='white'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#495a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --bad:#dc2626; --bad-bg:#fef2f2; --bad-line:#fbd5d5;
+    --warn:#8a5a00; --warn-bg:#fff8e6; --warn-line:#f3e2c4;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(14,165,164,.10), transparent 70%);
+  }
+  .wrap{width:min(1180px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dd,dt,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+  input,select{font:inherit; color:inherit; min-width:0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.92em; background:#f1f5f9; padding:1px 4px; border-radius:4px}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.9); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:66px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em}
+  .hub{
+    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:var(--ink2); text-decoration:none; padding:7px 12px; border:1px solid var(--line2);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease;
+  }
+  .hub:hover{color:var(--brand-d); border-color:#cfdaea}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+  .hide-sm{font-style:normal}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:24px 0 18px; text-align:center}
+  .hero h1{
+    font-size:clamp(24px,2.9vw,35px); line-height:1.15; letter-spacing:-.9px;
+    font-weight:800; margin-bottom:9px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#0f9d9c 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:700px; margin-inline:auto; color:var(--ink2); font-size:14px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:11px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:4px 10px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:18px; align-items:start; scroll-margin-top:78px}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column; min-width:0;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 16px; border-bottom:1px solid var(--line); background:#fff;
+  }
+  .step{display:flex; align-items:center; gap:9px; min-width:0}
+  .step .num{
+    width:21px; height:21px; border-radius:7px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:11px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:12px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+  .pill{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:10.6px; font-weight:750; letter-spacing:.01em; color:#4a5a6e;
+    background:#f1f5f9; border:1px solid #e2e8f0; padding:2px 8px; border-radius:999px;
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .pill.ok{color:#0b7a55; background:var(--ok-bg); border-color:var(--ok-line)}
+  .pill.warn{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-line)}
+  .pill.bad{color:#b32222; background:var(--bad-bg); border-color:var(--bad-line)}
+
+  .btn{
+    cursor:pointer; border:1px solid var(--line2); background:#fff; color:var(--ink);
+    border-radius:10px; padding:7px 12px; font-size:12.5px; font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:.15s ease; white-space:nowrap;
+  }
+  .btn:hover{border-color:#bcc9db; box-shadow:0 4px 10px -6px rgba(15,23,42,.45)}
+  .btn:active{transform:translateY(1px)}
+  .btn-ghost{background:#f8fafc}
+  .btn-brand{
+    border:1px solid #bcd2ff; color:#12346f;
+    background:linear-gradient(180deg,#f3f8ff,#e3eeff);
+  }
+  .btn-brand:hover{border-color:#8fb4ff; background:linear-gradient(180deg,#eef5ff,#d7e6ff)}
+  .btn svg{width:14px; height:14px}
+
+  /* --------------------------------- form ---------------------------------- */
+  .form{padding:13px 16px 4px; display:grid; gap:11px}
+  .fset{display:grid; gap:6px}
+  .flabel{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+    font-weight:800; color:#8494a8;
+  }
+  .flabel em{font-style:normal; text-transform:none; letter-spacing:0; font-weight:650; color:#a6b2c1; font-size:10.5px}
+  .inrow{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .field{position:relative; display:block}
+  .field .pre{
+    position:absolute; left:10px; top:50%; transform:translateY(-50%);
+    font-size:12px; font-weight:750; color:#9aa8ba; pointer-events:none;
+  }
+  .field .suf{
+    position:absolute; right:10px; top:50%; transform:translateY(-50%);
+    font-size:10.5px; font-weight:750; color:#a6b2c1; pointer-events:none; letter-spacing:.02em;
+  }
+  input[type=number],input[type=text]{
+    width:100%; background:#fff; border:1px solid var(--line2); border-radius:10px;
+    padding:8px 10px; font-size:13px; font-weight:700; color:#17263d;
+    font-variant-numeric:tabular-nums; text-align:right;
+  }
+  .field.has-pre input{padding-left:22px}
+  .field.has-suf input{padding-right:50px}
+  input:focus,button:focus-visible,select:focus{outline:2px solid #93b6fb; outline-offset:1px}
+  input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  input[type=number]{-moz-appearance:textfield; appearance:textfield}
+  .small{font-size:11px; color:#93a0b1; font-weight:650}
+  .mode{
+    display:flex; align-items:center; justify-content:center; gap:5px; min-height:36px;
+    border:1px dashed #dbe3ee; border-radius:10px; background:#fbfcfe;
+    font-size:11.5px; font-weight:650; color:#93a0b1; white-space:nowrap; overflow:hidden;
+  }
+  .mode b{color:#4a5a6e; font-weight:800}
+
+  .lots-wrap{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fdfefe}
+  .lots-head{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:7px 10px; background:#f7fafd; border-bottom:1px solid var(--line);
+    font-size:10px; letter-spacing:.06em; text-transform:uppercase; font-weight:800; color:#8494a8;
+    font-variant-numeric:tabular-nums;
+  }
+  .lots{list-style:none; margin:0; padding:0; max-height:196px; overflow:auto}
+  .lot{
+    display:grid; grid-template-columns:minmax(0,1fr) auto 22px; align-items:center; gap:8px;
+    padding:7px 10px; border-bottom:1px dashed #eaf0f7;
+  }
+  .lot:last-child{border-bottom:0}
+  .lot-main{display:flex; flex-direction:column; line-height:1.25; min-width:0}
+  .lot-main b{font-size:12.4px; font-weight:750; font-variant-numeric:tabular-nums}
+  .lot-main span{font-size:10.4px; color:#93a0b1; font-weight:650; font-variant-numeric:tabular-nums}
+  .lot-val{font-size:12.2px; font-weight:800; font-variant-numeric:tabular-nums; color:#17263d}
+  .lot-del{
+    width:22px; height:22px; border-radius:7px; border:1px solid transparent; background:transparent;
+    color:#a3aebd; font-size:15px; line-height:1; cursor:pointer; display:grid; place-items:center; padding:0;
+  }
+  .lot-del:hover{background:#fdecec; border-color:#f7d4d4; color:#c23434}
+  .addrow{display:grid; grid-template-columns:1fr 1fr auto; gap:6px; padding:8px 10px; background:#fbfcfe; border-top:1px solid var(--line)}
+  .addrow input{font-size:12.4px; padding:7px 9px}
+  .addrow .field.has-pre input{padding-left:22px}
+  .addrow .btn{font-size:11.5px; padding:6px 10px}
+  .lot-empty{padding:12px 10px; font-size:11.5px; color:#93a0b1; text-align:center}
+
+  .form-foot{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    padding:11px 16px 13px; border-top:1px solid var(--line); background:#fcfdff;
+  }
+  .form-foot .btn{font-size:11.5px; padding:6px 10px}
+  .form-foot .grow{margin-right:auto}
+
+  /* -------------------------------- results -------------------------------- */
+  .res{padding:13px 16px 0}
+  .hero-num .lab{font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; font-weight:800; color:#8494a8}
+  .hero-num .big{
+    display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;
+    font-size:clamp(28px,3.4vw,38px); font-weight:800; letter-spacing:-1.4px;
+    font-variant-numeric:tabular-nums; line-height:1.05; margin-top:3px;
+  }
+  .hero-num .big small{font-size:13px; font-weight:750; letter-spacing:0; color:var(--ink3)}
+  .hero-num .sub{margin-top:6px; font-size:12px; color:#5a6f8c; font-weight:650}
+  .delta{
+    display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; letter-spacing:-.1px;
+    padding:3px 9px; border-radius:999px; border:1px solid var(--bad-line); color:#b32222; background:var(--bad-bg);
+    font-variant-numeric:tabular-nums; align-self:center;
+  }
+  .delta.up{color:#0b7a55; background:var(--ok-bg); border-color:var(--ok-line)}
+
+  .kv{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:13px}
+  .kv > div{
+    border:1px solid var(--line); border-radius:11px; background:#fbfcfe; padding:8px 10px; min-width:0;
+  }
+  .kv dt{font-size:9.8px; letter-spacing:.06em; text-transform:uppercase; color:#8494a8; font-weight:800}
+  .kv dd{font-size:14.5px; font-weight:800; color:#17263d; margin-top:1px; font-variant-numeric:tabular-nums; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .kv dd small{font-size:10.5px; color:#93a0b1; font-weight:700; letter-spacing:0}
+
+  /* --------------------------------- ladder -------------------------------- */
+  .ladder{margin-top:13px; border:1px solid var(--line); border-radius:13px; background:#fbfcfe; padding:10px 12px 8px}
+  .lad-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:4px}
+  .lad-head b{font-size:11.5px; font-weight:800; color:#33465e; letter-spacing:-.1px}
+  .lad-head span{font-size:10px; color:#93a0b1; font-weight:700; text-transform:uppercase; letter-spacing:.05em; text-align:right}
+  .ladder svg{display:block; width:100%; height:auto}
+
+  /* --------------------------------- levels -------------------------------- */
+  .levels{margin-top:13px; border-top:1px solid var(--line); padding-top:9px}
+  .row{display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:3.6px 0; font-size:12.2px}
+  .row dt{display:flex; align-items:center; gap:6px; color:var(--ink2); font-weight:650; min-width:0}
+  .row dt i{width:7px; height:7px; border-radius:2px; flex:0 0 auto}
+  .row dd{font-weight:800; color:#17263d; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .row dd em{font-style:normal; font-size:10.5px; color:#93a0b1; font-weight:700; margin-left:5px}
+  .row.total{margin-top:5px; padding-top:8px; border-top:1px solid #eef2f7; font-size:13px}
+  .row.total dt{color:var(--ink); font-weight:800}
+  .row.total dd{font-size:15px; letter-spacing:-.3px}
+
+  /* ------------------------------ sensitivity ------------------------------ */
+  .sens{margin-top:12px; border:1px solid var(--line); border-radius:13px; overflow:hidden}
+  .sens-h{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:8px 11px; background:#f7fafd; border-bottom:1px solid var(--line);
+    font-size:11px; font-weight:800; color:#33465e;
+  }
+  .sens-h span{font-size:10px; color:#93a0b1; font-weight:700; text-transform:uppercase; letter-spacing:.05em}
+  .sens-h .lbl{font-size:11px; color:#33465e; font-weight:750; text-transform:none; letter-spacing:0}
+  .sens-h .lbl b{font-weight:800; font-variant-numeric:tabular-nums}
+  table{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums}
+  .sens table th{
+    font-size:9.6px; letter-spacing:.06em; text-transform:uppercase; color:#8494a8; font-weight:800;
+    text-align:right; padding:6px 10px; border-bottom:1px solid #eef2f7;
+  }
+  .sens table th:first-child{text-align:left}
+  .sens table td{padding:6px 10px; font-size:12.2px; font-weight:700; color:#17263d; text-align:right; border-bottom:1px solid #f2f6fb}
+  .sens table td:first-child{text-align:left; color:#54657a; font-weight:700}
+  .sens table tr:last-child td{border-bottom:0}
+  .sens table td.gain{color:#0b7a55; font-weight:800}
+
+  .pnote{
+    margin:12px 16px 14px; padding:9px 11px; border-radius:11px;
+    background:#fbfcfe; border:1px solid #e8eef7; color:#54657a; font-size:11px; line-height:1.55;
+  }
+  .pnote b{color:#33465e; font-weight:750}
+
+  /* ------------------------------ monetisation ----------------------------- */
+  .support{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:18px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:12px 15px; border-radius:15px; border:1px solid var(--line); background:#fff;
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease; min-width:0;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#cfdaea}
+  .sup-ico{
+    width:38px; height:38px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center; font-size:18px;
+    background:#eef5ff; border:1px solid #d8e6ff;
+  }
+  .sup-tv{background:linear-gradient(180deg,#ffffff,#f7fbff); border-color:#d8e8f7}
+  .sup-tv .sup-ico{background:#eaf6ff; border:1px solid #cfe8fb}
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.4px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.3px; color:var(--ink3)}
+  .sup-cta{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:12px; font-weight:800; white-space:nowrap; color:#1b46a8;
+    padding:7px 11px; border-radius:9px; background:#eff5ff; border:1px solid #d6e4ff;
+  }
+  .sup-cta svg{width:13px; height:13px}
+  .slot{
+    position:absolute; top:-8px; right:12px; font-size:9px; font-weight:800; letter-spacing:.1em;
+    text-transform:uppercase; color:#94a3b8; background:#fff; border:1px solid var(--line2);
+    padding:1px 6px; border-radius:5px;
+  }
+  .disc{color:#8794a7}
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:30px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:10px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details.faqitem{border-top:1px solid var(--line)}
+  details.faqitem:first-child{border-top:0}
+  .faqitem summary{
+    cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:13px 16px; font-size:13.8px; font-weight:700; letter-spacing:-.1px;
+  }
+  .faqitem summary::-webkit-details-marker{display:none}
+  .faqitem summary .pm{color:var(--brand); font-weight:800; font-size:16px; line-height:1; transition:transform .18s}
+  .faqitem[open] summary .pm{transform:rotate(45deg)}
+  .faqitem p{padding:0 16px 14px; color:var(--ink2); font-size:13px; max-width:96ch}
+  .faqitem p b{color:var(--ink); font-weight:700}
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{margin:32px 0 26px; padding-top:16px; border-top:1px solid var(--line)}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .foot p{font-size:11.5px; color:var(--ink3); max-width:680px; line-height:1.6}
+  .foot p b{color:#4a5a6e}
+  .foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+  .foot nav a{text-decoration:none}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translate(-50%,16px); z-index:60;
+    background:#0f172a; color:#fff; font-size:12.5px; font-weight:650; padding:10px 15px; border-radius:11px;
+    box-shadow:0 14px 30px -14px rgba(15,23,42,.8); opacity:0; pointer-events:none; transition:.22s ease;
+    max-width:calc(100% - 32px); text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+  .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1020px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 28px)}
+    .hide-sm{display:none}
+    .hdr{flex-wrap:wrap; padding:9px 0; gap:6px; min-height:0}
+    .trust{font-size:10.8px; padding:5px 10px}
+    .hero{padding:16px 0 14px}
+    .hero h1{letter-spacing:-.6px}
+    .hero p{font-size:13px}
+    .chips{gap:5px; margin-top:9px}
+    .chip{font-size:10.5px; padding:3px 8px}
+    .tool-grid{gap:13px}
+    .panel-head{padding:9px 12px}
+    .form{padding:11px 12px 4px}
+    .form-foot{padding:9px 12px 10px}
+    .res{padding:11px 12px 0}
+    .pnote{margin:11px 12px 13px}
+    .kv dd{font-size:13.4px}
+    .faq{margin-top:24px}
+    .faq h2{font-size:17.5px}
+    .faqitem summary{font-size:13px; padding:12px 13px}
+    .faqitem p{font-size:12.4px; padding:0 13px 13px}
+    .foot nav{gap:12px}
+  }
+  @media (max-width:420px){
+    .brand-txt em{display:none}
+    .hdr{flex-wrap:wrap; gap:6px 8px; min-height:54px}
+    .brand{gap:8px}
+    .mark{width:33px; height:33px; border-radius:10px}
+    .mark svg{width:18px; height:18px}
+    .brand-txt strong{font-size:16px}
+    .trust{font-size:9.7px; padding:4px 9px 4px 8px; gap:5px}
+    .trust .dot{width:5px; height:5px; box-shadow:0 0 0 2px rgba(14,159,110,.16)}
+    .kv{grid-template-columns:1fr 1fr}
+    .kv > div:first-child{grid-column:1 / -1}
+    .sup{padding:11px 12px; gap:9px}
+    .sup-cta{padding:6px 9px; font-size:11px}
+    .sup-body strong{font-size:12.6px}
+    .sup-body span{font-size:10.6px}
+    .hero-num .big{font-size:30px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool" aria-label="AvgCost home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.5 20.5V4"/>
+          <path d="M3.5 20.5H21"/>
+          <path d="M6.5 15.5 11 10l3.4 3 5.1-6.5"/>
+          <path d="M16.8 6.5h2.7v2.7"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>AvgCost</strong>
+        <em>Average Cost &amp; Break-Even</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>100% On-Device</b><i class="hide-sm"> · No account, no upload</i></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Stop guessing what you <span>actually paid.</span></h1>
+    <p>Average cost is not the number on your first buy, or the one your broker shows after a partial fill. Put your holding and each add in here and see the real blended cost, the exact price you need to break even after fees, and the target that gets you the profit you are after.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> Any number of buys</span>
+      <span class="chip"><i>✓</i> Fees baked in both ways</span>
+      <span class="chip"><i>✓</i> Stocks, ETFs, coins</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+    </div>
+  </section>
+
+  <section class="tool-grid" id="tool">
+
+    <!-- --------------------------------- inputs -------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">1</span>
+          <h2>What you hold</h2>
+        </div>
+        <span class="pill" id="pillUnits">—</span>
+      </div>
+
+      <div class="form">
+        <div class="fset">
+          <label class="flabel">Existing position <em>from your broker</em></label>
+          <div class="inrow">
+            <label class="field has-suf">
+              <input id="fUnits" type="number" value="120" min="0" step="0.0001" aria-label="Units already held">
+              <span class="suf" aria-hidden="true">units</span>
+            </label>
+            <label class="field has-pre">
+              <span class="pre" aria-hidden="true">$</span>
+              <input id="fAvg" type="number" value="186.40" min="0" step="0.01" aria-label="Average price already held">
+            </label>
+          </div>
+          <span class="small">Leave the units at 0 if this is a brand new position.</span>
+        </div>
+
+        <div class="fset">
+          <label class="flabel">Buys to add <em id="lotCount">2 lots · $0.00</em></label>
+          <div class="lots-wrap">
+            <div class="lots-head"><span>Lot</span><span>share of position</span></div>
+            <ul class="lots" id="lotList"></ul>
+            <div class="addrow">
+              <label class="field"><span class="sr">Units bought</span>
+                <input id="fLotUnits" type="number" value="50" min="0" step="0.0001" placeholder="units">
+              </label>
+              <label class="field has-pre" style="padding-left:0"><span class="pre" aria-hidden="true">$</span><span class="sr">Price paid per unit</span>
+                <input id="fLotPrice" type="number" value="152.00" min="0" step="0.01" placeholder="price" style="padding-left:20px">
+              </label>
+              <button class="btn btn-brand" type="button" id="btnAddLot">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Add
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fset">
+          <label class="flabel">Price today <em>to measure from</em></label>
+          <div class="inrow">
+            <label class="field has-pre"><span class="pre" aria-hidden="true">$</span>
+              <input id="fPrice" type="number" value="158.30" min="0.0001" step="0.01" aria-label="Current market price">
+            </label>
+            <label class="field has-suf"><span class="suf" aria-hidden="true">fee %</span>
+              <input id="fFee" type="number" value="0.10" min="0" max="5" step="0.01" aria-label="Broker fee percent per side">
+            </label>
+          </div>
+          <span class="small">One fee figure, applied to the buy and to the sell.</span>
+        </div>
+
+        <div class="fset">
+          <label class="flabel">Profit you want <em>after selling fees</em></label>
+          <div class="inrow">
+            <label class="field has-suf"><span class="suf" aria-hidden="true">%</span>
+              <input id="fTarget" type="number" value="20" min="0" max="1000" step="1" aria-label="Target profit percent">
+            </label>
+            <div class="mode"><b>Long</b> · you own the units</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-foot">
+        <button class="btn btn-brand grow" type="button" id="btnSample">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
+          Load sample position
+        </button>
+        <button class="btn btn-ghost" type="button" id="btnClear">Clear lots</button>
+      </div>
+    </div>
+
+    <!-- -------------------------------- results -------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">2</span>
+          <h2>Blended position</h2>
+        </div>
+        <span class="pill ok" id="pillLive">● live</span>
+      </div>
+
+      <div class="res">
+        <div class="hero-num">
+          <span class="lab">Your average cost</span>
+          <div class="big">
+            <span id="bigAvg">$0.00</span>
+            <span class="delta" id="bigDelta">—</span>
+          </div>
+          <div class="sub" id="bigSub">—</div>
+        </div>
+
+        <dl class="kv">
+          <div><dt>Total units</dt><dd id="kvUnits">—</dd></div>
+          <div><dt>Total invested</dt><dd id="kvCost">—</dd></div>
+          <div><dt>Value today</dt><dd id="kvValue">—</dd></div>
+        </dl>
+
+        <div class="ladder">
+          <div class="lad-head"><b>Where the price sits</b><span id="ladNote">vs your break-even</span></div>
+          <svg id="ladSvg" viewBox="0 0 620 210" role="img" aria-labelledby="ladTitle">
+            <title id="ladTitle">Price ladder from break-even to target</title>
+          </svg>
+        </div>
+
+        <dl class="levels">
+          <div class="row"><dt><i style="background:#dc2626"></i>Price that breaks even after fees</dt><dd id="lvBreak">—</dd></div>
+          <div class="row"><dt><i style="background:#2563eb"></i>Your average cost</dt><dd id="lvAvg">—</dd></div>
+          <div class="row"><dt><i style="background:#0f172a"></i>Price today</dt><dd id="lvNow">—</dd></div>
+          <div class="row total"><dt>Price for <span id="lvTPct">+20%</span> profit</dt><dd id="lvTarget">—</dd></div>
+        </dl>
+
+        <div class="sens">
+          <div class="sens-h"><span class="lbl">If you buy more at <b id="sensPrice">$158.30</b></span><span>today's price</span></div>
+          <table>
+            <thead><tr><th>Extra</th><th>New avg</th><th>Break-even</th><th>Change</th></tr></thead>
+            <tbody id="sensBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="pnote">
+        <b>What is inside the number:</b> every buy is grossed up by the fee %, then the break-even price is the sale price that
+        returns that whole amount after selling fees. It does not include tax on the gain, currency conversion, spread, or the
+        difference between the price you see and the price you get filled at.
+      </div>
+    </div>
+  </section>
+
+  <!-- ----------------------------- monetisation ----------------------------- -->
+  <section class="support" aria-label="Support and partners">
+    <a class="sup sup-tv" href="https://www.tradingview.com/?aff_id=1175284&aff_sub=localkit&source=localkit" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="slot">Partner</span>
+      <span class="sup-ico" aria-hidden="true">📈</span>
+      <span class="sup-body">
+        <strong>Check the level before you add</strong>
+        <span>TradingView · charts, moving averages and alerts on every market, in one place</span>
+      </span>
+      <span class="sup-cta">Open charts
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </span>
+    </a>
+  </section>
+
+  <!-- ---------------------------------- faq ---------------------------------- -->
+  <section class="faq" id="faq">
+    <h2>Average cost, honestly</h2>
+    <div class="faq-list">
+      <details class="faqitem" open>
+        <summary>Why is my average cost different from what my app shows? <span class="pm">＋</span></summary>
+        <p>Three usual reasons. <b>Fees</b> — many apps show the raw price average and keep commission outside it, so the real break-even sits slightly higher. <b>Partial fills</b> — one order can fill at several prices, and a summary line often rounds. <b>Currency</b> — if you bought in another currency, the app may store the average at the exchange rate of each trade while showing today's value at a different one. This tool lets you put fees in and shows the break-even as its own number, so you can see which of the three explains it.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Does buying more really lower my break-even? <span class="pm">＋</span></summary>
+        <p>It lowers your <b>average cost</b>, and that is arithmetic, not an opinion. But it only helps if the price later comes back to that average — averaging down into something that keeps falling just makes a bigger position at a lower, still-losing price. The honest test is to ask whether you would buy the same amount today if you held nothing: if the answer is no, the buy is about your feelings about the first purchase, not about the asset. The table on this page shows the effect of a few sizes so the decision is at least not a guess.</p>
+      </details>
+      <details class="faqitem">
+        <summary>What exactly is “break-even after fees”? <span class="pm">＋</span></summary>
+        <p>Take everything you put in — every unit times its price, plus the commission you paid to buy it. Break-even is the sale price per unit at which <b>the money you receive, after the selling commission, equals everything you put in</b>. Because the sell fee is a percentage of the sale, the break-even price is slightly above the raw average cost: at a 0.1% fee on a $170 average, that is about 17 cents a unit. Small, but it is the difference between red and black on the day you exit.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Should I use the average or the total-return number? <span class="pm">＋</span></summary>
+        <p>They answer different questions. <b>Average cost</b> tells you where your position stands today and what price ends the loss on paper. <b>Total return</b> — which adds dividends and subtracts every fee — tells you whether the decision to own it was any good. For a dividend-paying stock the two can look very different after a few years, because cash you received is real profit that a cost-based number ignores. This calculator deliberately does only the first.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Does this handle short positions or crypto with decimals? <span class="pm">＋</span></summary>
+        <p>It is built for <b>long positions</b> — units you own — because that is what “average down” means. It accepts fractional units down to a ten-thousandth, so a 0.0035 BTC lot works the same as 50 shares of an ETF. For a short, the arithmetic flips: break-even is where the price falls to the entry minus costs, and averaging up is the risky move. Use the numbers here as a sanity check but do the signs by hand, or in the platform that will actually execute.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Where is my data stored? <span class="pm">＋</span></summary>
+        <p><b>Nowhere.</b> There is no account, no cookie carrying your positions and no request to a server — the page is one HTML file that does arithmetic in your browser's memory. Close the tab and the numbers are gone. That is deliberate: cost basis is one of the more personal numbers in your financial life, and it does not need to travel anywhere to be added up.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>AvgCost</b> — a single HTML file with no server, no analytics and no external requests. Prices are unit-agnostic: type dollars, euros or won, and every figure follows.<br>
+      Arithmetic only. Nothing here is investment advice, and a lower average cost is not a reason to hold a losing position.<br>
+      <span class="disc">Some links on this page are affiliate links; we may earn a commission at no extra cost to you.</span></p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="text-align:center;padding:20px">AvgCost does the arithmetic in your browser with JavaScript. Please enable it to use the calculator.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  var uid = 1;
+
+  /* -------------------------------- helpers -------------------------------- */
+  function num(id) {
+    var v = parseFloat(String($(id).value).replace(/,/g, ''));
+    return isFinite(v) ? v : 0;
+  }
+  function money(v) {
+    if (!isFinite(v)) v = 0;
+    var neg = v < 0;
+    var s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (neg ? '−$' : '$') + s;
+  }
+  function money4(v) {
+    if (!isFinite(v)) v = 0;
+    var a = Math.abs(v);
+    var digits = (a > 0 && a < 1) ? 4 : 2;
+    return (v < 0 ? '−$' : '$') + a.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+  function units(v) {
+    var a = Math.abs(v);
+    var d = (a > 0 && a < 1) ? 4 : (a % 1 === 0 ? 0 : 2);
+    return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function pct(v, digits) {
+    if (!isFinite(v)) v = 0;
+    return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(digits === undefined ? 1 : digits) + '%';
+  }
+
+  /* --------------------------------- state --------------------------------- */
+  var state = { lots: [] };
+
+  var SAMPLE = {
+    units: 120, avg: 186.40, price: 158.30, fee: 0.10, target: 20,
+    lots: [ { q: 80, p: 165.00 }, { q: 60, p: 149.50 } ]
+  };
+
+  function addLot(q, p, silent) {
+    q = Number(q); p = Number(p);
+    if (!isFinite(q) || !isFinite(p) || q <= 0 || p <= 0) {
+      if (!silent) toast('Enter units and a price above zero');
+      return null;
+    }
+    var lot = { id: 'l' + (uid++), q: q, p: p };
+    state.lots.push(lot);
+    render();
+    return lot;
+  }
+
+  /* ------------------------------- computation ------------------------------ */
+  function calc() {
+    var f = Math.max(0, num('fFee')) / 100;
+    var cur = num('fPrice');
+    var targetPct = num('fTarget');
+    var exQ = Math.max(0, num('fUnits')), exP = Math.max(0, num('fAvg'));
+
+    var rows = [], unitsTotal = 0, invested = 0;
+    if (exQ > 0 && exP > 0) {
+      var c0 = exQ * exP * (1 + f);
+      rows.push({ kind: 'base', q: exQ, p: exP, cost: c0, w: 0 });
+      unitsTotal += exQ; invested += c0;
+    }
+    state.lots.forEach(function (l) {
+      var c = l.q * l.p * (1 + f);
+      rows.push({ kind: 'lot', id: l.id, q: l.q, p: l.p, cost: c, w: 0 });
+      unitsTotal += l.q; invested += c;
+    });
+    rows.forEach(function (r) { r.w = invested > 0 ? r.cost / invested : 0; });
+
+    var avg = unitsTotal > 0 ? invested / unitsTotal : 0;
+    var breakeven = (unitsTotal > 0 && (1 - f) > 0) ? invested / (unitsTotal * (1 - f)) : 0;
+    var valueNow = unitsTotal * cur * (1 - f);
+    var pnlNow = valueNow - invested;
+    var vsAvg = avg > 0 ? (cur - avg) / avg * 100 : 0;
+    var needMove = cur > 0 && breakeven > 0 ? (breakeven - cur) / cur * 100 : 0;
+    var targetPrice = (unitsTotal > 0 && (1 - f) > 0) ? invested * (1 + targetPct / 100) / (unitsTotal * (1 - f)) : 0;
+    var targetMove = (cur > 0 && targetPrice > 0) ? (targetPrice - cur) / cur * 100 : 0;
+
+    return {
+      f: f, cur: cur, targetPct: targetPct, rows: rows,
+      units: unitsTotal, invested: invested, avg: avg,
+      breakeven: breakeven, valueNow: valueNow, pnlNow: pnlNow,
+      vsAvg: vsAvg, needMove: needMove, targetPrice: targetPrice, targetMove: targetMove
+    };
+  }
+
+  /* --------------------------------- render -------------------------------- */
+  function render() {
+    var r = calc();
+
+    /* lots list */
+    var list = $('lotList');
+    if (!state.lots.length) {
+      list.innerHTML = '<li class="lot-empty">No separate buys — just the position above.</li>';
+    } else {
+      var h = '';
+      state.lots.forEach(function (l) {
+        var c = l.q * l.p * (1 + r.f);
+        var share = r.invested > 0 ? (c / r.invested * 100) : 0;
+        h += '<li class="lot" data-lot="' + l.id + '">' +
+          '<span class="lot-main"><b>' + units(l.q) + ' × ' + money(l.p) + '</b>' +
+          '<span>cost ' + money(c) + '</span></span>' +
+          '<span class="lot-val">' + (share >= 10 ? Math.round(share) : share.toFixed(1)) + '%</span>' +
+          '<button class="lot-del" type="button" data-del="' + l.id + '" aria-label="Remove lot">×</button>' +
+        '</li>';
+      });
+      list.innerHTML = h;
+    }
+    var lotsCost = state.lots.reduce(function (s, l) { return s + l.q * l.p * (1 + r.f); }, 0);
+    $('lotCount').textContent = state.lots.length + (state.lots.length === 1 ? ' lot' : ' lots') +
+      (state.lots.length ? ' · ' + money(lotsCost) : '');
+
+    /* headline */
+    $('bigAvg').textContent = money4(r.avg);
+    var d = $('bigDelta');
+    d.textContent = r.avg > 0 ? pct(r.vsAvg) + ' vs today' : '—';
+    d.className = 'delta' + (r.vsAvg >= 0 ? ' up' : '');
+    $('bigSub').innerHTML = r.units > 0
+      ? 'Built from ' + units(r.units) + ' units across ' + r.rows.length + ' buy' + (r.rows.length === 1 ? '' : 's') +
+        ' · ' + money(r.invested) + ' in, fees included'
+      : 'Add a position or a lot to see your blended cost.';
+
+    $('kvUnits').textContent = units(r.units);
+    $('kvCost').textContent = money(r.invested);
+    $('kvValue').innerHTML = money(r.valueNow) +
+      (r.units > 0 ? ' <small>' + pct(r.pnlNow / (r.invested || 1) * 100) + '</small>' : '');
+
+    $('pillUnits').textContent = units(r.units) + ' units';
+    $('pillUnits').className = 'pill';
+    $('pillLive').className = 'pill ' + (r.needMove > 0 ? 'warn' : 'ok');
+    $('pillLive').textContent = r.units > 0 ? (r.needMove > 0 ? '● below break-even' : '● above break-even') : '● live';
+
+    /* levels */
+    $('lvBreak').textContent = money4(r.breakeven);
+    $('lvAvg').textContent = money4(r.avg);
+    $('lvNow').innerHTML = money(r.cur) +
+      (r.units > 0 ? '<em>' + (r.needMove > 0 ? pct(r.needMove) + ' to break even' : pct(-r.needMove) + ' clear of break-even') + '</em>' : '');
+    $('lvTPct').textContent = '+' + r.targetPct.toFixed(0) + '%';
+    $('lvTarget').innerHTML = money4(r.targetPrice) +
+      (r.units > 0 ? '<em>' + pct(r.targetMove) + ' from today</em>' : '');
+
+    drawLadder(r);
+    drawSens(r);
+    $('sensPrice').textContent = money(r.cur);
+  }
+
+  /* --------------------------------- ladder -------------------------------- */
+  function drawLadder(r) {
+    var svg = $('ladSvg');
+    var compact = (svg.clientWidth || 620) < 430;
+    var W = compact ? 380 : 620, H = compact ? 200 : 210;
+    var padL = 8, padR = compact ? 104 : 176, padT = compact ? 22 : 24, padB = compact ? 20 : 22;
+    var fsBig = compact ? 10.5 : 12.5, fsSml = compact ? 9.6 : 11.5;
+    var gap = compact ? 12 : 15;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+    if (!(r.units > 0) || !(r.cur > 0)) {
+      svg.innerHTML = '<title id="ladTitle">Price ladder</title>' +
+        '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" fill="#a6b2c1" font-size="12" font-weight="600" font-family="inherit">Add a position to plot it</text>';
+      $('ladNote').textContent = 'vs your break-even';
+      return;
+    }
+
+    var vals = [r.breakeven, r.avg, r.cur, r.targetPrice].filter(function (v) { return v > 0; });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    var span = hi - lo;
+    if (span <= 0) span = Math.max(hi * 0.1, 0.01);
+    lo -= span * 0.16; hi += span * 0.16;
+
+    function y(v) { return padT + (hi - v) / (hi - lo) * (H - padT - padB); }
+    var x0 = padL + 12, x1 = W - padR;
+
+    var out = '<title id="ladTitle">Price ladder: average ' + money(r.avg) + ', break-even ' + money(r.breakeven) +
+              ', today ' + money(r.cur) + '</title>';
+    out += '<defs><linearGradient id="gUp" x1="0" y1="0" x2="0" y2="1">' +
+           '<stop offset="0" stop-color="#10b981" stop-opacity=".16"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient>' +
+           '<linearGradient id="gDown" x1="0" y1="0" x2="0" y2="1">' +
+           '<stop offset="0" stop-color="#ef4444" stop-opacity=".03"/><stop offset="1" stop-color="#ef4444" stop-opacity=".17"/></linearGradient></defs>';
+
+    var yb = y(r.breakeven);
+    out += '<rect x="' + x0 + '" y="' + padT + '" width="' + (x1 - x0) + '" height="' + Math.max(0, yb - padT) + '" fill="url(#gUp)"/>';
+    out += '<rect x="' + x0 + '" y="' + yb + '" width="' + (x1 - x0) + '" height="' + Math.max(0, H - padB - yb) + '" fill="url(#gDown)"/>';
+    out += '<line x1="' + x0 + '" y1="' + padT + '" x2="' + x0 + '" y2="' + (H - padB) + '" stroke="#dbe3ee" stroke-width="2"/>';
+
+    var marks = [
+      { v: r.targetPrice, c: '#0f9d9c', t: money(r.targetPrice) + '  target', s: false, dash: true },
+      { v: r.avg,         c: '#2563eb', t: money(r.avg) + '  avg',            s: false },
+      { v: r.breakeven,   c: '#dc2626', t: money(r.breakeven) + '  break-even', s: false },
+      { v: r.cur,         c: '#0f172a', t: money(r.cur) + '  today',          s: true }
+    ].filter(function (m) { return m.v > 0; });
+
+    marks.forEach(function (m) {
+      m.y = y(m.v);
+      out += '<line x1="' + x0 + '" y1="' + m.y + '" x2="' + (x1 + 5) + '" y2="' + m.y + '" stroke="' + m.c +
+             '" stroke-width="' + (m.s ? 2 : 1.2) + '"' + (m.dash ? ' stroke-dasharray="5 4"' : '') +
+             ' opacity="' + (m.s ? 1 : .8) + '"/>';
+      out += '<circle cx="' + x0 + '" cy="' + m.y + '" r="' + (m.s ? 5 : 3.4) + '" fill="#fff" stroke="' + m.c + '" stroke-width="2"/>';
+    });
+
+    /* labels: sort by height, keep a minimum gap so close levels stay readable */
+    var GAP = gap;
+    var labels = marks.slice().sort(function (a, b) { return a.y - b.y; });
+    for (var i = 0; i < labels.length; i++) {
+      labels[i].ty = (i === 0) ? labels[i].y : Math.max(labels[i].y, labels[i - 1].ty + GAP);
+    }
+    var bottom = H - padB + 4;
+    var overflow = labels.length ? labels[labels.length - 1].ty - bottom : 0;
+    if (overflow > 0) labels.forEach(function (m) { m.ty -= overflow; });
+
+    labels.forEach(function (m) {
+      out += '<text x="' + (x1 + (compact ? 8 : 12)) + '" y="' + (m.ty + 3.8) + '" font-size="' + (m.s ? fsBig : fsSml) +
+             '" font-weight="' + (m.s ? 800 : 700) + '" fill="' + m.c + '" font-family="inherit">' + m.t + '</text>';
+    });
+
+    var topY = Math.min.apply(null, marks.map(function (m) { return m.y; }));
+    if (topY - padT > (compact ? 13 : 11)) {
+      out += '<text x="' + (x0 + 9) + '" y="' + (padT + 13) + '" font-size="9.5" font-weight="800" letter-spacing=".07em" fill="#0e9f6e" font-family="inherit">IN PROFIT</text>';
+    }
+    if (H - padB - yb > 22) {
+      out += '<text x="' + (x0 + 9) + '" y="' + (H - padB - 7) + '" font-size="9.5" font-weight="800" letter-spacing=".07em" fill="#c23434" font-family="inherit">UNDERWATER</text>';
+    }
+
+    svg.innerHTML = out;
+    $('ladNote').textContent = r.needMove > 0
+      ? 'needs ' + pct(r.needMove) + ' to get level'
+      : pct(-r.needMove) + ' above break-even';
+  }
+
+  /* ------------------------------- sensitivity ------------------------------ */
+  function drawSens(r) {
+    var body = $('sensBody');
+    if (!(r.units > 0) || !(r.cur > 0)) { body.innerHTML = '<tr><td colspan="4">—</td></tr>'; return; }
+    var h = '';
+    [500, 1000, 2500].forEach(function (extra) {
+      var eu = extra / r.cur;
+      var newUnits = r.units + eu;
+      var newCost = r.invested + extra * (1 + r.f);
+      var newAvg = newCost / newUnits;
+      var newBE = newCost / (newUnits * (1 - r.f));
+      var diff = newAvg - r.avg;
+      h += '<tr><td>' + money(extra) + '</td><td>' + money4(newAvg) + '</td><td>' + money4(newBE) +
+           '</td><td class="' + (diff < 0 ? 'gain' : '') + '">' + (diff >= 0 ? '+' : '') + money(diff) + '</td></tr>';
+    });
+    body.innerHTML = h;
+  }
+
+  /* redraw the ladder when the width class changes (phone -> tablet) */
+  var rzTimer = null, wasCompact = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(function () {
+      var nowCompact = ($('ladSvg').clientWidth || 620) < 430;
+      if (nowCompact !== wasCompact) { wasCompact = nowCompact; render(); }
+    }, 180);
+  });
+
+  /* --------------------------------- toast --------------------------------- */
+  var toastEl = $('toast'), toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
+  }
+
+  /* --------------------------------- wiring -------------------------------- */
+  ['fUnits', 'fAvg', 'fPrice', 'fFee', 'fTarget'].forEach(function (id) {
+    $(id).addEventListener('input', render);
+    $(id).addEventListener('change', render);
+  });
+
+  $('btnAddLot').addEventListener('click', function () {
+    var l = addLot($('fLotUnits').value, $('fLotPrice').value);
+    if (l) { $('fLotUnits').value = '50'; $('fLotPrice').value = '152.00'; $('fLotUnits').select(); toast('Lot added'); }
+  });
+  $('fLotUnits').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('fLotPrice').focus(); });
+  $('fLotPrice').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnAddLot').click(); });
+
+  $('lotList').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-del]') : null;
+    if (!b) return;
+    var id = b.getAttribute('data-del');
+    state.lots = state.lots.filter(function (l) { return l.id !== id; });
+    render();
+    toast('Lot removed');
+  });
+
+  function loadSample() {
+    $('fUnits').value = SAMPLE.units;
+    $('fAvg').value = SAMPLE.avg.toFixed(2);
+    $('fPrice').value = SAMPLE.price.toFixed(2);
+    $('fFee').value = SAMPLE.fee.toFixed(2);
+    $('fTarget').value = SAMPLE.target;
+    $('fLotUnits').value = '50';
+    $('fLotPrice').value = '152.00';
+    state.lots = SAMPLE.lots.map(function (l) { return { id: 'l' + (uid++), q: l.q, p: l.p }; });
+    render();
+  }
+
+  $('btnSample').addEventListener('click', function () { loadSample(); toast('Sample position loaded'); });
+  $('btnClear').addEventListener('click', function () {
+    if (!state.lots.length) { toast('No lots to clear'); return; }
+    state.lots = [];
+    render();
+    toast('Lots cleared');
+  });
+
+  /* ---------------------------------- boot --------------------------------- */
+  loadSample();
+  wasCompact = ($('ladSvg').clientWidth || 620) < 430;
+
+  window.AvgCost = {
+    calc: calc,
+    addLot: function (q, p) { return addLot(q, p, true); },
+    clearLots: function () { state.lots = []; render(); },
+    sample: loadSample,
+    state: function () {
+      var r = calc();
+      return {
+        units: Math.round(r.units * 10000) / 10000,
+        invested: Math.round(r.invested * 100) / 100,
+        avg: Math.round(r.avg * 10000) / 10000,
+        breakeven: Math.round(r.breakeven * 10000) / 10000,
+        valueNow: Math.round(r.valueNow * 100) / 100,
+        needMove: Math.round(r.needMove * 1000) / 1000,
+        targetPrice: Math.round(r.targetPrice * 10000) / 10000,
+        lots: state.lots.length,
+        rows: r.rows.length
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>

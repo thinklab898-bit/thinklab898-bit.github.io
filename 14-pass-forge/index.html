@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PassForge — Offline Password Generator &amp; Crack-Time Estimator</title>
+<meta name="description" content="Generate a strong random password or a memorable passphrase with your browser's own crypto, then see how long an attacker would need to crack it. Runs entirely offline; nothing is uploaded or stored.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/14-pass-forge/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="PassForge — Offline Password Generator &amp; Crack-Time Estimator">
+<meta property="og:description" content="Generate a strong random password or a memorable passphrase with your browser's own crypto, then see how long an attacker would need to crack it. Runs entirely offline.">
+<meta property="og:url" content="https://thinklab898-bit.github.io/14-pass-forge/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ccircle cx='13' cy='15' r='5' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M18 15h9M23 15v4M20 15v3' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#4a5a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --warn:#b45309; --warn-bg:#fff7e8; --warn-line:#f3dfb6;
+    --bad:#dc2626; --bad-bg:#fdf0f0; --bad-line:#f6d5d5;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(14,165,164,.10), transparent 70%);
+  }
+  .wrap{width:min(1180px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dt,dd,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+  input,select{font:inherit; color:inherit; min-width:0}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.88); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:66px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+  .hub{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:#4a5a6e; text-decoration:none; padding:7px 12px; border:1px solid var(--line2);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease}
+  .hub:hover{color:var(--brand-d); border-color:#cfdaea}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:22px 0 16px; text-align:center}
+  .hero h1{
+    font-size:clamp(23px,2.7vw,34px); line-height:1.14; letter-spacing:-1px;
+    font-weight:800; margin-bottom:9px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#0f9d9c 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:690px; margin-inline:auto; color:var(--ink2); font-size:14px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:11px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:4px 10px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.02fr); gap:18px; align-items:start}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:11px 15px; border-bottom:1px solid var(--line); background:#fff;
+  }
+  .step{display:flex; align-items:center; gap:9px; min-width:0}
+  .step .num{
+    width:21px; height:21px; border-radius:7px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:11px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:12px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+  .pill{
+    font-size:11px; font-weight:800; letter-spacing:.02em; padding:3px 9px; border-radius:999px;
+    color:#475569; background:#f1f5f9; border:1px solid #e2e8f0; white-space:nowrap;
+  }
+  .pill.ok{color:#0b7a55; background:var(--ok-bg); border-color:var(--ok-line)}
+  .pill.warn{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-line)}
+  .pill.bad{color:#b32222; background:var(--bad-bg); border-color:var(--bad-line)}
+  .btn{
+    cursor:pointer; border:1px solid var(--line2); background:#fff; color:var(--ink);
+    border-radius:10px; padding:6px 11px; font-size:12.5px; font-weight:700;
+    display:inline-flex; align-items:center; gap:6px; transition:.15s ease; white-space:nowrap;
+  }
+  .btn:hover{border-color:#bcc9db; box-shadow:0 4px 10px -6px rgba(15,23,42,.45)}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:14px; height:14px}
+  .btn-ghost{background:#f8fafc}
+  .btn-brand{background:linear-gradient(180deg,#f7faff,#eef5ff); border-color:#cbdcff; color:var(--brand-d)}
+  .btn-brand:hover{border-color:#9fc0ff}
+
+  /* ------------------------------- mode tabs -------------------------------- */
+  .modes{display:grid; grid-template-columns:1fr 1fr; gap:7px; padding:12px 15px 0}
+  .mode{
+    cursor:pointer; display:flex; flex-direction:column; gap:2px; text-align:left;
+    padding:9px 11px; border:1px solid var(--line); border-radius:11px; background:#fff;
+    transition:.15s ease;
+  }
+  .mode:hover{border-color:#c6d4e6; background:#fbfdff}
+  .mode b{font-size:12.6px; font-weight:750; letter-spacing:-.1px; color:#334155}
+  .mode span{font-size:10.6px; color:var(--ink3); font-weight:600}
+  .mode[aria-pressed="true"]{border-color:#8fb6ff; background:linear-gradient(180deg,#f7faff,#eef5ff); box-shadow:0 0 0 3px rgba(37,99,235,.09)}
+  .mode[aria-pressed="true"] b{color:var(--brand-d)}
+
+  /* -------------------------------- controls -------------------------------- */
+  .controls{padding:12px 15px 0}
+  .row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:5px 0}
+  .row label{font-size:12.2px; font-weight:700; color:#3d4d61}
+  .row .sub{font-size:10.8px; color:var(--ink3); font-weight:600; display:block; margin-top:1px}
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; height:4px; border-radius:99px; flex:1 1 auto; min-width:60px;
+    background:linear-gradient(90deg,#2563eb var(--pct,0%),#e2e8f0 var(--pct,0%)); outline:none; margin:0;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:15px; height:15px; border-radius:50%; background:#fff;
+    border:2.5px solid var(--brand); box-shadow:0 1px 4px rgba(15,23,42,.25); cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{width:15px; height:15px; border-radius:50%; background:#fff; border:2.5px solid var(--brand); cursor:pointer}
+  .slider{display:flex; align-items:center; gap:10px; padding:8px 0 4px}
+  .slabel{font-size:10px; letter-spacing:.06em; text-transform:uppercase; font-weight:800; color:#8494a8; white-space:nowrap; width:58px}
+  .sval{
+    font-size:12.5px; font-weight:800; color:#1e293b; width:38px; text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+  .toggles{display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:9px 0 2px}
+  .tg{
+    display:flex; align-items:center; gap:7px; cursor:pointer;
+    border:1px solid var(--line); border-radius:9px; padding:6px 8px; background:#fff;
+    font-size:11.6px; font-weight:700; color:#3d4d61;
+  }
+  .tg:hover{border-color:#c6d4e6; background:#fbfdff}
+  .tg input{accent-color:#2563eb; width:14px; height:14px; margin:0}
+  .tg code{
+    font-family:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+    background:#f1f5f9; border-radius:4px; padding:0 3px; font-size:10.5px; color:#475569;
+  }
+  .tg.on{border-color:#c9dcff; background:#f7faff}
+  .selectwrap{position:relative; display:inline-flex}
+  .selectwrap::after{
+    content:"▾"; position:absolute; right:9px; top:50%; transform:translateY(-50%);
+    font-size:10px; color:#8494a8; pointer-events:none;
+  }
+  select{
+    -webkit-appearance:none; appearance:none; cursor:pointer;
+    border:1px solid var(--line2); background:#fff; border-radius:8px;
+    padding:5px 24px 5px 9px; font-size:12px; font-weight:700; color:#334155;
+  }
+  select:focus,input:focus,button:focus-visible{outline:2px solid #93b6fb; outline-offset:1px}
+
+  /* -------------------------------- secret box ------------------------------- */
+  .secret-panel{padding:12px 15px 13px}
+  .secret{
+    position:relative; display:flex; align-items:center; gap:10px;
+    border:1px solid #cddef6; border-radius:13px;
+    background:linear-gradient(180deg,#f8fbff,#eef5ff); padding:12px 12px 12px 14px;
+    min-height:74px;
+  }
+  .secret.out{background:#f8fafc; border-color:var(--line2)}
+  #secretText{
+    flex:1 1 auto; min-width:0;
+    font-family:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+    font-size:18px; line-height:1.35; font-weight:700; letter-spacing:.01em;
+    color:#12213a; overflow-wrap:anywhere; word-break:break-word; user-select:all;
+  }
+  #secretText.phrase{font-size:16.5px; letter-spacing:0}
+  .sec-btns{display:flex; flex-direction:column; gap:6px; flex:0 0 auto}
+  .sec-btns .btn{justify-content:center; font-size:11.5px; padding:5px 9px}
+  .sec-btns .btn-brand{background:linear-gradient(180deg,#2563eb,#1b46c2); border-color:#1b46c2; color:#fff}
+  .sec-btns .btn-brand:hover{border-color:#1639a8; box-shadow:0 8px 18px -10px rgba(29,78,216,.9)}
+  .secret-foot{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:7px}
+  .meter-note{font-size:10.6px; color:var(--ink3); font-weight:600}
+  .meter-note b{color:#33465e; font-weight:800}
+
+  /* -------------------------------- strength -------------------------------- */
+  .verdict{
+    display:flex; align-items:center; gap:11px; padding:12px 16px 0;
+  }
+  .v-ico{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto; display:grid; place-items:center;
+    font-size:17px; background:var(--ok-bg); color:#0b7a55; border:1px solid var(--ok-line);
+  }
+  .v-body{display:flex; flex-direction:column; line-height:1.25; min-width:0; flex:1 1 auto}
+  .v-body strong{font-size:18px; font-weight:800; letter-spacing:-.4px; color:#0a6a49; font-variant-numeric:tabular-nums}
+  .v-body span{font-size:11.6px; color:#4d6b60; font-weight:650}
+  .v-tag{font-size:11px; font-weight:800; letter-spacing:.02em; padding:3px 9px; border-radius:999px;
+    color:#0b7a55; background:var(--ok-bg); border:1px solid var(--ok-line); white-space:nowrap}
+  .verdict.fair .v-ico{background:var(--warn-bg); color:#8a5a00; border-color:var(--warn-line)}
+  .verdict.fair .v-body strong{color:#8a5a00}
+  .verdict.fair .v-body span{color:#7a6337}
+  .verdict.fair .v-tag{color:#8a5a00; background:var(--warn-bg); border-color:var(--warn-line)}
+  .verdict.weak .v-ico{background:var(--bad-bg); color:#b32222; border-color:var(--bad-line)}
+  .verdict.weak .v-body strong{color:#b32222}
+  .verdict.weak .v-body span{color:#8a5a5a}
+  .verdict.weak .v-tag{color:#b32222; background:var(--bad-bg); border-color:var(--bad-line)}
+  .bars{display:flex; gap:4px; padding:11px 16px 0}
+  .bars i{flex:1 1 0; height:7px; border-radius:99px; background:#eef2f8; transition:background .25s ease}
+  .bars i.on{background:linear-gradient(90deg,#7ea8f8,#2563eb)}
+  .verdict.fair + .bars i.on{background:linear-gradient(90deg,#fbbf24,#d97706)}
+  .verdict.weak + .bars i.on{background:linear-gradient(90deg,#f87171,#dc2626)}
+
+  /* -------------------------------- crack time ------------------------------- */
+  .crack{padding:12px 16px 0}
+  .crack h3{
+    font-size:10px; letter-spacing:.07em; text-transform:uppercase;
+    font-weight:800; color:#8494a8; margin-bottom:3px;
+  }
+  .crack-list{display:flex; flex-direction:column}
+  .crow{display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:5.5px 0; border-bottom:1px dashed #edf1f7}
+  .crow:last-child{border-bottom:0}
+  .crow dt{display:flex; flex-direction:column; min-width:0; line-height:1.3}
+  .crow dt b{font-size:12.2px; font-weight:700; color:#33465e}
+  .crow dt small{font-size:10.2px; color:var(--ink3); font-weight:600}
+  .crow dd{
+    font-size:12.6px; font-weight:800; color:#17263d; white-space:nowrap;
+    font-variant-numeric:tabular-nums; text-align:right;
+  }
+  .crow dd.instant{color:#b32222}
+  .crow dd.solid{color:#0b7a55}
+  .crack-foot{padding:8px 16px 11px; border-top:1px solid var(--line); background:#fcfdff;
+    font-size:10.4px; color:var(--ink3); line-height:1.5}
+  .crack-foot b{color:#455568; font-weight:800}
+
+  .tips{padding:12px 16px 14px; border-top:1px solid var(--line); background:linear-gradient(180deg,#fbfdff,#ffffff)}
+  .tips h3{
+    font-size:10px; letter-spacing:.07em; text-transform:uppercase;
+    font-weight:800; color:#8494a8; margin-bottom:7px;
+  }
+  .tips ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:7px}
+  .tips li{
+    position:relative; padding-left:20px; font-size:12px; color:var(--ink2); line-height:1.45;
+  }
+  .tips li::before{
+    content:"✓"; position:absolute; left:0; top:0; font-size:11px; font-weight:900; color:var(--ok);
+  }
+  .tips li b{color:#22314a; font-weight:750}
+
+  /* -------------------------------- actions -------------------------------- */
+  .actions{padding:11px 16px 12px; border-top:1px solid var(--line); background:#fcfdff}
+  .btn-main{
+    width:100%; justify-content:center; gap:9px; padding:11px 16px; border:0; border-radius:12px;
+    background:linear-gradient(135deg,#2563eb,#1b46c2); color:#fff; font-size:14.5px; font-weight:800;
+    letter-spacing:-.1px; cursor:pointer; display:inline-flex; align-items:center;
+    box-shadow:0 12px 24px -12px rgba(29,78,216,.9), inset 0 1px 0 rgba(255,255,255,.22);
+    transition:.16s ease;
+  }
+  .btn-main:hover{transform:translateY(-1px); box-shadow:0 16px 30px -12px rgba(29,78,216,.95)}
+  .btn-main svg{width:17px; height:17px}
+  .fine{margin-top:7px; font-size:10.5px; color:var(--ink3); text-align:center; line-height:1.5}
+
+  /* ------------------------------ monetisation ------------------------------ */
+  .support{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:16px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:13px 15px; border-radius:15px; border:1px solid #d8e8f7; background:linear-gradient(180deg,#ffffff,#f7fbff);
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#bfdcf3}
+  .sup-ico{width:38px; height:38px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center;
+    font-size:18px; background:#eaf6ff; border:1px solid #cfe8fb}
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.4px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.3px; color:var(--ink3)}
+  .sup-cta{font-size:12px; font-weight:800; color:var(--brand-d); white-space:nowrap;
+    padding:7px 11px; border-radius:9px; background:#f1f6ff; border:1px solid #dbe8ff}
+  .slot{
+    position:absolute; top:-9px; right:12px; font-size:9px; font-weight:800; letter-spacing:.08em;
+    text-transform:uppercase; color:#64748b; background:#fff; border:1px solid var(--line2);
+    padding:2px 7px; border-radius:6px; z-index:1;
+  }
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:30px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:10px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details.faqitem{border-top:1px solid var(--line)}
+  details.faqitem:first-child{border-top:0}
+  .faqitem summary{
+    cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:13px 16px; font-size:13.6px; font-weight:700; letter-spacing:-.1px;
+  }
+  .faqitem summary::-webkit-details-marker{display:none}
+  .faqitem summary .pm{color:var(--brand); font-weight:800; font-size:16px; line-height:1; transition:transform .18s}
+  .faqitem[open] summary .pm{transform:rotate(45deg)}
+  .faqitem p{padding:0 16px 14px; color:var(--ink2); font-size:13px; max-width:96ch}
+  .faqitem p b{color:var(--ink); font-weight:700}
+  .faqitem code{
+    font-family:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace; font-size:12px;
+    background:#f1f5f9; border-radius:4px; padding:0 4px;
+  }
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{margin:32px 0 26px; padding-top:16px; border-top:1px solid var(--line)}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .foot p{font-size:11.5px; color:var(--ink3); max-width:680px; line-height:1.6}
+  .foot p b{color:#4a5a6e}
+  .foot .disc{color:#8794a7}
+  .foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+  .foot nav a{text-decoration:none}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px); z-index:60;
+    background:#0f172a; color:#fff; font-size:13px; font-weight:650; padding:10px 16px; border-radius:11px;
+    box-shadow:0 14px 30px -14px rgba(15,23,42,.8); opacity:0; pointer-events:none; transition:.22s ease;
+    max-width:calc(100vw - 32px); text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+  .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1000px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 28px)}
+    .hdr{flex-wrap:wrap; padding:9px 0; gap:8px; min-height:0}
+    .trust{font-size:11px; padding:5px 10px}
+    .hero{padding:18px 0 14px}
+    .hero h1{letter-spacing:-.6px}
+    .hero p{font-size:13px}
+    .chip{font-size:10.5px; padding:3px 8px}
+    .faq{margin-top:24px}
+    .faq h2{font-size:17.5px}
+  }
+  @media (max-width:480px){
+    .panel-head{flex-wrap:wrap; row-gap:7px}
+    .modes{grid-template-columns:1fr}
+    .toggles{grid-template-columns:1fr}
+    #secretText{font-size:15.5px}
+    .secret{flex-direction:column; align-items:stretch; gap:9px}
+    .sec-btns{flex-direction:row}
+    .sec-btns .btn{flex:1 1 0}
+    .slabel{width:52px; font-size:9.4px}
+  }
+  @media (max-width:420px){
+    .brand-txt em{display:none}
+    .hdr{gap:8px; min-height:54px}
+    .mark{width:33px; height:33px; border-radius:10px}
+    .mark svg{width:18px; height:18px}
+    .brand-txt strong{font-size:16px}
+    .trust{font-size:9.7px; padding:4px 9px 4px 8px; gap:5px}
+    .sup{padding:11px 12px; gap:9px}
+    .sup-cta{padding:6px 9px; font-size:11px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool" aria-label="PassForge home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9.4" cy="11.6" r="4.1"/>
+          <path d="M13.5 11.6h6.2M17.6 11.6v3.2M15.3 11.6v2.4"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>PassForge</strong>
+        <em>Password &amp; Passphrase Forge</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>100% On-Device</b> · Generated with your browser's crypto</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>A password nobody can guess, <span>made on your machine.</span></h1>
+    <p>PassForge draws from your browser's <code style="font-family:ui-monospace,monospace">crypto.getRandomValues()</code> — not <code style="font-family:ui-monospace,monospace">Math.random()</code> — and shows how long a brute-force attack would actually take. Nothing is sent anywhere and nothing is saved.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> Real CSPRNG, no server</span>
+      <span class="chip"><i>✓</i> Entropy + crack time</span>
+      <span class="chip"><i>✓</i> Memorable passphrases</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+    </div>
+  </section>
+
+  <section class="tool-grid" id="tool">
+
+    <!-- ------------------------------- controls ------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">1</span>
+          <h2>Forge it</h2>
+        </div>
+        <span class="pill" id="pillMode">Random password</span>
+      </div>
+
+      <div class="modes" role="group" aria-label="Generation mode">
+        <button class="mode" type="button" data-mode="password" aria-pressed="true">
+          <b>Random password</b>
+          <span>Short, maximum entropy per character</span>
+        </button>
+        <button class="mode" type="button" data-mode="passphrase" aria-pressed="false">
+          <b>Passphrase</b>
+          <span>Words from a 512-word list — easier to type</span>
+        </button>
+      </div>
+
+      <div class="controls" id="ctrlPassword">
+        <div class="slider">
+          <label class="slabel" for="fLength">Length</label>
+          <input type="range" id="fLength" min="8" max="64" step="1" value="18" aria-label="Password length">
+          <span class="sval" id="fLengthVal">18</span>
+        </div>
+        <div class="toggles">
+          <label class="tg on"><input type="checkbox" id="cLower" checked> Lowercase <code>a–z</code></label>
+          <label class="tg on"><input type="checkbox" id="cUpper" checked> Uppercase <code>A–Z</code></label>
+          <label class="tg on"><input type="checkbox" id="cDigits" checked> Numbers <code>0–9</code></label>
+          <label class="tg on"><input type="checkbox" id="cSymbols" checked> Symbols <code>!@#$</code></label>
+          <label class="tg"><input type="checkbox" id="cAvoid"> Avoid look-alikes <code>0O1lI</code></label>
+        </div>
+      </div>
+
+      <div class="controls" id="ctrlPhrase" hidden>
+        <div class="slider">
+          <label class="slabel" for="fWords">Words</label>
+          <input type="range" id="fWords" min="3" max="10" step="1" value="5" aria-label="Number of words">
+          <span class="sval" id="fWordsVal">5</span>
+        </div>
+        <div class="row">
+          <label for="fSep">Separator</label>
+          <span class="selectwrap">
+            <select id="fSep">
+              <option value="-">hyphen  -</option>
+              <option value=".">dot  .</option>
+              <option value="_">underscore  _</option>
+              <option value=" ">space</option>
+              <option value="">none</option>
+            </select>
+          </span>
+        </div>
+        <div class="toggles" style="padding-top:8px">
+          <label class="tg"><input type="checkbox" id="cCap"> Title Case</label>
+          <label class="tg"><input type="checkbox" id="cNum"> Append a number</label>
+        </div>
+      </div>
+
+      <div class="secret-panel">
+        <div class="secret" id="secretBox">
+          <span id="secretText" aria-live="polite">—</span>
+          <span class="sec-btns">
+            <button class="btn btn-brand" id="btnRegen" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+              New
+            </button>
+            <button class="btn btn-ghost" id="btnCopy" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></svg>
+              Copy
+            </button>
+          </span>
+        </div>
+        <div class="secret-foot">
+          <span class="meter-note" id="charNote">—</span>
+          <span class="meter-note" id="rngNote">Web Crypto · rejection sampling</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-main" id="btnGen" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z"/></svg>
+          Generate another
+        </button>
+        <p class="fine">Every press draws fresh entropy. Paste the result straight into your password manager.</p>
+      </div>
+    </div>
+
+    <!-- -------------------------------- results ------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">2</span>
+          <h2>How strong is it</h2>
+        </div>
+        <span class="pill" id="pillBits">— bits</span>
+      </div>
+
+      <div class="verdict" id="verdict">
+        <span class="v-ico" id="vIcon" aria-hidden="true">✓</span>
+        <span class="v-body">
+          <strong id="vHead">—</strong>
+          <span id="vSub">—</span>
+        </span>
+        <span class="v-tag" id="vTag">—</span>
+      </div>
+      <div class="bars" id="bars" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i>
+      </div>
+
+      <div class="crack">
+        <h3>Time to crack by brute force</h3>
+        <dl class="crack-list">
+          <div class="crow">
+            <dt><b>Online login form</b><small>10 guesses/sec, account lockout aside</small></dt>
+            <dd id="ctOnline">—</dd>
+          </div>
+          <div class="crow">
+            <dt><b>Stolen hash, bcrypt</b><small>10,000 guesses/sec on one GPU</small></dt>
+            <dd id="ctBcrypt">—</dd>
+          </div>
+          <div class="crow">
+            <dt><b>Stolen hash, fast hash</b><small>100 billion guesses/sec (MD5/SHA-1 rig)</small></dt>
+            <dd id="ctGpu">—</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="crack-foot" id="crackFoot">
+        Average case shown — half of the whole keyspace. <b>Entropy</b> is calculated from the character set and length, so it does not depend on this particular string.
+      </div>
+
+      <div class="tips">
+        <h3>Three habits that beat a longer password</h3>
+        <ul>
+          <li><b>One password per site.</b> A leak on one login must never open another.</li>
+          <li><b>A manager, not memory.</b> Save this string; let the vault type it for you.</li>
+          <li><b>Two-factor everywhere.</b> A stolen password alone then buys nothing.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- --------------------------- monetisation ---------------------------- -->
+  <section class="support" aria-label="Support and partners">
+    <a class="sup" href="https://go.nordvpn.net/aff_c?offer_id=15&aff_id=161373&aff_sub=localkit" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="slot">Partner</span>
+      <span class="sup-ico" aria-hidden="true">🛡️</span>
+      <span class="sup-body">
+        <strong>A strong password still travels over café Wi-Fi</strong>
+        <span>NordVPN · encrypt the connection you type it into — 30-day money-back</span>
+      </span>
+      <span class="sup-cta">Get deal →</span>
+    </a>
+  </section>
+
+  <!-- -------------------------------- faq -------------------------------- -->
+  <section class="faq" id="faq">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      <details class="faqitem" open>
+        <summary>Is this really random, or just a JavaScript pseudo-random? <span class="pm">＋</span></summary>
+        <p>It is real. Every character comes from <b>crypto.getRandomValues()</b>, the operating system's cryptographically secure generator — the same source browsers use for TLS keys. <code>Math.random()</code> is not used anywhere on this page; it is a fast PRNG seeded predictably enough that a determined attacker who sees some outputs can recover the rest. PassForge also uses <b>rejection sampling</b>, so characters are not biased by modulo arithmetic.</p>
+      </details>
+      <details class="faqitem">
+        <summary>How is the crack time calculated? <span class="pm">＋</span></summary>
+        <p>The tool computes the search space as <b>charset<sup>length</sup></b> and converts it to bits (<code>length × log₂(charset)</code>). The time shown is the <b>average</b> case — half the keyspace — divided by three attacker speeds: 10 guesses per second against a live login form, 10,000 per second against a stolen bcrypt hash on one GPU, and 100 billion per second against a fast hash such as MD5 or SHA-1 on a cracking rig. Real attackers also try dictionaries and patterns first, which is why a 12-character random password beats a 20-character one made of words and dates.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Why does the passphrase use only 512 words? <span class="pm">＋</span></summary>
+        <p>A passphrase is as strong as the <b>word list size × word count</b>: this list of 512 common words gives 9 bits per word, so five words ≈ 45 bits and seven words ≈ 63 bits. The original Diceware list has 7,776 words (12.9 bits each), so treat this tool's phrase as one word weaker than a Diceware phrase of the same length — add a word, or add the number option, which contributes about 6.6 bits.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Is the password saved or sent anywhere? <span class="pm">＋</span></summary>
+        <p><b>No.</b> There is no server, no account, no analytics and no storage API call — the page is one HTML file, and it keeps working with Wi-Fi switched off. Close the tab and the string is gone, which is also why you should put it in a password manager as the first thing you do.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>PassForge</b> — a single HTML file with no server and no tracking.<br>
+      Crack-time figures are estimates of brute-force cost; they do not model every attack, and no password is a substitute for two-factor authentication.<br>
+      <span class="disc">Some links on this page are affiliate links; we may earn a commission at no extra cost to you.</span></p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================================ helpers =============================== */
+  function $(id) { return document.getElementById(id); }
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+
+  var toastEl = $('toast'), toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2100);
+  }
+
+  /* unbiased integer in [0, max) from the platform CSPRNG */
+  function randInt(max) {
+    if (max <= 0) return 0;
+    var limit = Math.floor(4294967296 / max) * max;
+    var buf = new Uint32Array(1);
+    var v;
+    do {
+      crypto.getRandomValues(buf);
+      v = buf[0];
+    } while (v >= limit);
+    return v % max;
+  }
+
+  /* ================================ charsets ============================== */
+  var CLASSES = {
+    lower: 'abcdefghijklmnopqrstuvwxyz',
+    upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    digits: '0123456789',
+    symbols: '!@#$%^&*()-_=+[]{};:,.?/'
+  };
+  var AMBIGUOUS = '0OoIl1|`\'"';
+
+  function charsetFor(opts) {
+    var out = '';
+    ['lower', 'upper', 'digits', 'symbols'].forEach(function (k) {
+      if (!opts[k]) return;
+      var set = CLASSES[k];
+      if (opts.avoid) {
+        set = set.split('').filter(function (ch) { return AMBIGUOUS.indexOf(ch) === -1; }).join('');
+      }
+      out += set;
+    });
+    return out || CLASSES.lower;
+  }
+
+  /* ================================ wordlist ============================== */
+  /* 16 groups x 32 common English words = 512 words, 9 bits per word. */
+  var WORD_SRC =
+    'otter badger falcon heron lynx moose panda quail raven salmon tiger walrus yak zebra beaver coyote dolphin eagle ferret gecko hippo iguana jaguar koala lemur meerkat narwhal ostrich parrot rabbit seal turtle ' +
+    'acorn bamboo birch cactus cedar clover daisy elm fern hazel ivy juniper kelp lavender maple nettle oak olive palm pine reed rose sage thistle tulip vine willow yarrow alder aspen bramble chestnut ' +
+    'almond bagel butter carrot cheese cherry cocoa cookie cumin donut garlic ginger grape honey lemon mango melon muffin noodle onion pancake peach pepper pickle plum potato pretzel squash tomato waffle walnut yogurt ' +
+    'apron basket blanket bottle broom bucket candle carpet chair clock curtain drawer folder fork glass hammer kettle ladder lamp mirror mug needle pillow plate purse rope shelf soap spoon stool thread towel ' +
+    'bay beach brook canyon cliff cloud coast creek delta dune field fjord forest glacier grove harbor hill island lagoon lake marsh meadow mist moon ocean peak pond reef ridge river shore snow ' +
+    'aurora breeze comet dawn drizzle dusk eclipse ember flame fog frost galaxy hail horizon ice lightning meteor nebula noon orbit planet rainbow shadow shimmer sleet spark star sunrise sunset thunder twilight vapor ' +
+    'anchor anvil arrow bell blade bolt boot brush cable camera canvas chisel compass crank drill engine gear glove helmet hinge hook key knife latch lens lever magnet mallet nozzle paddle piston pulley ' +
+    'banjo bass beat cello chalk chord chorus clay drum echo flute frame harp ink jazz lyric melody mosaic note opera paint piano poem rhythm sketch song stage string tempo tune verse violin ' +
+    'atlas backpack berth bridge cabin canal cart castle city cruise deck ferry flight gate globe inn jet lane map market passport pier plane port road route ship station street ticket trail wallet ' +
+    'belt blouse cape cloak coat collar cotton denim dress fabric hat hood jacket jeans jersey lace leather linen mitten pocket ribbon sandal satin shirt shoe silk skirt sleeve sock suit sweater wool ' +
+    'ankle arm beard blood bone brain breath cheek chest chin elbow eye finger foot hair hand heart heel hip knee lip lung nerve nose pulse scalp shin shoulder skin spine thumb wrist ' +
+    'bat ball boat canoe chess club court cycle dive goal golf hockey jump kayak kite medal net oar puck race racket raft row run sail score skate ski sled surf swim tennis ' +
+    'bake bend blend bloom boil braid build carry carve cast chase chew chop climb coil cook crawl dance dig draw dream drift dust float fold gather glide grow guard hatch hide hunt ' +
+    'amber aqua azure beige bronze brown coral cream crimson cyan ebony gold gray green indigo ivory jade lime maroon mauve navy ochre pearl pink purple ruby rust saffron scarlet silver teal violet ' +
+    'actor agent artist author baker captain chef clerk coach dancer doctor driver editor farmer warden guide judge lawyer leader mayor miner nurse owner painter pilot player poet sailor singer teacher trader writer ' +
+    'battery beacon binary browser cache chip circuit code cursor data disk drone fiber filter graph grid kernel laser logic macro modem module packet panel patch pixel probe radar radio robot rocket router';
+
+  var WORDS = WORD_SRC.split(/\s+/).filter(Boolean);
+  var WORD_BITS = Math.log2(WORDS.length);
+
+  /* ================================ generation ============================ */
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = randInt(i + 1);
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function buildPassword(o) {
+    var len = clamp(o.length, 8, 64);
+    var sets = [];
+    ['lower', 'upper', 'digits', 'symbols'].forEach(function (k) {
+      if (!o[k]) return;
+      var s = CLASSES[k];
+      if (o.avoid) s = s.split('').filter(function (ch) { return AMBIGUOUS.indexOf(ch) === -1; }).join('');
+      if (s) sets.push(s);
+    });
+    if (!sets.length) sets.push(CLASSES.lower);
+
+    var all = sets.join('');
+    var chars = [];
+    /* one from every enabled class, so a policy check never fails on luck */
+    sets.forEach(function (s) { chars.push(s.charAt(randInt(s.length))); });
+    while (chars.length < len) chars.push(all.charAt(randInt(all.length)));
+    return shuffle(chars).slice(0, len).join('');
+  }
+
+  function buildPhrase(o) {
+    var n = clamp(o.words, 3, 10);
+    var picked = [];
+    for (var i = 0; i < n; i++) {
+      var w = WORDS[randInt(WORDS.length)];
+      if (o.cap) w = w.charAt(0).toUpperCase() + w.slice(1);
+      picked.push(w);
+    }
+    var s = picked.join(o.sep);
+    if (o.num) s += o.sep + String(10 + randInt(90));
+    return s;
+  }
+
+  /* ================================ entropy =============================== */
+  function bitsFor(state) {
+    if (state.mode === 'passphrase') {
+      var b = state.words * WORD_BITS;
+      if (state.cap) b += state.words;            /* ~1 bit per title-cased word */
+      if (state.num) b += Math.log2(90);          /* 10-99 */
+      return b;
+    }
+    var cs = charsetFor(state).length;
+    return state.length * Math.log2(cs);
+  }
+
+  /* ================================ formatting =========================== */
+  var LOG_SEC_YEAR = Math.log10(365.25 * 24 * 3600);
+
+  function humanTime(bits, ratePerSec) {
+    /* work in log10 to survive 2^400 without Infinity */
+    var l10 = (bits - 1) * Math.log10(2) - Math.log10(ratePerSec);
+    if (l10 < 0) return { text: 'instant', cls: 'instant' };
+    if (l10 < Math.log10(60)) return { text: '< 1 minute', cls: 'instant' };
+    if (l10 < Math.log10(3600)) return { text: Math.round(Math.pow(10, l10) / 60) + ' minutes', cls: '' };
+    if (l10 < Math.log10(86400)) return { text: Math.round(Math.pow(10, l10) / 3600) + ' hours', cls: '' };
+    if (l10 < Math.log10(31557600)) return { text: Math.round(Math.pow(10, l10) / 86400) + ' days', cls: '' };
+
+    var yearsLog = l10 - LOG_SEC_YEAR;
+    var cls = yearsLog > 6 ? 'solid' : '';
+    if (yearsLog < 5) {
+      return { text: Math.round(Math.pow(10, yearsLog)).toLocaleString('en-US') + ' years', cls: cls };
+    }
+    var units = [
+      [1e3, 'thousand'], [1e6, 'million'], [1e9, 'billion'], [1e12, 'trillion'],
+      [1e15, 'quadrillion'], [1e18, 'quintillion'], [1e21, 'sextillion']
+    ];
+    for (var i = 0; i < units.length; i++) {
+      if (yearsLog < Math.log10(units[i][0] * 1000)) {
+        var v = Math.pow(10, yearsLog - Math.log10(units[i][0]));
+        return { text: (v >= 100 ? Math.round(v) : v.toFixed(1)) + ' ' + units[i][1] + ' years', cls: 'solid' };
+      }
+    }
+    /* beyond sextillion: compare with the age of the universe */
+    var ratioLog = yearsLog - Math.log10(13.8e9);
+    if (ratioLog < 6) {
+      return { text: Math.round(Math.pow(10, ratioLog)).toLocaleString('en-US') + '× the age of the universe', cls: 'solid' };
+    }
+    return { text: '10^' + Math.round(ratioLog) + ' × the age of the universe', cls: 'solid' };
+  }
+
+  function ratingFor(bits) {
+    if (bits < 40) return { label: 'Weak', cls: 'weak', icon: '!', bars: 1, sub: 'Crackable by a rented GPU in minutes — use it for nothing.' };
+    if (bits < 60) return { label: 'Fair', cls: 'fair', icon: '~', bars: 3, sub: 'Fine against online guessing, thin against an offline hash attack.' };
+    if (bits < 80) return { label: 'Strong', cls: '', icon: '✓', bars: 4, sub: 'Out of reach for casual cracking; good for everyday accounts.' };
+    return { label: 'Very strong', cls: '', icon: '✓', bars: 5, sub: 'Beyond any realistic brute-force budget — keep it in a manager.' };
+  }
+
+  /* ================================= state ================================ */
+  var state = {
+    mode: 'password',
+    length: 18,
+    lower: true, upper: true, digits: true, symbols: true, avoid: false,
+    words: 5, sep: '-', cap: false, num: false,
+    secret: ''
+  };
+
+  function syncParamBar(el) {
+    var min = parseFloat(el.min) || 0, max = parseFloat(el.max) || 100;
+    var pct = ((parseFloat(el.value) - min) / (max - min)) * 100;
+    el.style.setProperty('--pct', pct + '%');
+  }
+
+  function render() {
+    /* tabs */
+    document.querySelectorAll('.mode').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
+    });
+    $('pillMode').textContent = state.mode === 'password' ? 'Random password' : 'Passphrase';
+    $('ctrlPassword').hidden = state.mode !== 'password';
+    $('ctrlPhrase').hidden = state.mode !== 'passphrase';
+
+    var bits = bitsFor(state);
+    var rating = ratingFor(bits);
+
+    /* secret */
+    var st = $('secretText');
+    st.textContent = state.secret;
+    st.className = state.mode === 'passphrase' ? 'phrase' : '';
+    var chars = state.secret.length;
+    $('charNote').textContent = state.mode === 'password'
+      ? chars + ' characters · charset ' + charsetFor(state).length
+      : state.words + ' words · list ' + WORDS.length + (state.cap ? ' · Title Case' : '') + (state.num ? ' · number' : '');
+
+    /* verdict */
+    var v = $('verdict');
+    v.className = 'verdict ' + rating.cls;
+    $('vIcon').textContent = rating.icon;
+    $('vHead').textContent = bits.toFixed(1) + ' bits of entropy';
+    $('vSub').textContent = rating.sub;
+    $('vTag').textContent = rating.label;
+    $('pillBits').textContent = Math.round(bits) + ' bits';
+    $('pillBits').className = 'pill ' + (rating.cls === 'weak' ? 'bad' : rating.cls === 'fair' ? 'warn' : 'ok');
+    var bars = $('bars').children;
+    for (var i = 0; i < bars.length; i++) {
+      bars[i].className = i < rating.bars ? 'on' : '';
+    }
+
+    /* crack times */
+    var rows = [
+      ['ctOnline', 10],
+      ['ctBcrypt', 1e4],
+      ['ctGpu', 1e11]
+    ];
+    rows.forEach(function (r) {
+      var t = humanTime(bits, r[1]);
+      var el = $(r[0]);
+      el.textContent = t.text;
+      el.className = t.cls;
+    });
+
+    $('crackFoot').innerHTML = 'Average case shown — half of the whole keyspace. <b>Entropy</b> is ' + bits.toFixed(1) +
+      ' bits, calculated from the ' + (state.mode === 'password' ? 'character set and length' : 'word list and word count') +
+      ' alone, so it does not depend on this particular string.';
+  }
+
+  function regenerate() {
+    state.secret = state.mode === 'password' ? buildPassword(state) : buildPhrase(state);
+    render();
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    regenerate();
+  }
+
+  /* ================================ wiring =============================== */
+  $('fLength').addEventListener('input', function () {
+    state.length = parseInt(this.value, 10);
+    $('fLengthVal').textContent = state.length;
+    syncParamBar(this);
+    regenerate();
+  });
+  $('fWords').addEventListener('input', function () {
+    state.words = parseInt(this.value, 10);
+    $('fWordsVal').textContent = state.words;
+    syncParamBar(this);
+    regenerate();
+  });
+  ['cLower', 'cUpper', 'cDigits', 'cSymbols', 'cAvoid'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      var key = { cLower: 'lower', cUpper: 'upper', cDigits: 'digits', cSymbols: 'symbols', cAvoid: 'avoid' }[id];
+      state[key] = this.checked;
+      this.closest('.tg').classList.toggle('on', this.checked);
+      regenerate();
+    });
+  });
+  $('fSep').addEventListener('change', function () {
+    state.sep = this.value;
+    regenerate();
+  });
+  ['cCap', 'cNum'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      state[id === 'cCap' ? 'cap' : 'num'] = this.checked;
+      this.closest('.tg').classList.toggle('on', this.checked);
+      regenerate();
+    });
+  });
+  document.querySelectorAll('.mode').forEach(function (b) {
+    b.addEventListener('click', function () { setMode(b.dataset.mode); });
+  });
+  $('btnGen').addEventListener('click', function () { regenerate(); toast('New ' + (state.mode === 'password' ? 'password' : 'passphrase') + ' generated'); });
+  $('btnRegen').addEventListener('click', function () { regenerate(); });
+  $('btnCopy').addEventListener('click', function () {
+    var text = state.secret;
+    function done() { toast('Copied — store it in your password manager'); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) done(); else toast('Press ⌘/Ctrl+C to copy the selected text');
+      if (!ok) {
+        var range = document.createRange();
+        range.selectNodeContents($('secretText'));
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  /* ================================ expose =============================== */
+  window.PassForge = {
+    state: function () {
+      return {
+        mode: state.mode,
+        secret: state.secret,
+        length: state.length,
+        words: state.words,
+        sep: state.sep,
+        cap: state.cap,
+        num: state.num,
+        charsetSize: charsetFor(state).length,
+        bits: bitsFor(state),
+        rating: ratingFor(bitsFor(state)).label,
+        times: {
+          online: humanTime(bitsFor(state), 10).text,
+          bcrypt: humanTime(bitsFor(state), 1e4).text,
+          gpu: humanTime(bitsFor(state), 1e11).text
+        }
+      };
+    },
+    setMode: setMode,
+    regenerate: regenerate,
+    setLength: function (n) {
+      state.length = n;
+      $('fLength').value = n;
+      $('fLengthVal').textContent = n;
+      syncParamBar($('fLength'));
+      regenerate();
+    },
+    setWords: function (n) {
+      state.words = n;
+      $('fWords').value = n;
+      $('fWordsVal').textContent = n;
+      syncParamBar($('fWords'));
+      regenerate();
+    },
+    entropy: function (bits, rate) { return humanTime(bits, rate); },
+    wordList: function () { return WORDS.slice(); },
+    wordBits: WORD_BITS
+  };
+
+  /* ================================ start ================================ */
+  syncParamBar($('fLength'));
+  syncParamBar($('fWords'));
+  regenerate();
+})();
+</script>
+</body>
+</html>

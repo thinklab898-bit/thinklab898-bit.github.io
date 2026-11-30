@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiskSize — Position Sizing &amp; Risk-Reward (R:R) Calculator</title>
+<meta name="description" content="Set the money you are willing to lose, your entry and your stop, and get the exact position size, the risk in dollars, the reward-to-risk ratio and your 1R, 2R and 3R targets. Runs 100% in your browser.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/22-risk-size/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="RiskSize — Position Sizing &amp; Risk-Reward (R:R) Calculator">
+<meta property="og:description" content="Set the money you are willing to lose, your entry and your stop, and get the exact position size, the risk in dollars, the reward-to-risk ratio and your 1R, 2R and 3R targets. Runs 100% in your browser.">
+<meta property="og:url" content="https://thinklab898-bit.github.io/22-risk-size/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='white'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#495a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --bad:#dc2626; --bad-bg:#fef2f2; --bad-line:#fbd5d5;
+    --warn:#8a5a00; --warn-bg:#fff8e6; --warn-line:#f3e2c4;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(14,165,164,.10), transparent 70%);
+  }
+  .wrap{width:min(1180px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dd,dt,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+  input,select{font:inherit; color:inherit; min-width:0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.92em; background:#f1f5f9; padding:1px 4px; border-radius:4px}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.9); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:66px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em}
+  .hub{
+    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:var(--ink2); text-decoration:none; padding:7px 12px; border:1px solid var(--line2);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease;
+  }
+  .hub:hover{color:var(--brand-d); border-color:#cfdaea}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+  .hide-sm{font-style:normal}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:24px 0 18px; text-align:center}
+  .hero h1{
+    font-size:clamp(24px,2.9vw,35px); line-height:1.15; letter-spacing:-.9px;
+    font-weight:800; margin-bottom:9px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#0f9d9c 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:700px; margin-inline:auto; color:var(--ink2); font-size:14px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:11px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:4px 10px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr); gap:18px; align-items:start; scroll-margin-top:78px}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column; min-width:0;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 16px; border-bottom:1px solid var(--line); background:#fff;
+  }
+  .step{display:flex; align-items:center; gap:9px; min-width:0}
+  .step .num{
+    width:21px; height:21px; border-radius:7px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:11px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:12px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+  .pill{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:10.6px; font-weight:750; letter-spacing:.01em; color:#4a5a6e;
+    background:#f1f5f9; border:1px solid #e2e8f0; padding:2px 8px; border-radius:999px;
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .pill.ok{color:#0b7a55; background:var(--ok-bg); border-color:var(--ok-line)}
+  .pill.warn{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-line)}
+  .pill.bad{color:#b32222; background:var(--bad-bg); border-color:var(--bad-line)}
+
+  .btn{
+    cursor:pointer; border:1px solid var(--line2); background:#fff; color:var(--ink);
+    border-radius:10px; padding:7px 12px; font-size:12.5px; font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:.15s ease; white-space:nowrap;
+  }
+  .btn:hover{border-color:#bcc9db; box-shadow:0 4px 10px -6px rgba(15,23,42,.45)}
+  .btn:active{transform:translateY(1px)}
+  .btn-ghost{background:#f8fafc}
+  .btn-brand{
+    border:1px solid #bcd2ff; color:#12346f;
+    background:linear-gradient(180deg,#f3f8ff,#e3eeff);
+  }
+  .btn-brand:hover{border-color:#8fb4ff; background:linear-gradient(180deg,#eef5ff,#d7e6ff)}
+  .btn svg{width:14px; height:14px}
+
+  /* --------------------------------- form ---------------------------------- */
+  .form{padding:13px 16px 4px; display:grid; gap:11px}
+  .fset{display:grid; gap:5px}
+  .flabel{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+    font-weight:800; color:#8494a8;
+  }
+  .flabel em{font-style:normal; text-transform:none; letter-spacing:0; font-weight:650; color:#a6b2c1; font-size:10.5px}
+  .inrow{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .field{position:relative; display:block}
+  .field .pre{
+    position:absolute; left:10px; top:50%; transform:translateY(-50%);
+    font-size:12px; font-weight:750; color:#9aa8ba; pointer-events:none;
+  }
+  .field .suf{
+    position:absolute; right:10px; top:50%; transform:translateY(-50%);
+    font-size:10.5px; font-weight:750; color:#a6b2c1; pointer-events:none; letter-spacing:.02em;
+  }
+  input[type=number]{
+    width:100%; background:#fff; border:1px solid var(--line2); border-radius:10px;
+    padding:8px 10px; font-size:13px; font-weight:700; color:#17263d;
+    font-variant-numeric:tabular-nums; text-align:right;
+  }
+  .field.has-pre input{padding-left:22px}
+  .field.has-suf input{padding-right:30px}
+  input:focus,button:focus-visible,select:focus{outline:2px solid #93b6fb; outline-offset:1px}
+  input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  input[type=number]{-moz-appearance:textfield; appearance:textfield}
+  .small{font-size:11px; color:#93a0b1; font-weight:650}
+  .cell{display:grid; gap:3px; min-width:0}
+  .cap{font-size:9.4px; letter-spacing:.05em; text-transform:uppercase; color:#9aa8ba; font-weight:800}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+
+  .quick{display:flex; gap:6px; flex-wrap:wrap}
+  .qbtn{
+    cursor:pointer; border:1px solid var(--line2); background:#fbfcfe; border-radius:8px;
+    padding:4px 9px; font-size:11px; font-weight:700; color:#4a5a6e; font-variant-numeric:tabular-nums;
+  }
+  .qbtn:hover{border-color:#a9c6f5; color:var(--brand-d); background:#f4f8ff}
+  .qbtn.on{background:#eaf2ff; border-color:#a9c6f5; color:var(--brand-d)}
+
+  .switch{
+    display:flex; align-items:center; gap:9px; padding:9px 11px; border:1px solid var(--line);
+    border-radius:10px; background:#fbfcfe; cursor:pointer; font-size:12.5px; font-weight:650; color:#334155;
+  }
+  .switch input{width:15px; height:15px; accent-color:var(--brand); margin:0}
+  .switch span small{display:block; font-size:10.5px; color:var(--ink3); font-weight:600}
+
+  .form-foot{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    padding:11px 16px 13px; border-top:1px solid var(--line); background:#fcfdff;
+  }
+  .form-foot .btn{font-size:11.5px; padding:6px 10px}
+  .form-foot .grow{margin-right:auto}
+  .dip{padding:12px 16px 15px; border-top:1px solid var(--line); background:#fbfcfe}
+  .dip-h{font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; font-weight:800; color:#8494a8; margin-bottom:7px}
+  .dip-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:7px}
+  .dip-grid > div{border:1px solid var(--line); border-radius:9px; background:#fff; padding:6px 8px}
+  .dip-grid span{display:block; font-size:9.6px; color:#93a0b1; font-weight:750; white-space:nowrap}
+  .dip-grid b{font-size:13.5px; font-weight:800; color:#b32222; font-variant-numeric:tabular-nums; letter-spacing:-.3px}
+  .dip-note{margin-top:8px; font-size:10.6px; color:#93a0b1; line-height:1.45}
+
+  /* -------------------------------- results -------------------------------- */
+  .res{padding:13px 16px 0}
+  .hero-num .lab{font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; font-weight:800; color:#8494a8}
+  .hero-num .big{
+    display:flex; align-items:baseline; gap:7px; flex-wrap:wrap;
+    font-size:clamp(27px,3.3vw,37px); font-weight:800; letter-spacing:-1.4px;
+    font-variant-numeric:tabular-nums; line-height:1.05; margin-top:3px;
+  }
+  .hero-num .big small{font-size:13px; font-weight:750; letter-spacing:0; color:var(--ink3)}
+  .hero-num .sub{margin-top:6px; font-size:12px; color:#5a6f8c; font-weight:650}
+
+  .kv{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:12px}
+  .kv > div{border:1px solid var(--line); border-radius:11px; background:#fbfcfe; padding:8px 10px; min-width:0}
+  .kv dt{font-size:9.8px; letter-spacing:.06em; text-transform:uppercase; color:#8494a8; font-weight:800}
+  .kv dd{font-size:14px; font-weight:800; color:#17263d; margin-top:1px; font-variant-numeric:tabular-nums; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .kv dd small{font-size:10.5px; color:#93a0b1; font-weight:700; letter-spacing:0}
+
+  .rr{
+    display:flex; align-items:center; gap:12px; margin-top:12px;
+    border:1px solid #dbe6fb; border-radius:13px; padding:10px 13px;
+    background:linear-gradient(180deg,#f7faff,#eef4ff);
+  }
+  .rr-ico{
+    width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex:0 0 auto;
+    background:#dbe8ff; color:#1b46a8; font-size:15px; font-weight:900;
+  }
+  .rr-body{display:flex; flex-direction:column; line-height:1.25; min-width:0}
+  .rr-body b{font-size:19px; font-weight:800; letter-spacing:-.7px; font-variant-numeric:tabular-nums; color:#12346f}
+  .rr-body span{font-size:11.2px; color:#5a6f8c; font-weight:650}
+  .rr-right{margin-left:auto; text-align:right; line-height:1.25}
+  .rr-right b{display:block; font-size:14.5px; font-weight:800; color:#0b7a55; font-variant-numeric:tabular-nums}
+  .rr-right span{font-size:9.6px; letter-spacing:.05em; text-transform:uppercase; color:#8494a8; font-weight:800}
+
+  /* --------------------------------- ladder -------------------------------- */
+  .ladder{margin-top:13px; border:1px solid var(--line); border-radius:13px; background:#fbfcfe; padding:10px 12px 6px}
+  .lad-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:2px}
+  .lad-head b{font-size:11.5px; font-weight:800; color:#33465e; letter-spacing:-.1px}
+  .lad-head span{font-size:10px; color:#93a0b1; font-weight:700; text-transform:uppercase; letter-spacing:.05em; text-align:right}
+  .ladder svg{display:block; width:100%; height:auto}
+
+  /* -------------------------------- R table -------------------------------- */
+  .levels{margin-top:12px; border:1px solid var(--line); border-radius:13px; overflow:hidden}
+  .levels table{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums}
+  .levels th{
+    font-size:9.6px; letter-spacing:.05em; text-transform:uppercase; color:#8494a8; font-weight:800;
+    text-align:right; padding:7px 10px; background:#f7fafd; border-bottom:1px solid var(--line);
+  }
+  .levels th:first-child{text-align:left}
+  .levels td{padding:6px 10px; font-size:12px; font-weight:700; color:#33465e; text-align:right; border-bottom:1px solid #f2f6fb; white-space:nowrap}
+  .levels td:first-child{text-align:left; color:#54657a; font-weight:750}
+  .levels tr:last-child td{border-bottom:0}
+  .levels tr.entry td{background:#f7faff; color:#12346f; font-weight:800}
+  .levels tr.target td{background:#f2fbf6; color:#0b6b4c; font-weight:800}
+  .levels td.loss{color:#b32222}
+  .levels td.gain{color:#0b7a55}
+  .levels .tag{font-size:8.6px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; padding:1px 5px; border-radius:4px; margin-left:5px}
+  .levels .tag.risk{background:var(--bad-bg); border:1px solid var(--bad-line); color:#b32222}
+  .levels .tag.rw{background:var(--ok-bg); border:1px solid var(--ok-line); color:#0b7a55}
+
+  .notes{margin-top:11px; display:grid; gap:6px}
+  .note{
+    display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border-radius:10px;
+    font-size:11.5px; line-height:1.5; background:#fbfcfe; border:1px solid #e8eef7; color:#54657a;
+  }
+  .note b{color:#33465e; font-weight:750}
+  .note.warn{background:var(--warn-bg); border-color:var(--warn-line); color:#7a5300}
+  .note.bad{background:var(--bad-bg); border-color:var(--bad-line); color:#9b2727}
+  .note.ok{background:var(--ok-bg); border-color:var(--ok-line); color:#0b6b4c}
+  .note i{font-style:normal; font-weight:900; flex:0 0 auto}
+
+  .pnote{
+    margin:12px 16px 14px; padding:9px 11px; border-radius:11px;
+    background:#fbfcfe; border:1px solid #e8eef7; color:#54657a; font-size:11px; line-height:1.55;
+  }
+  .pnote b{color:#33465e; font-weight:750}
+
+  /* ------------------------------ monetisation ----------------------------- */
+  .support{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:18px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:12px 15px; border-radius:15px; border:1px solid var(--line); background:#fff;
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease; min-width:0;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#cfdaea}
+  .sup-ico{
+    width:38px; height:38px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center; font-size:18px;
+    background:#eef5ff; border:1px solid #d8e6ff;
+  }
+  .sup-tv{background:linear-gradient(180deg,#ffffff,#f7fbff); border-color:#d8e8f7}
+  .sup-tv .sup-ico{background:#eaf6ff; border:1px solid #cfe8fb}
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.4px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.3px; color:var(--ink3)}
+  .sup-cta{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:12px; font-weight:800; white-space:nowrap; color:#1b46a8;
+    padding:7px 11px; border-radius:9px; background:#eff5ff; border:1px solid #d6e4ff;
+  }
+  .sup-cta svg{width:13px; height:13px}
+  .slot{
+    position:absolute; top:-8px; right:12px; font-size:9px; font-weight:800; letter-spacing:.1em;
+    text-transform:uppercase; color:#94a3b8; background:#fff; border:1px solid var(--line2);
+    padding:1px 6px; border-radius:5px;
+  }
+  .disc{color:#8794a7}
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:30px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:10px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details.faqitem{border-top:1px solid var(--line)}
+  details.faqitem:first-child{border-top:0}
+  .faqitem summary{
+    cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:13px 16px; font-size:13.8px; font-weight:700; letter-spacing:-.1px;
+  }
+  .faqitem summary::-webkit-details-marker{display:none}
+  .faqitem summary .pm{color:var(--brand); font-weight:800; font-size:16px; line-height:1; transition:transform .18s}
+  .faqitem[open] summary .pm{transform:rotate(45deg)}
+  .faqitem p{padding:0 16px 14px; color:var(--ink2); font-size:13px; max-width:96ch}
+  .faqitem p b{color:var(--ink); font-weight:700}
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{margin:32px 0 26px; padding-top:16px; border-top:1px solid var(--line)}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .foot p{font-size:11.5px; color:var(--ink3); max-width:680px; line-height:1.6}
+  .foot p b{color:#4a5a6e}
+  .foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+  .foot nav a{text-decoration:none}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translate(-50%,16px); z-index:60;
+    background:#0f172a; color:#fff; font-size:12.5px; font-weight:650; padding:10px 15px; border-radius:11px;
+    box-shadow:0 14px 30px -14px rgba(15,23,42,.8); opacity:0; pointer-events:none; transition:.22s ease;
+    max-width:calc(100% - 32px); text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+  .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1020px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 28px)}
+    .hide-sm{display:none}
+    .hdr{flex-wrap:wrap; padding:9px 0; gap:6px; min-height:0}
+    .trust{font-size:10.8px; padding:5px 10px}
+    .hero{padding:16px 0 14px}
+    .hero h1{letter-spacing:-.6px}
+    .hero p{font-size:13px}
+    .chips{gap:5px; margin-top:9px}
+    .chip{font-size:10.5px; padding:3px 8px}
+    .tool-grid{gap:13px}
+    .panel-head{padding:9px 12px}
+    .form{padding:11px 12px 4px}
+    .form-foot{padding:9px 12px 10px}
+    .res{padding:11px 12px 0}
+    .pnote{margin:11px 12px 13px}
+    .faq{margin-top:24px}
+    .faq h2{font-size:17.5px}
+    .faqitem summary{font-size:13px; padding:12px 13px}
+    .faqitem p{font-size:12.4px; padding:0 13px 13px}
+    .foot nav{gap:12px}
+    .levels td{font-size:11.2px; padding:5.4px 7px}
+    .levels th{font-size:9.2px; padding:6px 7px}
+  }
+  @media (max-width:520px){
+    .riskrow{grid-template-columns:78px minmax(0,1fr)}
+    .riskrow .quick{justify-content:flex-start; gap:4px}
+    .riskrow .qbtn{padding:4px 6px; font-size:10.5px}
+  }
+  @media (max-width:420px){
+    .brand-txt em{display:none}
+    .hdr{flex-wrap:wrap; gap:6px 8px; min-height:54px}
+    .brand{gap:8px}
+    .mark{width:33px; height:33px; border-radius:10px}
+    .mark svg{width:18px; height:18px}
+    .brand-txt strong{font-size:16px}
+    .trust{font-size:9.7px; padding:4px 9px 4px 8px; gap:5px}
+    .trust .dot{width:5px; height:5px; box-shadow:0 0 0 2px rgba(14,159,110,.16)}
+    .kv{grid-template-columns:1fr 1fr}
+    .kv > div:first-child{grid-column:1 / -1}
+    .sup{padding:11px 12px; gap:9px}
+    .sup-cta{padding:6px 9px; font-size:11px}
+    .sup-body strong{font-size:12.6px}
+    .sup-body span{font-size:10.6px}
+    .hero-num .big{font-size:29px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool" aria-label="RiskSize home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.5 17.5h17"/>
+          <path d="M3.5 20.5V3.5"/>
+          <path d="M7 14.5V9.5M12 14.5V5.5M17 14.5v-3"/>
+          <path d="M4.6 6.2 8 3.6l3.4 2.6L19 2.8" stroke-dasharray="2 2.4"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>RiskSize</strong>
+        <em>Position Size &amp; R:R</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>100% On-Device</b><i class="hide-sm"> · Nothing uploaded</i></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Decide the loss first. <span>The size follows.</span></h1>
+    <p>Most people pick how much to buy and then hope the stop holds. This does it the other way round: you name the money you are willing to lose and where you are wrong on the chart, and it hands you the exact size — plus the R-multiples your target is really worth.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> Long or short</span>
+      <span class="chip"><i>✓</i> Fees included</span>
+      <span class="chip"><i>✓</i> 1R / 2R / 3R levels</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+    </div>
+  </section>
+
+  <section class="tool-grid" id="tool">
+
+    <!-- --------------------------------- inputs -------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">1</span>
+          <h2>The trade</h2>
+        </div>
+        <span class="pill" id="pillSide">long</span>
+      </div>
+
+      <div class="form">
+        <div class="fset">
+          <label class="flabel" for="fBalance">Account balance</label>
+          <label class="field has-pre"><span class="pre" aria-hidden="true">$</span>
+            <input id="fBalance" type="number" value="25000" min="1" step="100">
+          </label>
+        </div>
+
+        <div class="fset">
+          <label class="flabel">Risk per trade <em>of the account</em></label>
+          <div class="inrow riskrow">
+            <label class="field has-suf"><span class="suf" aria-hidden="true">%</span>
+              <input id="fRisk" type="number" value="1" min="0.05" max="20" step="0.1" aria-label="Risk percent per trade">
+            </label>
+            <div class="quick" style="align-items:center" id="riskQuick">
+              <button class="qbtn" type="button" data-risk="0.5">0.5%</button>
+              <button class="qbtn on" type="button" data-risk="1">1%</button>
+              <button class="qbtn" type="button" data-risk="2">2%</button>
+              <button class="qbtn" type="button" data-risk="3">3%</button>
+            </div>
+          </div>
+          <span class="small" id="riskNote">—</span>
+        </div>
+
+        <div class="fset">
+          <label class="flabel">Prices <em>whatever currency you trade</em></label>
+          <div class="grid2">
+            <div class="cell"><span class="cap">Entry</span>
+              <span class="field has-pre"><span class="pre" aria-hidden="true">$</span><input id="fEntry" type="number" value="148.20" min="0.0001" step="0.01" aria-label="Entry price"></span>
+            </div>
+            <div class="cell"><span class="cap">Stop-loss</span>
+              <span class="field has-pre"><span class="pre" aria-hidden="true">$</span><input id="fStop" type="number" value="142.10" min="0.0001" step="0.01" aria-label="Stop-loss price"></span>
+            </div>
+            <div class="cell"><span class="cap">Take-profit</span>
+              <span class="field has-pre"><span class="pre" aria-hidden="true">$</span><input id="fTarget" type="number" value="166.50" min="0.0001" step="0.01" aria-label="Take-profit price"></span>
+            </div>
+            <div class="cell"><span class="cap">Commission / side</span>
+              <span class="field has-suf"><input id="fFee" type="number" value="0.05" min="0" max="3" step="0.01" aria-label="Commission percent per side"><span class="suf" aria-hidden="true">%</span></span>
+            </div>
+          </div>
+        </div>
+
+        <label class="switch" for="fFrac">
+          <input id="fFrac" type="checkbox">
+          <span>Allow fractional units
+            <small>On for crypto and fractional shares; off rounds down to whole units</small>
+          </span>
+        </label>
+      </div>
+
+      <div class="form-foot">
+        <button class="btn btn-brand grow" type="button" id="btnSample">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
+          Load sample trade
+        </button>
+        <button class="btn btn-ghost" type="button" id="btnFlip">Flip short</button>
+      </div>
+
+      <div class="dip">
+        <div class="dip-h">A losing streak at this size</div>
+        <div class="dip-grid">
+          <div><span>5 in a row</span><b id="dip5">—</b></div>
+          <div><span>10 in a row</span><b id="dip10">—</b></div>
+          <div><span>20 in a row</span><b id="dip20">—</b></div>
+        </div>
+        <p class="dip-note">What is left of the account if every trade stops out. This is the number that decides whether a strategy survives its bad month.</p>
+      </div>
+    </div>
+
+    <!-- -------------------------------- results -------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">2</span>
+          <h2>Your position</h2>
+        </div>
+        <span class="pill ok" id="pillLive">● live</span>
+      </div>
+
+      <div class="res">
+        <div class="hero-num">
+          <span class="lab" id="bigLab">Buy this much</span>
+          <div class="big">
+            <span id="bigUnits">0</span>
+            <small id="bigUnitsSub">units</small>
+          </div>
+          <div class="sub" id="bigSub">—</div>
+        </div>
+
+        <dl class="kv">
+          <div><dt>Money at risk</dt><dd id="kvRisk">—</dd></div>
+          <div><dt>Position value</dt><dd id="kvPos">—</dd></div>
+          <div><dt>Of the account</dt><dd id="kvPct">—</dd></div>
+        </dl>
+
+        <div class="rr">
+          <span class="rr-ico" aria-hidden="true">⚖</span>
+          <span class="rr-body">
+            <b id="rrRatio">1 : 0</b>
+            <span id="rrNote">reward against 1 unit of risk</span>
+          </span>
+          <span class="rr-right">
+            <b id="rrReward">0%</b>
+            <span>break-even hit rate</span>
+          </span>
+        </div>
+
+        <div class="ladder">
+          <div class="lad-head"><b>The trade on a price ladder</b><span id="ladNote">stop · entry · R levels</span></div>
+          <svg id="ladSvg" viewBox="0 0 620 250" role="img" aria-labelledby="ladTitle">
+            <title id="ladTitle">Price ladder from stop-loss to take-profit</title>
+          </svg>
+        </div>
+
+        <div class="levels">
+          <table>
+            <thead><tr><th>Level</th><th>Price</th><th>P / L</th><th>Account</th></tr></thead>
+            <tbody id="levelBody"></tbody>
+          </table>
+        </div>
+
+        <div class="notes" id="notes"></div>
+      </div>
+
+      <div class="pnote">
+        <b>How the size is worked out:</b> risk budget ÷ (distance to the stop + the commission you pay going in and coming out).
+        That is why the position is slightly smaller than a fee-free calculation — the fee is a real loss on a stopped-out trade,
+        and leaving it out quietly breaks your 1% rule.
+      </div>
+    </div>
+  </section>
+
+  <!-- ----------------------------- monetisation ----------------------------- -->
+  <section class="support" aria-label="Support and partners">
+    <a class="sup sup-tv" href="https://www.tradingview.com/?aff_id=1175284&aff_sub=localkit&source=localkit" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="slot">Partner</span>
+      <span class="sup-ico" aria-hidden="true">📈</span>
+      <span class="sup-body">
+        <strong>Put the stop where the chart says, not where you hope</strong>
+        <span>TradingView · structure, volume and alerts on the level you chose</span>
+      </span>
+      <span class="sup-cta">Open charts
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </span>
+    </a>
+  </section>
+
+  <!-- ---------------------------------- faq ---------------------------------- -->
+  <section class="faq" id="faq">
+    <h2>The arithmetic that keeps you in the game</h2>
+    <div class="faq-list">
+      <details class="faqitem" open>
+        <summary>Why size from the stop instead of the position? <span class="pm">＋</span></summary>
+        <p>Because the stop is the only number that decides what a losing trade costs. Pick a position size first and the loss is whatever the chart gives you; pick the risk first and the size bends to fit. With a 1% rule on a $25,000 account you can lose $250 twenty times in a row and still have half your money — that is what makes a losing streak survivable. The same $250 risk means 40 units when the stop is $6.10 away and 12 units when it is $20 away. Same risk, different trade.</p>
+      </details>
+      <details class="faqitem">
+        <summary>What does 1R mean, and why does everyone talk about it? <span class="pm">＋</span></summary>
+        <p><b>1R is the money you put at risk on the trade</b> — here, the 1% you decided to lose if the stop is hit. Once risk is measured in R, results become comparable across trades of different sizes: a +2R win is twice your risk, whoever you are and whatever the stock costs. It also makes the maths of a strategy visible. Win 40% of trades at an average +2R and lose 60% at −1R, and you still make money — which is why a 1:3 setup with a poor hit rate can beat a “safe” 1:1.</p>
+      </details>
+      <details class="faqitem">
+        <summary>My broker doesn't do fractional units. What changes? <span class="pm">＋</span></summary>
+        <p>Turn the toggle off and the size rounds <b>down</b> to a whole number, so you are never risking more than you meant to. On expensive shares that can be a big difference: if one unit risks more than your whole budget, the tool returns zero and tells you so — the honest answer is that this trade is too big for this account, not that you should shave the stop to make it fit. On crypto, fractional is normal and the toggle barely matters.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Should the commission really be in the risk? <span class="pm">＋</span></summary>
+        <p>Yes, and it is the part people forget. A stop-out costs you the price difference <b>plus</b> the commission on the way in and the way out — and on a tight stop those two can be a noticeable share of the loss. At 0.05% a side and a $6 stop distance on a $148 share, the round trip adds about 2.4% to your loss, so the position comes out slightly smaller. On a market with a wide spread, add the slippage too: the price you are stopped at is rarely the price you wrote down.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Is a 1:3 target realistic, or is that marketing? <span class="pm">＋</span></summary>
+        <p>It is realistic to <b>measure</b>, not to promise. A 1:3 target only makes sense if the chart has room to reach it before the stop — a resistance level, a measured move, the other side of a range. What kills high-R plans is not the ratio but the hit rate: if the target is far away, most trades will fail to reach it, and the strategy only works if the winners are big enough to pay for the losers. Put your target where the price actually has a reason to go, then read the R the tool gives you.</p>
+      </details>
+      <details class="faqitem">
+        <summary>What about gaps, slippage and leverage? <span class="pm">＋</span></summary>
+        <p>A stop is an instruction, not a guarantee. Overnight news can open far past it, and on a leveraged position the same gap costs several times more. This calculator assumes a clean fill at the stop price with the commission you entered — treat it as the <b>best case for a loss</b>, not the worst. If you trade leveraged products, size on the assumption that the loss can exceed 1R, and keep the position small enough to survive it.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>RiskSize</b> — a single HTML file with no server, no analytics and no external requests. Your balance and prices never leave the tab.<br>
+      Position sizing arithmetic only, not investment advice. A perfect size does not make a bad trade good.<br>
+      <span class="disc">Some links on this page are affiliate links; we may earn a commission at no extra cost to you.</span></p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="text-align:center;padding:20px">RiskSize does the sizing in your browser with JavaScript. Please enable it to use the calculator.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+
+  /* -------------------------------- helpers -------------------------------- */
+  function num(id) {
+    var v = parseFloat(String($(id).value).replace(/,/g, ''));
+    return isFinite(v) ? v : 0;
+  }
+  function money(v) {
+    if (!isFinite(v)) v = 0;
+    var neg = v < 0, a = Math.abs(v);
+    var s = a.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (neg ? '−$' : '$') + s;
+  }
+  function money0(v) {
+    if (!isFinite(v)) v = 0;
+    var neg = v < 0, a = Math.abs(v);
+    return (neg ? '−$' : '$') + Math.round(a).toLocaleString('en-US');
+  }
+  function price(v) {
+    if (!isFinite(v)) v = 0;
+    var a = Math.abs(v);
+    var d = a < 1 ? 4 : (a < 100 ? 2 : 2);
+    return (v < 0 ? '−$' : '$') + a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function unitsFmt(v) {
+    if (!isFinite(v)) v = 0;
+    var a = Math.abs(v);
+    var d = (a > 0 && a < 1) ? 4 : (a % 1 === 0 ? 0 : 2);
+    return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  /* ------------------------------- computation ------------------------------ */
+  function calc() {
+    var balance = Math.max(1, num('fBalance'));
+    var riskPct = Math.max(0, num('fRisk'));
+    var entry = num('fEntry'), stop = num('fStop'), target = num('fTarget');
+    var fee = Math.max(0, num('fFee')) / 100;
+    var frac = $('fFrac').checked;
+
+    var long = stop < entry;
+    var dist = Math.abs(entry - stop);
+    var budget = balance * riskPct / 100;
+    var feePerUnit = (entry + stop) * fee;          /* commission in and out, approximated at the stop */
+    var perUnitRisk = dist + feePerUnit;
+
+    var valid = entry > 0 && stop > 0 && dist > 0;
+    var targetOk = target > 0 && ((long && target > entry) || (!long && target < entry));
+
+    var rawUnits = perUnitRisk > 0 ? budget / perUnitRisk : 0;
+    var size = frac ? rawUnits : Math.floor(rawUnits);
+    if (!isFinite(size) || size < 0) size = 0;
+
+    var positionValue = size * entry;
+    var actualRisk = size * perUnitRisk;
+    var R = dist > 0 ? Math.abs(target - entry) / dist : 0;
+
+    var bePrice = long ? entry * (1 + fee) / (1 - fee) : entry * (1 - fee) / (1 + fee);
+    var rewardAtTarget = size * (Math.abs(target - entry) - (entry + target) * fee);
+
+    var levels = [];
+    for (var k = 0; k <= 3; k++) {
+      var p = long ? entry + k * dist : entry - k * dist;
+      var pnl = k === 0 ? -(size * perUnitRisk) : size * (k * dist - (entry + p) * fee);
+      levels.push({ k: k, price: p, pnl: pnl });
+    }
+
+    return {
+      balance: balance, riskPct: riskPct, budget: budget, entry: entry, stop: stop, target: target,
+      fee: fee, frac: frac, long: long, dist: dist, feePerUnit: feePerUnit, perUnitRisk: perUnitRisk,
+      valid: valid, targetOk: targetOk, rawUnits: rawUnits, size: size, positionValue: positionValue,
+      actualRisk: actualRisk, actualRiskPct: actualRisk / balance * 100, R: R,
+      bePrice: bePrice, rewardAtTarget: rewardAtTarget, levels: levels,
+      targetPnl: size * (Math.abs(target - entry) - (entry + target) * fee)
+    };
+  }
+
+  /* --------------------------------- ladder -------------------------------- */
+  function drawLadder(r) {
+    var svg = $('ladSvg');
+    if (!r.valid || !r.targetOk) {
+      svg.innerHTML = '<title id="ladTitle">Price ladder</title>' +
+        '<text x="300" y="120" text-anchor="middle" fill="#a6b2c1" font-size="12" font-weight="600" font-family="inherit">' +
+        (r.valid ? 'Put the target on the other side of the entry to plot it' : 'Enter an entry and a stop to plot the trade') + '</text>';
+      return;
+    }
+    var cw = svg.clientWidth || 0;
+    var compact = cw > 0 ? cw < 430 : window.innerWidth < 560;
+    var W = compact ? Math.max(300, Math.round(cw || 380)) : 620;
+    var H = compact ? 230 : 250;
+    var padT = 14, padB = 14;
+    var padR = compact ? 112 : 168, padL = compact ? 26 : 40;
+    var fsBig = compact ? 10.5 : 12.5, fsSml = compact ? 9.4 : 11;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+    var top = Math.max(r.entry, r.stop, r.target, r.levels[3].price);
+    var bot = Math.min(r.entry, r.stop, r.target, r.levels[3].price);
+    var span = top - bot || Math.max(top * 0.1, 1);
+    top += span * 0.10; bot -= span * 0.10;
+
+    function y(v) { return padT + (top - v) / (top - bot) * (H - padT - padB); }
+    var x0 = padL, x1 = W - padR;
+
+    var out = '<title id="ladTitle">Price ladder: stop ' + price(r.stop) + ', entry ' + price(r.entry) + ', target ' + price(r.target) + '</title>';
+    out += '<defs><linearGradient id="gRisk" x1="0" y1="0" x2="0" y2="1">' +
+           '<stop offset="0" stop-color="#ef4444" stop-opacity=".16"/><stop offset="1" stop-color="#ef4444" stop-opacity=".05"/></linearGradient>' +
+           '<linearGradient id="gRew" x1="0" y1="0" x2="0" y2="1">' +
+           '<stop offset="0" stop-color="#10b981" stop-opacity=".05"/><stop offset="1" stop-color="#10b981" stop-opacity=".18"/></linearGradient></defs>';
+
+    /* zones between stop and entry (risk) and entry and target (reward) */
+    var yEntry = y(r.entry), yStop = y(r.stop), yTgt = y(r.target);
+    out += '<rect x="' + x0 + '" y="' + Math.min(yEntry, yStop) + '" width="' + (x1 - x0) + '" height="' +
+           Math.abs(yStop - yEntry) + '" fill="url(#gRisk)"/>';
+    out += '<rect x="' + x0 + '" y="' + Math.min(yEntry, yTgt) + '" width="' + (x1 - x0) + '" height="' +
+           Math.abs(yTgt - yEntry) + '" fill="url(#gRew)"/>';
+    out += '<line x1="' + x0 + '" y1="' + padT + '" x2="' + x0 + '" y2="' + (H - padB) + '" stroke="#dbe3ee" stroke-width="2"/>';
+
+    var marks = [];
+    var rHit = r.targetOk ? Math.round(r.R) : 0;
+    var targetOnR = r.targetOk && rHit >= 1 && rHit <= 3 && Math.abs(r.R - rHit) < 0.05;
+    marks.push({ v: r.stop, c: '#dc2626', t: price(r.stop) + '  stop (−1R)', s: true });
+    for (var k = 1; k <= 3; k++) {
+      var isT = targetOnR && k === rHit;
+      marks.push({
+        v: r.levels[k].price, c: isT ? '#0b6b4c' : '#0e9f6e',
+        t: price(r.levels[k].price) + '  ' + k + 'R' + (isT ? ' = target' : ''),
+        s: isT, dash: !isT
+      });
+    }
+    marks.push({ v: r.entry, c: '#2563eb', t: price(r.entry) + '  entry', s: true });
+    if (!targetOnR) {
+      marks.push({ v: r.target, c: '#0b6b4c', t: price(r.target) + '  target (' + (r.R > 0 ? (Math.round(r.R * 100) / 100) : '0') + 'R)', s: true });
+    }
+    marks.push({ v: r.bePrice, c: '#94a3b8', t: price(r.bePrice) + '  break-even', s: false, dash: true });
+
+    marks.forEach(function (m) {
+      m.y = y(m.v);
+      out += '<line x1="' + x0 + '" y1="' + m.y + '" x2="' + (x1 + 5) + '" y2="' + m.y + '" stroke="' + m.c +
+             '" stroke-width="' + (m.s ? 2 : 1.2) + '"' + (m.dash ? ' stroke-dasharray="5 4"' : '') +
+             ' opacity="' + (m.s ? 1 : .75) + '"/>';
+      out += '<circle cx="' + x0 + '" cy="' + m.y + '" r="' + (m.s ? 4.6 : 3.2) + '" fill="#fff" stroke="' + m.c + '" stroke-width="2"/>';
+    });
+
+    var GAP = compact ? 13 : 15;
+    var labels = marks.slice().sort(function (a, b) { return a.y - b.y; });
+    for (var i = 0; i < labels.length; i++) {
+      labels[i].ty = (i === 0) ? labels[i].y : Math.max(labels[i].y, labels[i - 1].ty + GAP);
+    }
+    var overflow = labels.length ? labels[labels.length - 1].ty - (H - padB + 2) : 0;
+    if (overflow > 0) labels.forEach(function (m) { m.ty -= overflow; });
+    labels.forEach(function (m) {
+      out += '<text x="' + (x1 + (compact ? 8 : 12)) + '" y="' + (m.ty + 3.7) + '" font-size="' + (m.s ? fsBig : fsSml) +
+             '" font-weight="' + (m.s ? 800 : 700) + '" fill="' + m.c + '" font-family="inherit">' + m.t + '</text>';
+    });
+
+    /* zone captions */
+    if (Math.abs(yStop - yEntry) > 26) {
+      out += '<text x="' + (x0 + 8) + '" y="' + ((yStop + yEntry) / 2 + 3.4) + '" font-size="9.2" font-weight="800" letter-spacing=".06em" fill="#c23434" font-family="inherit">RISK</text>';
+    }
+    if (Math.abs(yTgt - yEntry) > 26) {
+      out += '<text x="' + (x0 + 8) + '" y="' + ((yTgt + yEntry) / 2 + 3.4) + '" font-size="9.2" font-weight="800" letter-spacing=".06em" fill="#0b7a55" font-family="inherit">REWARD</text>';
+    }
+
+    svg.innerHTML = out;
+  }
+
+  /* --------------------------------- render -------------------------------- */
+  function render() {
+    var r = calc();
+
+    $('pillSide').textContent = r.valid ? (r.long ? 'long' : 'short') : 'check prices';
+    $('pillSide').className = 'pill' + (r.long ? ' ok' : ' warn');
+
+    $('bigLab').textContent = r.long ? 'Buy this much' : 'Short this much';
+    $('bigUnits').textContent = r.valid ? unitsFmt(r.size) : '—';
+    $('bigUnitsSub').textContent = r.size === 1 ? 'unit' : 'units';
+
+    if (!r.valid) {
+      $('bigSub').textContent = 'Entry and stop must be different prices, both above zero.';
+    } else if (r.size <= 0) {
+      $('bigSub').textContent = 'Your risk budget of ' + money0(r.budget) + ' does not cover one unit’s ' + money(r.perUnitRisk) + ' risk.';
+    } else {
+      $('bigSub').innerHTML = money0(r.positionValue) + ' of stock for a ' + money0(r.actualRisk) +
+        ' loss if the stop fills · ' + price(r.dist) + ' to the stop';
+    }
+
+    $('kvRisk').innerHTML = money0(r.actualRisk) + ' <small>' + r.actualRiskPct.toFixed(2) + '%</small>';
+    $('kvPos').textContent = money0(r.positionValue);
+    $('kvPct').innerHTML = (r.positionValue / r.balance * 100).toFixed(1) + '% <small>of account</small>';
+
+    var ratio = (r.targetOk && r.R > 0) ? '1 : ' + String(Math.round(r.R * 100) / 100) : '1 : —';
+    $('rrRatio').textContent = ratio;
+    $('rrNote').textContent = r.targetOk
+      ? money0(r.actualRisk) + ' risked to make ' + money0(r.rewardAtTarget) + ' at the target'
+      : 'put the target beyond the entry';
+    $('rrReward').textContent = (r.targetOk && r.R > 0) ? Math.round(1 / (1 + r.R) * 100) + '%' : '—';
+
+    $('riskNote').innerHTML = money0(r.budget) + ' is what you accept losing on this trade.';
+
+    /* R table */
+    var body = $('levelBody'), h = '';
+    var rows = [];
+    rows.push({ label: 'Stop-loss', tag: '<span class="tag risk">−1R</span>', price: r.stop, pnl: -(r.actualRisk), cls: 'loss' });
+    rows.push({ label: 'Entry', tag: '', price: r.entry, pnl: 0, cls: 'entry' });
+    rows.push({ label: 'Break-even', tag: '', price: r.bePrice, pnl: 0, cls: '' });
+    for (var k = 1; k <= 3; k++) {
+      var nearTarget = r.targetOk && Math.abs(r.R - k) < 0.05;
+      rows.push({ label: k + 'R', tag: nearTarget ? '<span class="tag rw">target</span>' : '', price: r.levels[k].price, pnl: r.levels[k].pnl, cls: 'gain' });
+    }
+    if (r.targetOk && r.R > 0) {
+      var dup = false;
+      for (var j = 1; j <= 3; j++) if (Math.abs(r.R - j) < 0.05) dup = true;
+      if (!dup) rows.push({ label: 'Target', tag: '<span class="tag rw">' + r.R.toFixed(1) + 'R</span>', price: r.target, pnl: r.rewardAtTarget, cls: 'target' });
+    }
+
+    rows.forEach(function (x) {
+      if (x.hide) return;
+      var cls = x.cls || '';
+      h += '<tr class="' + cls + '"><td>' + x.label + x.tag + '</td><td>' + price(x.price) + '</td>' +
+           '<td class="' + (x.pnl > 0 ? 'gain' : (x.pnl < 0 ? 'loss' : '')) + '">' +
+           (x.pnl === 0 ? '—' : (x.pnl > 0 ? '+' : '') + money0(x.pnl)) + '</td>' +
+           '<td>' + (x.pnl === 0 ? '—' : (x.pnl > 0 ? '+' : '') + (x.pnl / r.balance * 100).toFixed(2) + '%') + '</td></tr>';
+    });
+    body.innerHTML = h;
+
+    drawLadder(r);
+    drawNotes(r);
+
+    /* survivability of a losing streak */
+    var p = r.actualRiskPct / 100;
+    [5, 10, 20].forEach(function (n) {
+      var left = Math.pow(1 - p, n);
+      var el = $('dip' + n);
+      if (el) el.textContent = '−' + ((1 - left) * 100).toFixed(1) + '%';
+    });
+  }
+
+  function drawNotes(r) {
+    var box = $('notes'), h = '';
+    function note(kind, icon, text) {
+      h += '<div class="note ' + kind + '"><i>' + icon + '</i><span>' + text + '</span></div>';
+    }
+
+    if (!r.valid) {
+      note('bad', '!', '<b>Fix the prices:</b> the entry and the stop are the same, or one of them is missing. Nothing can be sized without a place you are wrong.');
+    } else if (r.size <= 0) {
+      note('bad', '!', '<b>Too big for this account.</b> One unit risks ' + money(r.perUnitRisk) + ' and your budget is ' + money0(r.budget) +
+        '. Either widen the account, tighten the stop to somewhere the chart actually supports, or pass — shaving the stop to fit a size is how a 1% rule becomes a 3% loss.');
+    } else {
+      if (!r.targetOk) {
+        note('warn', '!', '<b>No target yet.</b> A position without a take-profit is a position you will exit on emotion. Add the level you would be happy to sell at.');
+      } else if (r.R < 1) {
+        note('warn', '⚠', '<b>The target is closer than the stop</b> (1 : ' + r.R.toFixed(2) + '). You need a hit rate above ' +
+          Math.round(1 / (1 + r.R) * 100) + '% just to break even on this setup.');
+      } else if (r.R >= 2) {
+        note('ok', '✓', '<b>1 : ' + r.R.toFixed(1) + ' reward-to-risk.</b> At this ratio you break even on a hit rate of about ' +
+          Math.round(1 / (1 + r.R) * 100) + '% — the rest is edge.');
+      }
+
+      if (!r.frac) {
+        var lost = (r.budget - r.actualRisk);
+        if (lost > 0.5) {
+          note('', '↓', '<b>Rounded down to whole units.</b> ' + unitsFmt(r.rawUnits) + ' would fit the budget; ' + unitsFmt(r.size) +
+            ' leaves ' + money(lost) + ' unused, so your real risk is ' + r.actualRiskPct.toFixed(2) + '%, not ' + r.riskPct + '%.');
+        }
+      }
+      if (r.riskPct > 3) {
+        note('warn', '⚠', '<b>' + r.riskPct + '% per trade is aggressive.</b> Five losses in a row — ordinary for any strategy — would cost about ' +
+          Math.round(r.riskPct * 5) + '% of the account.');
+      }
+      if (r.dist / r.entry < 0.008) {
+        note('warn', '⚠', '<b>That stop is inside the noise.</b> ' + (r.dist / r.entry * 100).toFixed(2) +
+          '% from entry is inside a normal day’s range for most liquid shares; expect to be stopped by the spread alone.');
+      }
+      var lev = r.positionValue / r.balance;
+      if (lev > 3) {
+        note('warn', '⚠', '<b>The position is ' + lev.toFixed(1) + '× the account.</b> That only works with margin or leverage, and a gap through the stop then costs more than 1R.');
+      }
+    }
+    box.innerHTML = h;
+  }
+
+  /* --------------------------------- toast --------------------------------- */
+  var toastEl = $('toast'), toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
+  }
+
+  /* --------------------------------- wiring -------------------------------- */
+  ['fBalance', 'fRisk', 'fEntry', 'fStop', 'fTarget', 'fFee'].forEach(function (id) {
+    $(id).addEventListener('input', render);
+    $(id).addEventListener('change', render);
+  });
+  $('fFrac').addEventListener('change', render);
+  $('fRisk').addEventListener('input', markRisk);
+
+  function markRisk() {
+    var v = num('fRisk');
+    document.querySelectorAll('#riskQuick .qbtn').forEach(function (b) {
+      b.classList.toggle('on', Math.abs(Number(b.getAttribute('data-risk')) - v) < 0.001);
+    });
+  }
+  document.querySelectorAll('#riskQuick .qbtn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $('fRisk').value = b.getAttribute('data-risk');
+      markRisk();
+      render();
+    });
+  });
+
+  var SAMPLE = { balance: 25000, risk: 1, entry: 148.20, stop: 142.10, target: 166.50, fee: 0.05, frac: false };
+  function loadSample() {
+    $('fBalance').value = SAMPLE.balance;
+    $('fRisk').value = SAMPLE.risk;
+    $('fEntry').value = SAMPLE.entry.toFixed(2);
+    $('fStop').value = SAMPLE.stop.toFixed(2);
+    $('fTarget').value = SAMPLE.target.toFixed(2);
+    $('fFee').value = SAMPLE.fee.toFixed(2);
+    $('fFrac').checked = SAMPLE.frac;
+    markRisk();
+    render();
+  }
+  $('btnSample').addEventListener('click', function () { loadSample(); toast('Sample trade loaded'); });
+  $('btnFlip').addEventListener('click', function () {
+    var e = num('fEntry'), s = num('fStop'), t = num('fTarget');
+    $('fStop').value = (2 * e - s).toFixed(2);
+    $('fTarget').value = (2 * e - t).toFixed(2);
+    render();
+    toast('Flipped to the other side of the entry');
+  });
+
+  /* redraw when the available width changes */
+  var rzTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(function () { drawLadder(calc()); }, 180);
+  });
+
+  /* ---------------------------------- boot --------------------------------- */
+  loadSample();
+
+  window.RiskSize = {
+    calc: calc,
+    sample: loadSample,
+    state: function () {
+      var r = calc();
+      return {
+        long: r.long, size: Math.round(r.size * 10000) / 10000,
+        positionValue: Math.round(r.positionValue * 100) / 100,
+        actualRisk: Math.round(r.actualRisk * 100) / 100,
+        budget: Math.round(r.budget * 100) / 100,
+        R: Math.round(r.R * 1000) / 1000,
+        reward: Math.round(r.rewardAtTarget * 100) / 100,
+        bePrice: Math.round(r.bePrice * 10000) / 10000,
+        valid: r.valid, targetOk: r.targetOk,
+        riskPct: Math.round(r.actualRiskPct * 1000) / 1000
+      };
+    },
+    levels: function () {
+      var r = calc();
+      return r.levels.map(function (l) { return { k: l.k, price: Math.round(l.price * 10000) / 10000, pnl: Math.round(l.pnl * 100) / 100 }; });
+    }
+  };
+})();
+</script>
+</body>
+</html>

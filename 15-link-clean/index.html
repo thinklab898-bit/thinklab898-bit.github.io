@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinkClean — Strip Tracking Parameters &amp; Spot Lookalike Phishing Links</title>
+<meta name="description" content="Paste a link and get the clean URL back: utm_*, fbclid, gclid and dozens of other tracking tags removed, plus warnings for punycode, @ redirects and brand lookalike domains. Runs entirely in your browser.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/15-link-clean/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="LinkClean — Strip Tracking Parameters &amp; Spot Lookalike Phishing Links">
+<meta property="og:description" content="Remove utm_*, fbclid, gclid and other tracking tags from any link, and see the punycode, @ redirects and fake brand domains hiding inside it. 100% in your browser.">
+<meta property="og:url" content="https://thinklab898-bit.github.io/15-link-clean/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M13 19a4 4 0 0 0 5.7 0l4-4a4 4 0 0 0-5.7-5.7l-1.6 1.6' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M19 13a4 4 0 0 0-5.7 0l-4 4a4 4 0 0 0 5.7 5.7l1.6-1.6' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#4a5a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --warn:#b45309; --warn-bg:#fff7e8; --warn-line:#f3dfb6;
+    --bad:#dc2626; --bad-bg:#fdf0f0; --bad-line:#f6d5d5;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(14,165,164,.10), transparent 70%);
+  }
+  .wrap{width:min(1180px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dt,dd,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+  input,select,textarea{font:inherit; color:inherit; min-width:0}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.88); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:66px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+  .hub{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:#4a5a6e; text-decoration:none; padding:7px 12px; border:1px solid var(--line2);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease}
+  .hub:hover{color:var(--brand-d); border-color:#cfdaea}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:22px 0 16px; text-align:center}
+  .hero h1{
+    font-size:clamp(23px,2.7vw,34px); line-height:1.14; letter-spacing:-1px;
+    font-weight:800; margin-bottom:9px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#0f9d9c 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:700px; margin-inline:auto; color:var(--ink2); font-size:14px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:11px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:4px 10px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:18px; align-items:start}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:11px 15px; border-bottom:1px solid var(--line); background:#fff;
+  }
+  .step{display:flex; align-items:center; gap:9px; min-width:0}
+  .step .num{
+    width:21px; height:21px; border-radius:7px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:11px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:12px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+  .pill{
+    font-size:11px; font-weight:800; letter-spacing:.02em; padding:3px 9px; border-radius:999px;
+    color:#475569; background:#f1f5f9; border:1px solid #e2e8f0; white-space:nowrap;
+  }
+  .pill.ok{color:#0b7a55; background:var(--ok-bg); border-color:var(--ok-line)}
+  .pill.warn{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-line)}
+  .pill.bad{color:#b32222; background:var(--bad-bg); border-color:var(--bad-line)}
+  .btn{
+    cursor:pointer; border:1px solid var(--line2); background:#fff; color:var(--ink);
+    border-radius:10px; padding:6px 11px; font-size:12.5px; font-weight:700;
+    display:inline-flex; align-items:center; gap:6px; transition:.15s ease; white-space:nowrap;
+  }
+  .btn:hover{border-color:#bcc9db; box-shadow:0 4px 10px -6px rgba(15,23,42,.45)}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:14px; height:14px}
+  .btn-ghost{background:#f8fafc}
+  .btn-brand{background:linear-gradient(180deg,#2563eb,#1b46c2); border-color:#1b46c2; color:#fff}
+  .btn-brand:hover{border-color:#1639a8; box-shadow:0 8px 18px -10px rgba(29,78,216,.9)}
+
+  /* --------------------------------- input --------------------------------- */
+  .io{padding:12px 15px 0}
+  .io-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px}
+  .io-label{font-size:10px; letter-spacing:.07em; text-transform:uppercase; font-weight:800; color:#8494a8}
+  .io-actions{display:flex; gap:6px}
+  .io-actions .btn{font-size:11.5px; padding:4px 9px}
+  textarea{
+    width:100%; min-height:196px; resize:vertical;
+    border:1px solid var(--line2); border-radius:12px; background:#fcfdff;
+    padding:11px 12px; font-family:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+    font-size:12px; line-height:1.7; color:#1e293b;
+  }
+  textarea:focus{outline:2px solid #93b6fb; outline-offset:1px; background:#fff; border-color:#a9c4f5}
+  .opts{display:flex; align-items:center; gap:8px; padding:10px 0 12px; flex-wrap:wrap}
+  .tg{
+    display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+    border:1px solid var(--line); border-radius:9px; padding:5px 9px; background:#fff;
+    font-size:11.6px; font-weight:700; color:#3d4d61;
+  }
+  .tg:hover{border-color:#c6d4e6; background:#fbfdff}
+  .tg input{accent-color:#2563eb; width:14px; height:14px; margin:0}
+  .tg.on{border-color:#c9dcff; background:#f7faff}
+  .hintline{font-size:10.6px; color:var(--ink3); font-weight:600; margin-left:auto}
+
+  /* -------------------------------- summary -------------------------------- */
+  .summary{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:12px 15px; border-bottom:1px solid var(--line); background:linear-gradient(180deg,#fbfdff,#f6f9ff);
+  }
+  .sumrow{display:flex; align-items:baseline; gap:6px; font-size:12px; color:var(--ink2); font-weight:650}
+  .sumrow b{font-size:15px; font-weight:800; color:#17263d; font-variant-numeric:tabular-nums}
+  .sumdiv{width:1px; height:20px; background:var(--line2)}
+  .sum-tag{
+    margin-left:auto; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px;
+    color:#0b7a55; background:var(--ok-bg); border:1px solid var(--ok-line);
+  }
+  .sum-tag.warn{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-line)}
+  .sum-tag.bad{color:#b32222; background:var(--bad-bg); border-color:var(--bad-line)}
+
+  /* --------------------------------- results ------------------------------- */
+  .results{padding:10px 12px 12px; display:flex; flex-direction:column; gap:9px; max-height:620px; overflow:auto;
+    -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 16px),rgba(0,0,0,.25));
+    mask-image:linear-gradient(180deg,#000 calc(100% - 16px),rgba(0,0,0,.25));}
+  .card{
+    flex:0 0 auto;
+    border:1px solid var(--line); border-radius:13px; background:#fff; overflow:hidden;
+    box-shadow:0 1px 2px rgba(15,23,42,.03);
+  }
+  .card.bad{border-color:#f2cfcf; background:#fffafa}
+  .card.warn{border-color:#f4e2c2; background:#fffdf8}
+  .card-top{display:flex; align-items:center; gap:8px; padding:9px 11px 0}
+  .fav{
+    width:24px; height:24px; flex:0 0 auto; border-radius:7px; display:grid; place-items:center;
+    font-size:11px; font-weight:800; color:#2b4f91; background:#eef4ff; border:1px solid #dbe7fb;
+    text-transform:uppercase;
+  }
+  .card.bad .fav{color:#a12a2a; background:#fdeeee; border-color:#f6d5d5}
+  .card.warn .fav{color:#8a5a00; background:var(--warn-bg); border-color:var(--warn-line)}
+  .host{font-size:12.4px; font-weight:750; color:#22314a; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .verdict{
+    margin-left:auto; flex:0 0 auto; font-size:10px; font-weight:800; letter-spacing:.02em;
+    padding:2px 8px; border-radius:999px; white-space:nowrap;
+    color:#0b7a55; background:var(--ok-bg); border:1px solid var(--ok-line);
+  }
+  .verdict.warn{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-line)}
+  .verdict.bad{color:#b32222; background:var(--bad-bg); border-color:var(--bad-line)}
+  .urlrow{display:flex; align-items:center; gap:8px; padding:7px 11px 0}
+  .cleanurl{
+    flex:1 1 auto; min-width:0; font-family:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+    font-size:11.6px; line-height:1.5; color:#1b2b45; overflow-wrap:anywhere; word-break:break-word;
+    background:#f8fafc; border:1px solid #e8eef7; border-radius:8px; padding:6px 8px;
+  }
+  .copy{
+    flex:0 0 auto; cursor:pointer; border:1px solid var(--line2); background:#fff; border-radius:8px;
+    padding:5px 8px; font-size:11px; font-weight:750; color:#46586e; display:inline-flex; align-items:center; gap:4px;
+  }
+  .copy:hover{border-color:#b9c8dc; color:var(--brand-d)}
+  .copy svg{width:12px; height:12px}
+  .removed{display:flex; flex-wrap:wrap; gap:4px; padding:7px 11px 0}
+  .rchip{
+    font-size:10px; font-weight:700; color:#7a4a12; background:#fff7ea; border:1px solid #f4e2c6;
+    border-radius:6px; padding:1px 6px; font-family:"SFMono-Regular",Menlo,Consolas,monospace;
+    max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .rnone{font-size:10.6px; color:#0b7a55; font-weight:700}
+  .flags{display:flex; flex-direction:column; gap:3px; padding:7px 11px 10px}
+  .flag{display:flex; align-items:flex-start; gap:6px; font-size:11.3px; line-height:1.45; color:#4b3a2a}
+  .flag i{
+    flex:0 0 auto; width:6px; height:6px; border-radius:50%; margin-top:5px;
+    background:#f59e0b;
+  }
+  .flag.high i{background:#dc2626; box-shadow:0 0 0 3px rgba(220,38,38,.12)}
+  .flag.medium i{background:#f59e0b}
+  .flag.low i{background:#94a3b8}
+  .flag b{font-weight:800; color:#7f1d1d}
+  .flag.medium b{color:#8a5a00}
+  .flag.low b{color:#475569}
+  .empty-state{
+    padding:26px 18px; text-align:center; color:var(--ink3); font-size:12.5px;
+    border:1px dashed var(--line2); border-radius:12px; background:#fbfcfe;
+  }
+  .empty-state b{display:block; color:#46586e; font-size:13px; margin-bottom:2px}
+
+  /* -------------------------------- actions -------------------------------- */
+  .actions{padding:11px 15px 12px; border-top:1px solid var(--line); background:#fcfdff}
+  .btn-main{
+    width:100%; justify-content:center; gap:9px; padding:11px 16px; border:0; border-radius:12px;
+    background:linear-gradient(135deg,#2563eb,#1b46c2); color:#fff; font-size:14.5px; font-weight:800;
+    letter-spacing:-.1px; cursor:pointer; display:inline-flex; align-items:center;
+    box-shadow:0 12px 24px -12px rgba(29,78,216,.9), inset 0 1px 0 rgba(255,255,255,.22);
+    transition:.16s ease;
+  }
+  .btn-main:hover{transform:translateY(-1px); box-shadow:0 16px 30px -12px rgba(29,78,216,.95)}
+  .btn-main svg{width:17px; height:17px}
+  .fine{margin-top:7px; font-size:10.5px; color:var(--ink3); text-align:center; line-height:1.5}
+
+  .cheat{padding:12px 15px 14px; border-top:1px solid var(--line); background:linear-gradient(180deg,#fbfdff,#ffffff)}
+  .cheat h3{font-size:10px; letter-spacing:.07em; text-transform:uppercase; font-weight:800; color:#8494a8; margin-bottom:6px}
+  .fam{display:flex; flex-wrap:wrap; gap:4px}
+  .fam span{
+    font-family:"SFMono-Regular",Menlo,Consolas,monospace; font-size:10.2px; font-weight:700;
+    color:#6b4a12; background:#fff8ec; border:1px solid #f3e2c4; border-radius:6px; padding:1px 6px;
+  }
+  .fam span.more{color:#64748b; background:#f4f7fb; border-color:#e4ebf4}
+  .legend{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:3px}
+  .legend li{display:flex; align-items:baseline; gap:6px; font-size:11.2px; color:var(--ink2); line-height:1.4}
+  .legend i{width:6px; height:6px; border-radius:50%; flex:0 0 auto; transform:translateY(-1px)}
+  .legend i.hi{background:#dc2626}
+  .legend i.mid{background:#f59e0b}
+  .legend i.lo{background:#94a3b8}
+  .legend b{color:#33465e; font-weight:750}
+
+  /* ------------------------------ monetisation ------------------------------ */
+  .support{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:16px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:13px 15px; border-radius:15px; border:1px solid #d8e8f7; background:linear-gradient(180deg,#ffffff,#f7fbff);
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#bfdcf3}
+  .sup-ico{width:38px; height:38px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center;
+    font-size:18px; background:#eaf6ff; border:1px solid #cfe8fb}
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.4px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.3px; color:var(--ink3)}
+  .sup-cta{font-size:12px; font-weight:800; color:var(--brand-d); white-space:nowrap;
+    padding:7px 11px; border-radius:9px; background:#f1f6ff; border:1px solid #dbe8ff}
+  .slot{
+    position:absolute; top:-9px; right:12px; font-size:9px; font-weight:800; letter-spacing:.08em;
+    text-transform:uppercase; color:#64748b; background:#fff; border:1px solid var(--line2);
+    padding:2px 7px; border-radius:6px; z-index:1;
+  }
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:30px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:10px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details.faqitem{border-top:1px solid var(--line)}
+  details.faqitem:first-child{border-top:0}
+  .faqitem summary{
+    cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:13px 16px; font-size:13.6px; font-weight:700; letter-spacing:-.1px;
+  }
+  .faqitem summary::-webkit-details-marker{display:none}
+  .faqitem summary .pm{color:var(--brand); font-weight:800; font-size:16px; line-height:1; transition:transform .18s; flex:0 0 auto}
+  .faqitem summary > span:first-child{min-width:0}
+  .faqitem[open] summary .pm{transform:rotate(45deg)}
+  .faqitem p{padding:0 16px 14px; color:var(--ink2); font-size:13px; max-width:96ch}
+  .faqitem p b{color:var(--ink); font-weight:700}
+  .faqitem code{
+    font-family:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace; font-size:12px;
+    background:#f1f5f9; border-radius:4px; padding:0 4px;
+  }
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{margin:32px 0 26px; padding-top:16px; border-top:1px solid var(--line)}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .foot p{font-size:11.5px; color:var(--ink3); max-width:680px; line-height:1.6}
+  .foot p b{color:#4a5a6e}
+  .foot .disc{color:#8794a7}
+  .foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+  .foot nav a{text-decoration:none}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px); z-index:60;
+    background:#0f172a; color:#fff; font-size:13px; font-weight:650; padding:10px 16px; border-radius:11px;
+    box-shadow:0 14px 30px -14px rgba(15,23,42,.8); opacity:0; pointer-events:none; transition:.22s ease;
+    max-width:calc(100vw - 32px); text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+  .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1000px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+    .results{max-height:none}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 28px)}
+    .hdr{flex-wrap:wrap; padding:9px 0; gap:8px; min-height:0}
+    .trust{font-size:11px; padding:5px 10px}
+    .hero{padding:18px 0 14px}
+    .hero h1{letter-spacing:-.6px}
+    .hero p{font-size:13px}
+    .chip{font-size:10.5px; padding:3px 8px}
+    .faq{margin-top:24px}
+    .faq h2{font-size:17.5px}
+    textarea{min-height:170px; font-size:11.4px}
+  }
+  @media (max-width:480px){
+    .panel-head{flex-wrap:wrap; row-gap:7px}
+    .urlrow{flex-direction:column; align-items:stretch}
+    .copy{justify-content:center}
+    .hintline{margin-left:0; width:100%}
+    .summary{gap:8px}
+    .sumdiv{display:none}
+  }
+  @media (max-width:420px){
+    .brand-txt em{display:none}
+    .hdr{gap:8px; min-height:54px}
+    .mark{width:33px; height:33px; border-radius:10px}
+    .mark svg{width:18px; height:18px}
+    .brand-txt strong{font-size:16px}
+    .trust{font-size:9.7px; padding:4px 9px 4px 8px; gap:5px}
+    .sup{padding:11px 12px; gap:9px}
+    .sup-cta{padding:6px 9px; font-size:11px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool" aria-label="LinkClean home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1.2 1.2"/>
+          <path d="M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1.2-1.2"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>LinkClean</strong>
+        <em>Tracking Stripper &amp; Link Inspector</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>100% On-Device</b> · Links are never fetched or sent</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Share the link. <span>Not the trail behind it.</span></h1>
+    <p>Paste any link and LinkClean removes dozens of tracking tags — and shows you what a shortener hides: punycode lookalikes, <code style="font-family:ui-monospace,monospace">@</code> redirects, fake brand subdomains. Nothing is opened; the link is only read as text.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> 40+ trackers stripped</span>
+      <span class="chip"><i>✓</i> Punycode &amp; homograph check</span>
+      <span class="chip"><i>✓</i> One-click clean copy</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+    </div>
+  </section>
+
+  <section class="tool-grid" id="tool">
+
+    <!-- --------------------------------- input --------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">1</span>
+          <h2>Paste links</h2>
+        </div>
+        <span class="pill" id="pillCount">0 links</span>
+      </div>
+
+      <div class="io">
+        <div class="io-head">
+          <span class="io-label">One URL per line</span>
+          <span class="io-actions">
+            <button class="btn btn-ghost" id="btnSample" type="button">Try sample</button>
+            <button class="btn btn-ghost" id="btnClear" type="button">Clear</button>
+          </span>
+        </div>
+        <label class="sr" for="input">Links to clean</label>
+        <textarea id="input" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        <div class="opts">
+          <label class="tg on"><input type="checkbox" id="cAff" checked> Strip affiliate &amp; referral tags</label>
+          <span class="hintline">UTM, fbclid, gclid and 40+ others are always removed</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-main" id="btnCopyAll" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></svg>
+          Copy all clean links
+        </button>
+        <p class="fine">Your text stays in this tab — there is no request, no paste-to-server and no history.</p>
+      </div>
+
+      <div class="cheat">
+        <h3>Always removed</h3>
+        <div class="fam">
+          <span>utm_*</span><span>fbclid</span><span>gclid</span><span>msclkid</span>
+          <span>igshid</span><span>mc_cid</span><span>si</span><span>srsltid</span>
+          <span>_ga</span><span>mkt_tok</span><span class="more">+30 more</span>
+        </div>
+        <h3 style="margin-top:11px">Reading the flags</h3>
+        <ul class="legend">
+          <li><i class="hi"></i><b>Red</b> — the address does not lead where it claims.</li>
+          <li><i class="mid"></i><b>Amber</b> — unusual, worth a second look.</li>
+          <li><i class="lo"></i><b>Grey</b> — a note, not a danger.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- -------------------------------- results -------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">2</span>
+          <h2>What was hiding</h2>
+        </div>
+        <span class="pill" id="pillVerdict">Waiting</span>
+      </div>
+
+      <div class="summary">
+        <span class="sumrow"><b id="sumLinks">0</b> links</span>
+        <span class="sumdiv" aria-hidden="true"></span>
+        <span class="sumrow"><b id="sumTrack">0</b> trackers removed</span>
+        <span class="sumdiv" aria-hidden="true"></span>
+        <span class="sumrow"><b id="sumRisk">0</b> need a look</span>
+        <span class="sum-tag" id="sumTag">Nothing pasted</span>
+      </div>
+
+      <div class="results" id="results"></div>
+    </div>
+  </section>
+
+  <!-- --------------------------- monetisation ---------------------------- -->
+  <section class="support" aria-label="Support and partners">
+    <a class="sup" href="https://go.nordvpn.net/aff_c?offer_id=15&aff_id=161373&aff_sub=localkit" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="slot">Partner</span>
+      <span class="sup-ico" aria-hidden="true">🛡️</span>
+      <span class="sup-body">
+        <strong>A cleaner link is only half of it</strong>
+        <span>NordVPN · hide your IP and encrypt the Wi-Fi you click from — 30-day money-back</span>
+      </span>
+      <span class="sup-cta">Get deal →</span>
+    </a>
+  </section>
+
+  <!-- -------------------------------- faq -------------------------------- -->
+  <section class="faq" id="faq">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      <details class="faqitem" open>
+        <summary>What do the tracking parameters actually do? <span class="pm">＋</span></summary>
+        <p>They are labels added to a link so the sender can see where you came from: <code>utm_source=newsletter</code> says which campaign, <code>fbclid</code> ties the click to a Facebook ad, <code>gclid</code> to a Google ad. They usually do nothing for the page itself, but they follow you into analytics and into links you forward. Stripping them gives you the same page with a shorter, cleaner address.</p>
+      </details>
+      <details class="faqitem">
+        <summary><span>Why does a link with <code>xn--</code> deserve a warning?</span> <span class="pm">＋</span></summary>
+        <p><b>Punycode</b> is how a browser writes a domain in non-Latin characters, so <code>xn--pypal-4ve.com</code> can render as a Cyrillic “а” that looks exactly like PayPal's name. The page you land on is not PayPal's. Any link whose hostname contains <code>xn--</code>, or raw non-ASCII characters, is flagged so you can check the real domain before you type a password.</p>
+      </details>
+      <details class="faqitem">
+        <summary><span>What is the <code>@</code> trick?</span> <span class="pm">＋</span></summary>
+        <p>In a URL, everything before the <code>@</code> is a username, and the part after it is the real host. So <code>https://apple.com@evil.example/</code> goes to <b>evil.example</b>, not Apple — even though the first thing you read is “apple.com”. LinkClean treats any <code>@</code> in the address bar part as a red flag.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Does LinkClean open or visit the link? <span class="pm">＋</span></summary>
+        <p><b>No.</b> The text is parsed by your browser's own URL parser; there is no network request, no preview fetch and no shortener resolution, so a malicious link is never contacted. That is also why the page works with Wi-Fi switched off — and why a shortener's final destination cannot be shown here.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>LinkClean</b> — a single HTML file with no server and no tracking.<br>
+      Flags are heuristics, not a verdict: a clean report does not prove a site is safe, and a warning does not prove it is malicious. Check the domain and the padlock before you enter anything.<br>
+      <span class="disc">Some links on this page are affiliate links; we may earn a commission at no extra cost to you.</span></p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  var toastEl = $('toast'), toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2100);
+  }
+
+  /* ============================== tracking rules =========================== */
+  var ALWAYS = new Set((
+    'fbclid gclid dclid gbraid wbraid msclkid twclid yclid ttclid igshid igsh si ' +
+    'mc_cid mc_eid mkt_tok _ga _gl _hsenc _hsmi vero_id vero_conv rb_clickid s_cid ' +
+    'oly_enc_id oly_anon_id oly_enc_tx campaignid cmpid cmpid2 wt_mc ecid dsa_campaign_id ' +
+    'guccounter guce_referrer guce_referrer_sig fb_action_ids fb_action_types fb_source ' +
+    'spm scm ref_src ref_url __twitter_impression _openstat ysmid srsltid ' +
+    'wbraid gbraid conversion_id epik hmb_campaign hmb_medium hmb_source ' +
+    'trk_contact trk_msg trk_module trk_sid pk_campaign pk_kwd pk_source pk_medium mtm_campaign ' +
+    'mtm_source mtm_medium mtm_keyword mtm_content mtm_group mtm_placement hsa_cam hsa_grp ' +
+    'hsa_mt hsa_src hsa_ad hsa_acc hsa_net hsa_kw hsa_tgt hsa_ver hsa_la'
+  ).split(/\s+/));
+
+  var PREFIXES = ['utm_', 'mtm_', 'pk_', 'hsa_', 'matomo_', 'piwik_', 'at_', '__hs', 'vero_', 'oly_', 'itm_', 'ns_'];
+
+  var AFFILIATE = new Set((
+    'ref ref_ refid ref_id referrer affiliate affiliate_id aff aff_id aff_sub aff_sub2 afftrack ' +
+    'tag tagid partner partner_id irclickid irgwc clickid click_id campaign_id campaign ' +
+    'source src from via share share_id sharing_id inviter invite invite_code promo promo_code ' +
+    'coupon coupon_code discount_code tracking_id track_id trk aid partnerid spm scm'
+  ).split(/\s+/));
+
+  function paramName(pair) {
+    var i = pair.indexOf('=');
+    return (i === -1 ? pair : pair.slice(0, i));
+  }
+
+  function isTracker(name, aff) {
+    var n = name.toLowerCase();
+    if (ALWAYS.has(n)) return true;
+    for (var i = 0; i < PREFIXES.length; i++) {
+      if (n.indexOf(PREFIXES[i]) === 0) return true;
+    }
+    if (aff && AFFILIATE.has(n)) return true;
+    return false;
+  }
+
+  /* ================================ cleaning ============================== */
+  function splitUrl(raw) {
+    var m = /^([a-z][a-z0-9+.-]*):\/\/([^/?#]*)([^?#]*)(\?[^#]*)?(#.*)?$/i.exec(raw);
+    if (!m) return null;
+    return {
+      scheme: m[1].toLowerCase(),
+      authority: m[2],
+      path: m[3] || '',
+      query: m[4] || '',
+      hash: m[5] || ''
+    };
+  }
+
+  function cleanUrl(raw, aff) {
+    var parts = splitUrl(raw);
+    var removed = [];
+    if (!parts) return { ok: false, removed: [], clean: raw };
+
+    var q = parts.query.slice(1);
+    var kept = [];
+    if (q) {
+      q.split('&').forEach(function (pair) {
+        if (!pair) return;
+        var name = paramName(pair);
+        if (isTracker(name, aff)) {
+          removed.push(name + '=' + pair.slice(name.length + 1));
+        } else {
+          kept.push(pair);
+        }
+      });
+    }
+    var clean = parts.scheme + '://' + parts.authority + parts.path +
+      (kept.length ? '?' + kept.join('&') : '') + parts.hash;
+    return { ok: true, removed: removed, clean: clean, parts: parts };
+  }
+
+  /* ================================ inspection ============================ */
+  var BRANDS = ['paypal', 'apple', 'icloud', 'google', 'gmail', 'microsoft', 'office365', 'outlook',
+    'amazon', 'netflix', 'facebook', 'instagram', 'whatsapp', 'kakao', 'naver', 'binance',
+    'coinbase', 'dropbox', 'steam', 'linkedin', 'dhl', 'fedex', 'kbstar', 'shinhan', 'wooribank', 'hana'];
+
+  var RISKY_TLD = ['tk', 'ml', 'ga', 'cf', 'gq', 'zip', 'mov', 'top', 'icu', 'cam', 'rest', 'buzz'];
+
+  function isIpv4(host) {
+    return /^\d{1,3}(\.\d{1,3}){3}$/.test(host) && host.split('.').every(function (p) { return +p <= 255; });
+  }
+
+  function inspect(raw, parts) {
+    var flags = [];
+    var auth = parts.authority;
+    var hostPort = auth;
+    var host = hostPort.replace(/^.*@/, '');
+    var portMatch = /:(\d+)$/.exec(host);
+    var port = portMatch ? portMatch[1] : '';
+    host = host.replace(/:\d+$/, '').toLowerCase();
+
+    if (raw.indexOf('@') !== -1 && auth.indexOf('@') !== -1) {
+      flags.push({ lvl: 'high', label: '@ redirect', text: 'Everything before the @ is a username — the real destination is ' + host + '.' });
+    }
+    if (parts.scheme !== 'http' && parts.scheme !== 'https') {
+      flags.push({ lvl: 'high', label: 'Non-web scheme', text: 'A ' + parts.scheme + ': link can run script or open a local file.' });
+    }
+    if (isIpv4(host)) {
+      flags.push({ lvl: 'medium', label: 'Raw IP address', text: 'Real services use a name, not a bare IP — common in phishing kits.' });
+    }
+    if (host.indexOf('xn--') !== -1) {
+      flags.push({ lvl: 'high', label: 'Punycode domain', text: 'The real name contains non-Latin characters that can imitate a familiar one: ' + host });
+    }
+    if (/[^\x00-\x7F]/.test(hostPort.replace(/^.*@/, ''))) {
+      flags.push({ lvl: 'high', label: 'Non-ASCII host', text: 'The hostname contains characters outside plain ASCII — check the decoded name carefully.' });
+    }
+    if (hostPort.indexOf('%') !== -1) {
+      flags.push({ lvl: 'high', label: 'Encoded host', text: 'Percent-escapes in the host are used to hide the real destination.' });
+    }
+
+    var labels = host.split('.');
+    var registered = labels.slice(-2).join('.');
+    BRANDS.forEach(function (b) {
+      if (host.indexOf(b) === -1) return;
+      if (registered.indexOf(b) !== 0) {
+        flags.push({ lvl: 'high', label: 'Brand in subdomain', text: '"' + b + '" appears in the address, but the registered domain is ' + registered + ' — not ' + b + "'s own site." });
+      }
+    });
+    var subLabels = labels.slice(0, Math.max(0, labels.length - 2)).filter(function (l) { return l !== 'www' && l !== 'm'; });
+    if (subLabels.length >= 3) {
+      flags.push({ lvl: 'low', label: 'Deep subdomain', text: labels.length + ' labels before the domain — longer than most real logins.' });
+    }
+    if ((host.match(/-/g) || []).length >= 3) {
+      flags.push({ lvl: 'low', label: 'Many hyphens', text: 'Hyphen-heavy hostnames are common in throwaway phishing domains.' });
+    }
+    if (RISKY_TLD.indexOf(labels[labels.length - 1]) !== -1) {
+      flags.push({ lvl: 'medium', label: 'High-abuse TLD', text: '.' + labels[labels.length - 1] + ' is free or cheap to register and disproportionately used for scams.' });
+    }
+    if (parts.scheme === 'http') {
+      flags.push({ lvl: 'low', label: 'No HTTPS', text: 'Traffic to this page is not encrypted.' });
+    }
+    if (port && port !== '80' && port !== '443') {
+      flags.push({ lvl: 'medium', label: 'Odd port', text: 'Port ' + port + ' is unusual for a normal website.' });
+    }
+    if (parts.path.length > 150 || raw.length > 260) {
+      flags.push({ lvl: 'low', label: 'Very long URL', text: 'Long addresses are used to bury the real destination off-screen.' });
+    }
+    if (/\.(exe|scr|apk|jar|bat|cmd|msi)([?#]|$)/i.test(parts.path)) {
+      flags.push({ lvl: 'medium', label: 'Executable file', text: 'The link points straight at a program download.' });
+    }
+    if (/\/(login|signin|verify|account|secure|update|confirm|wallet)/i.test(parts.path) &&
+        !BRANDS.some(function (b) { return registered.indexOf(b) === 0; })) {
+      flags.push({ lvl: 'low', label: 'Login wording', text: 'The path asks you to log in — the usual lure of a credential-phishing page.' });
+    }
+    return flags;
+  }
+
+  function verdictFor(flags) {
+    if (flags.some(function (f) { return f.lvl === 'high'; })) return { label: "Don't click", cls: 'bad', rank: 2 };
+    if (flags.some(function (f) { return f.lvl === 'medium'; })) return { label: 'Check first', cls: 'warn', rank: 1 };
+    if (flags.length) return { label: 'Minor notes', cls: 'warn', rank: 1 };
+    return { label: 'Looks clean', cls: '', rank: 0 };
+  }
+
+  /* ================================ analysis ============================== */
+  function analyze(text, aff) {
+    var lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    return lines.map(function (raw) {
+      var schemeMatch = /^([a-z][a-z0-9+.-]*):/i.exec(raw);
+      var sch = schemeMatch ? schemeMatch[1].toLowerCase() : '';
+      if (sch && sch !== 'http' && sch !== 'https') {
+        return {
+          raw: raw, valid: false, clean: raw, removed: [],
+          flags: [{ lvl: 'high', label: 'Non-web scheme', text: 'A ' + schemeMatch[1] + ': link is not a web page — it can run script or open a local file.' }],
+          verdict: { label: "Don't click", cls: 'bad', rank: 2 }
+        };
+      }
+      var withScheme = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
+      var c = cleanUrl(withScheme, aff);
+      if (!c.ok || (!/^https?:\/\//i.test(raw) && !/\./.test(raw.split('/')[0]))) {
+        return { raw: raw, valid: false, clean: raw, removed: [], flags: [{ lvl: 'low', label: 'Not a URL', text: 'This line does not look like a web address, so it was left as typed.' }], verdict: { label: 'Skipped', cls: 'warn', rank: 1 } };
+      }
+      var flags = inspect(withScheme, c.parts);
+      return {
+        raw: raw,
+        valid: true,
+        clean: c.clean,
+        host: c.parts.authority.replace(/^.*@/, ''),
+        removed: c.removed,
+        flags: flags,
+        verdict: verdictFor(flags)
+      };
+    });
+  }
+
+  /* ================================ rendering ============================= */
+  var resultsEl = $('results');
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function copyText(text, okMsg) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? okMsg : 'Copy blocked by the browser — select the text and press ⌘/Ctrl+C');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function render(list) {
+    resultsEl.innerHTML = '';
+    if (!list.length) {
+      var empty = el('div', 'empty-state');
+      empty.appendChild(el('b', '', 'Nothing pasted yet'));
+      empty.appendChild(document.createTextNode('Drop a link on the left and its trackers and lookalike tricks appear here.'));
+      resultsEl.appendChild(empty);
+      $('pillCount').textContent = '0 links';
+      $('pillVerdict').textContent = 'Waiting';
+      $('pillVerdict').className = 'pill';
+      $('sumLinks').textContent = '0';
+      $('sumTrack').textContent = '0';
+      $('sumRisk').textContent = '0';
+      var t0 = $('sumTag');
+      t0.textContent = 'Nothing pasted';
+      t0.className = 'sum-tag';
+      return;
+    }
+
+    var trackers = 0, risky = 0;
+    list.forEach(function (r) {
+      trackers += r.removed.length;
+      if (r.verdict.rank > 0) risky++;
+
+      var card = el('div', 'card' + (r.verdict.cls ? ' ' + r.verdict.cls : ''));
+      var top = el('div', 'card-top');
+      var hostLabel = r.valid ? r.host : r.raw.slice(0, 28);
+      top.appendChild(el('span', 'fav', (hostLabel.replace(/^www\./, '')[0] || '?').toUpperCase()));
+      top.appendChild(el('span', 'host', hostLabel));
+      top.appendChild(el('span', 'verdict' + (r.verdict.cls ? ' ' + r.verdict.cls : ''), r.verdict.label));
+      card.appendChild(top);
+
+      var urlrow = el('div', 'urlrow');
+      var cleanBox = el('div', 'cleanurl', r.clean);
+      cleanBox.title = r.clean;
+      urlrow.appendChild(cleanBox);
+      var btn = el('button', 'copy');
+      btn.type = 'button';
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></svg>';
+      btn.appendChild(document.createTextNode(' Copy'));
+      btn.addEventListener('click', function () { copyText(r.clean, 'Clean link copied'); });
+      urlrow.appendChild(btn);
+      card.appendChild(urlrow);
+
+      var rem = el('div', 'removed');
+      if (r.removed.length) {
+        r.removed.slice(0, 5).forEach(function (p) {
+          var name = p.split('=')[0];
+          rem.appendChild(el('span', 'rchip', name));
+        });
+        if (r.removed.length > 5) rem.appendChild(el('span', 'rchip', '+' + (r.removed.length - 5) + ' more'));
+      } else {
+        rem.appendChild(el('span', 'rnone', r.valid ? 'No tracking parameters — nothing to strip' : 'Left as typed'));
+      }
+      card.appendChild(rem);
+
+      if (r.flags.length) {
+        var fl = el('div', 'flags');
+        r.flags.forEach(function (f) {
+          var row = el('div', 'flag ' + f.lvl);
+          row.appendChild(el('i'));
+          var span = el('span');
+          span.appendChild(el('b', '', f.label + ' — '));
+          span.appendChild(document.createTextNode(f.text));
+          row.appendChild(span);
+          fl.appendChild(row);
+        });
+        card.appendChild(fl);
+      }
+      resultsEl.appendChild(card);
+    });
+
+    $('pillCount').textContent = list.length + (list.length === 1 ? ' link' : ' links');
+    var worst = list.reduce(function (a, r) { return r.verdict.rank > a.verdict.rank ? r : a; }, list[0]);
+    $('pillVerdict').textContent = worst.verdict.label;
+    $('pillVerdict').className = 'pill ' + (worst.verdict.cls === 'bad' ? 'bad' : worst.verdict.cls === 'warn' ? 'warn' : 'ok');
+    $('sumLinks').textContent = String(list.length);
+    $('sumTrack').textContent = String(trackers);
+    $('sumRisk').textContent = String(risky);
+    var tag = $('sumTag');
+    if (!risky) {
+      tag.textContent = 'All clear';
+      tag.className = 'sum-tag';
+    } else if (worst.verdict.cls === 'bad') {
+      tag.textContent = 'Do not open ' + (risky === 1 ? 'that link' : 'those links');
+      tag.className = 'sum-tag bad';
+    } else {
+      tag.textContent = 'Read before opening';
+      tag.className = 'sum-tag warn';
+    }
+  }
+
+  /* ================================= state ================================ */
+  var lastList = [];
+
+  function run() {
+    lastList = analyze($('input').value, $('cAff').checked);
+    render(lastList);
+  }
+
+  var SAMPLE = [
+    'https://www.example-shop.com/winter-jacket?utm_source=newsletter&utm_medium=email&utm_campaign=black_friday&fbclid=IwAR0a1b2c3d4e5&color=navy#size-guide',
+    'https://www.paypal.com.security-check.example.tk/login/verify?session=9912',
+    'https://xn--pypal-4ve.com/signin?utm_source=sms',
+    'https://accounts.google.com@evil-redirect.example/steal?gclid=Cj0KCQ&next=https%3A%2F%2Fgood.example',
+    'https://m.booking.example.org/hotel/room?utm_source=share&si=8f21ab&checkin=2026-12-04',
+    'https://en.wikipedia.org/wiki/Jeonju'
+  ].join('\n');
+
+  $('input').addEventListener('input', run);
+  $('cAff').addEventListener('change', function () {
+    this.closest('.tg').classList.toggle('on', this.checked);
+    run();
+  });
+  $('btnSample').addEventListener('click', function () {
+    $('input').value = SAMPLE;
+    run();
+    toast('Sample links loaded');
+  });
+  $('btnClear').addEventListener('click', function () {
+    $('input').value = '';
+    run();
+    $('input').focus();
+  });
+  $('btnCopyAll').addEventListener('click', function () {
+    var out = lastList.filter(function (r) { return r.valid; }).map(function (r) { return r.clean; }).join('\n');
+    if (!out) { toast('Paste a link first'); return; }
+    copyText(out, 'Copied ' + lastList.filter(function (r) { return r.valid; }).length + ' clean links');
+  });
+
+  /* ================================ expose =============================== */
+  window.LinkClean = {
+    state: function () {
+      return {
+        count: lastList.length,
+        totalRemoved: lastList.reduce(function (n, r) { return n + r.removed.length; }, 0),
+        results: lastList.map(function (r) {
+          return {
+            raw: r.raw,
+            valid: r.valid,
+            clean: r.clean,
+            host: r.host || null,
+            removed: r.removed.slice(),
+            flags: r.flags.map(function (f) { return { lvl: f.lvl, label: f.label }; }),
+            verdict: r.verdict.label
+          };
+        })
+      };
+    },
+    setInput: function (text) {
+      $('input').value = text;
+      run();
+    },
+    setAffiliate: function (on) {
+      $('cAff').checked = !!on;
+      $('cAff').closest('.tg').classList.toggle('on', !!on);
+      run();
+    },
+    sample: function () { $('input').value = SAMPLE; run(); },
+    isTracker: isTracker
+  };
+
+  /* ================================= start =============================== */
+  $('input').value = SAMPLE;
+  run();
+})();
+</script>
+</body>
+</html>

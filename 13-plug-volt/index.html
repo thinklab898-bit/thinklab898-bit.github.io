@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlugVolt — Country Plug, Voltage &amp; Entry Checklist for Travellers</title>
+<meta name="description" content="Pick your destination and see the exact plug types, voltage and frequency, whether you need an adapter or a converter, and the entry cards to fill in before you fly.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/13-plug-volt/">
+<meta property="og:url" content="https://thinklab898-bit.github.io/13-plug-volt/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="PlugVolt — Country Plug, Voltage &amp; Entry Checklist for Travellers">
+<meta property="og:description" content="Pick your destination and see the exact plug types, voltage and frequency, whether you need an adapter or a converter, and the entry cards to fill in before you fly.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='white'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#4a5a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --warn:#8a5a00; --warn-bg:#fff8e6; --warn-line:#f3e2c4;
+    --bad:#b32222; --bad-bg:#fdf1f1; --bad-line:#f6d3d3;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(14,165,164,.10), transparent 70%);
+  }
+  .wrap{width:min(1140px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dd,dt,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+  input,select{font:inherit; color:inherit; min-width:0}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.9); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:66px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+  .only-wide{display:inline}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:24px 0 18px; text-align:center}
+  .hero h1{
+    font-size:clamp(25px,3.1vw,37px); line-height:1.15; letter-spacing:-1px;
+    font-weight:800; margin-bottom:10px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#0f9d9c 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:650px; margin-inline:auto; color:var(--ink2); font-size:14.5px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:13px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:5px 11px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr); gap:18px; align-items:start; scroll-margin-top:78px}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden; min-width:0;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 16px; border-bottom:1px solid var(--line); background:#fff;
+  }
+  .step{display:flex; align-items:center; gap:9px; min-width:0}
+  .step .num{
+    width:21px; height:21px; border-radius:7px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:11px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:12px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+  .pill{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:10.6px; font-weight:750; color:#4a5a6e;
+    background:#f1f5f9; border:1px solid #e2e8f0; padding:2px 8px; border-radius:999px;
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .pill.ok{color:#0b7a55; background:var(--ok-bg); border-color:var(--ok-line)}
+  .pill.warn{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-line)}
+  .btn{
+    cursor:pointer; border:1px solid var(--line2); background:#fff; color:var(--ink);
+    border-radius:10px; padding:7px 12px; font-size:12.5px; font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:.15s ease; white-space:nowrap;
+  }
+  .btn:hover{border-color:#bcc9db; box-shadow:0 4px 10px -6px rgba(15,23,42,.45)}
+  .btn:active{transform:translateY(1px)}
+  .btn-ghost{background:#f8fafc}
+  input:focus,select:focus,button:focus-visible{outline:2px solid #93b6fb; outline-offset:1px}
+
+  /* ------------------------------- destination ----------------------------- */
+  .dest{padding:12px 16px 0}
+  .flabel{
+    display:block; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+    font-weight:800; color:#8494a8; margin-bottom:6px;
+  }
+  .selectwrap{position:relative}
+  .selectwrap::after{
+    content:""; position:absolute; right:12px; top:50%; width:7px; height:7px; pointer-events:none;
+    border-right:2px solid #7c8899; border-bottom:2px solid #7c8899;
+    transform:translateY(-70%) rotate(45deg);
+  }
+  select{
+    width:100%; appearance:none; -webkit-appearance:none;
+    background:#fbfcfe; border:1px solid var(--line2); border-radius:10px;
+    padding:9px 32px 9px 11px; font-size:13.2px; font-weight:700; color:#17263d; cursor:pointer;
+  }
+  .quickbar{display:flex; flex-wrap:wrap; gap:5px; margin-top:8px}
+  .quickbar button{
+    cursor:pointer; border:1px solid var(--line); background:#fff; color:#4a5a6e;
+    font-size:11.3px; font-weight:700; padding:4px 9px; border-radius:999px; transition:.14s;
+  }
+  .quickbar button:hover{border-color:#bcd2ff; color:var(--brand-d); background:#f7faff}
+  .quickbar button.on{background:linear-gradient(180deg,#f2f7ff,#e6f0ff); border-color:#9dc0ff; color:var(--brand-d)}
+
+  .device-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:10px}
+  .device-row label{min-width:0}
+  .device-row select{font-size:12.4px; padding:7px 28px 7px 9px; font-weight:650}
+
+  /* --------------------------------- plugs --------------------------------- */
+  .plugstage{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:13px 16px 4px;
+  }
+  .plugcard{
+    border:1px solid var(--line); border-radius:14px; background:
+      radial-gradient(circle at 50% 0%, #fdfefe, #f6f9fd 70%);
+    padding:10px 10px 8px; text-align:center; min-width:0;
+  }
+  .plugcard .cap{font-size:9.6px; letter-spacing:.07em; text-transform:uppercase; color:#94a3b8; font-weight:800}
+  .plugcard .nm{font-size:11.6px; font-weight:750; color:#33465e; margin-top:3px; line-height:1.3}
+  .plugfig{display:flex; align-items:center; justify-content:center; gap:6px; margin:6px 0 4px; flex-wrap:wrap}
+  .plugfig svg{display:block}
+  .plugfig .sub{font-size:9.6px; color:#8494a8; font-weight:750; display:block; text-align:center; margin-top:2px}
+  .arrowline{display:flex; align-items:center; justify-content:center; gap:7px; padding:0 16px 8px}
+  .arrowline .ln{height:1px; flex:1 1 auto; background:linear-gradient(90deg,transparent,#dbe4f0,transparent)}
+  .arrowline span{font-size:10.6px; font-weight:800; letter-spacing:.04em; color:#8494a8; text-transform:uppercase}
+
+  /* -------------------------------- verdicts ------------------------------- */
+  .verdicts{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:4px 16px 0}
+  .vc{
+    border-radius:13px; padding:10px 12px; border:1px solid #e2e9f4; background:#f8fafd;
+    display:flex; gap:10px; align-items:flex-start; min-width:0;
+  }
+  .vc.ok{border-color:var(--ok-line); background:linear-gradient(180deg,#f3fbf7,#eaf8f2)}
+  .vc.warn{border-color:var(--warn-line); background:linear-gradient(180deg,#fffaf0,#fff6e6)}
+  .vc.bad{border-color:var(--bad-line); background:linear-gradient(180deg,#fef7f7,#fdeeee)}
+  .vc-ico{
+    width:26px; height:26px; border-radius:8px; flex:0 0 auto; display:grid; place-items:center;
+    background:#e6ebf2; color:#54657a; font-weight:900; font-size:14px;
+  }
+  .vc.ok .vc-ico{background:#d9f2e5; color:#0a7a54}
+  .vc.warn .vc-ico{background:#f9e9c6; color:#8a5a00}
+  .vc.bad .vc-ico{background:#fbdede; color:#b22222}
+  .vc-body{display:flex; flex-direction:column; line-height:1.3; min-width:0}
+  .vc-body strong{font-size:12.9px; font-weight:800; letter-spacing:-.15px}
+  .vc-body span{font-size:10.9px; color:#64748b; font-weight:600; margin-top:1px}
+  .vc.ok .vc-body strong{color:#0a6a49}
+  .vc.warn .vc-body strong{color:#8a5a00}
+  .vc.bad .vc-body strong{color:#a51f1f}
+
+  .pnote{
+    margin:11px 16px 14px; padding:9px 11px; border-radius:10px;
+    background:#fbfcfe; border:1px solid #e8eef7; color:#54657a; font-size:11.2px; line-height:1.55;
+  }
+  .pnote b{color:#33465e; font-weight:750}
+
+  /* --------------------------------- entry --------------------------------- */
+  .entry{padding:12px 16px 0}
+  .entry-h{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:8px}
+  .entry-h h3{font-size:15.5px; font-weight:800; letter-spacing:-.3px}
+  .entry-h span{font-size:10.6px; font-weight:750; color:#98a5b6}
+  .elist{list-style:none; margin:0; padding:0; border:1px solid var(--line); border-radius:13px; overflow:hidden; background:#fff}
+  .eitem{display:grid; grid-template-columns:22px minmax(0,1fr); gap:10px; padding:9px 12px; align-items:flex-start}
+  .eitem + .eitem{border-top:1px solid #eef2f8}
+  .eitem.on{background:linear-gradient(180deg,#f7fbf9,#f2faf6)}
+  .ebox{
+    width:18px; height:18px; margin-top:1px; border-radius:6px; border:1.6px solid #cfd9e6; background:#fff;
+    cursor:pointer; display:grid; place-items:center; color:#fff; font-size:11px; font-weight:900; padding:0; line-height:1;
+  }
+  .ebox:hover{border-color:#9dc0ff}
+  .eitem.on .ebox{background:linear-gradient(160deg,#34d399,#0e9f6e); border-color:#0e9f6e}
+  .eitem .t{display:block; font-size:12.6px; font-weight:750; letter-spacing:-.1px; line-height:1.35}
+  .eitem .d{display:block; font-size:10.9px; color:var(--ink3); font-weight:600; margin-top:1px; line-height:1.45}
+  .eitem .d b{color:#42546d; font-weight:750}
+  .estat{
+    margin:10px 0 0; display:flex; align-items:center; gap:9px;
+  }
+  .bar{flex:1 1 auto; height:7px; border-radius:99px; background:#eef2f8; overflow:hidden}
+  .bar i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#4ade80,#0e9f6e); transition:width .3s ease}
+  .estat b{font-size:11px; font-weight:800; color:#54657a; font-variant-numeric:tabular-nums}
+  .entry-note{
+    margin:11px 0 14px; padding:9px 11px; border-radius:10px; border:1px solid #e8eef7;
+    background:#fbfcfe; font-size:11.2px; line-height:1.55; color:#54657a;
+  }
+  .entry-note b{color:#33465e; font-weight:750}
+  .sys{display:flex; align-items:center; gap:8px; margin:10px 16px 4px; padding:9px 11px; border-radius:11px;
+    border:1px solid #d9e6ff; background:linear-gradient(180deg,#f8fbff,#eef5ff)}
+  .sys-ico{width:24px; height:24px; border-radius:8px; background:#e3eeff; color:#1d4ed8; display:grid; place-items:center; flex:0 0 auto}
+  .sys-body{display:flex; flex-direction:column; line-height:1.3; min-width:0}
+  .sys-body strong{font-size:12.4px; font-weight:800; color:#17357a}
+  .sys-body span{font-size:10.6px; color:#54657a; font-weight:600}
+
+  /* ------------------------------- monetisation ---------------------------- */
+  .support{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:16px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:13px 15px; border-radius:15px; border:1px solid #d8e8f7; background:linear-gradient(180deg,#fff,#f7fbff);
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease; min-width:0;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#c2ddf3}
+  .sup-ico{
+    width:38px; height:38px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center;
+    background:#eaf6ff; border:1px solid #cfe8fb; color:#2563eb;
+  }
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.5px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.5px; color:var(--ink3)}
+  .sup-cta{
+    font-size:12px; font-weight:800; white-space:nowrap; color:#1b46a8;
+    padding:7px 11px; border-radius:9px; background:#eff5ff; border:1px solid #d6e4ff;
+  }
+  .slot{
+    position:absolute; top:-9px; right:12px; font-size:9px; font-weight:800; letter-spacing:.08em;
+    text-transform:uppercase; color:#64748b; background:#fff; border:1px solid var(--line2);
+    padding:2px 7px; border-radius:6px; z-index:1;
+  }
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:30px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:10px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details.faqitem{border-top:1px solid var(--line)}
+  details.faqitem:first-child{border-top:0}
+  .faqitem summary{
+    cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:13px 16px; font-size:13.8px; font-weight:700; letter-spacing:-.1px;
+  }
+  .faqitem summary::-webkit-details-marker{display:none}
+  .faqitem summary .pm{color:var(--brand); font-weight:800; font-size:16px; line-height:1; transition:transform .18s}
+  .faqitem[open] summary .pm{transform:rotate(45deg)}
+  .faqitem p{padding:0 16px 14px; color:var(--ink2); font-size:13px; max-width:92ch}
+  .faqitem p b{color:var(--ink); font-weight:700}
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{margin:32px 0 26px; padding-top:16px; border-top:1px solid var(--line)}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .foot p{font-size:11.5px; color:var(--ink3); max-width:660px; line-height:1.6}
+  .foot p b{color:#4a5a6e}
+  .foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+  .foot nav a{text-decoration:none}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translate(-50%,16px); z-index:60;
+    background:#0f172a; color:#fff; font-size:12.5px; font-weight:650; padding:10px 15px; border-radius:11px;
+    box-shadow:0 14px 30px -14px rgba(15,23,42,.8); opacity:0; pointer-events:none; transition:.22s ease;
+    max-width:calc(100% - 32px); text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1000px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 28px)}
+    .hdr{flex-wrap:wrap; padding:9px 0; gap:6px; min-height:0}
+    .trust{font-size:10.8px; padding:5px 10px}
+    .hero{padding:18px 0 14px}
+    .hero h1{letter-spacing:-.6px}
+    .hero p{font-size:13px}
+    .chips{gap:5px; margin-top:10px}
+    .chip{font-size:10.8px; padding:4px 9px}
+    .tool-grid{gap:13px}
+    .panel-head{padding:9px 12px}
+    .dest{padding:11px 12px 0}
+    .plugstage{padding:11px 12px 3px; gap:8px}
+    .arrowline{padding:0 12px 7px}
+    .verdicts{padding:3px 12px 0; gap:8px}
+    .pnote{margin:10px 12px 12px}
+    .entry{padding:11px 12px 0}
+    .sys{margin:9px 12px 3px}
+    .entry-note{margin:10px 0 12px}
+    .faq{margin-top:24px}
+    .faq h2{font-size:17.5px}
+    .faqitem summary{font-size:13px; padding:12px 13px}
+    .faqitem p{font-size:12.4px; padding:0 13px 13px}
+    .foot nav{gap:12px}
+  }
+  @media (max-width:560px){ .only-wide{display:none} }
+  @media (max-width:480px){
+    .device-row{grid-template-columns:minmax(0,1fr); gap:6px}
+    .verdicts{grid-template-columns:minmax(0,1fr)}
+    .plugcard .nm{font-size:10.8px}
+    .plugfig svg{width:66px; height:66px}
+    .plugcard{padding:9px 6px 7px}
+  }
+  @media (max-width:420px){
+    .brand-txt em{display:none}
+    .hdr{flex-wrap:nowrap; gap:8px; min-height:54px}
+    .brand{gap:8px}
+    .mark{width:33px; height:33px; border-radius:10px}
+    .mark svg{width:18px; height:18px}
+    .brand-txt strong{font-size:16px}
+    .trust{font-size:9.7px; padding:4px 9px 4px 8px; gap:5px}
+    .trust .dot{width:5px; height:5px; box-shadow:0 0 0 2px rgba(14,159,110,.16)}
+    .plugstage{gap:6px}
+    .plugfig svg{width:60px; height:60px}
+    .sup{padding:11px 12px; gap:9px}
+    .sup-cta{padding:6px 9px; font-size:11px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+
+  /* --------------------------- unified site chrome -------------------------- */
+  .hub{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:#4a5a6e; text-decoration:none; padding:7px 12px; border:1px solid var(--line2);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease}
+  .hub:hover{color:var(--brand-d); border-color:#cfdaea}
+  .foot .disc{color:#8794a7}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool" aria-label="PlugVolt home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 3.2v5.2M15 3.2v5.2"/>
+          <path d="M6.4 8.4h11.2v3.2a5.6 5.6 0 0 1-11.2 0V8.4Z"/>
+          <path d="M12 17.2v3.6"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>PlugVolt</strong>
+        <em>Plug, Voltage &amp; Entry Guide</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>100% On-Device</b><span class="only-wide"> · 41 destinations</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>One adapter, or two? <span>Know before you pack the hair dryer.</span></h1>
+    <p>Pick where you are going and what you are bringing. PlugVolt shows the socket on the wall, the voltage it delivers, whether you need an adapter or a real converter — and the entry cards to fill in first.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> 41 destinations</span>
+      <span class="chip"><i>✓</i> SVG socket diagrams</span>
+      <span class="chip"><i>✓</i> Adapter vs converter</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+    </div>
+  </section>
+
+  <section class="tool-grid" id="tool">
+
+    <!-- ---------------------------- destination ---------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">1</span>
+          <h2>Where &amp; what</h2>
+        </div>
+        <span class="pill" id="pillDest">Japan</span>
+      </div>
+
+      <div class="dest">
+        <label class="flabel" for="fCountry">Destination</label>
+        <div class="selectwrap">
+          <select id="fCountry"></select>
+        </div>
+        <div class="quickbar" id="quickbar"></div>
+
+        <div class="device-row">
+          <label>
+            <span class="flabel">Your plug</span>
+            <div class="selectwrap">
+              <select id="fPlug">
+                <option value="C|F">Type C / F — Europe, Korea</option>
+                <option value="A|B">Type A / B — US, Japan, China</option>
+                <option value="G">Type G — UK, UAE, Singapore</option>
+                <option value="I">Type I — Australia, NZ, China</option>
+                <option value="D|M">Type D / M — India, South Africa</option>
+                <option value="L">Type L — Italy</option>
+                <option value="J">Type J — Switzerland</option>
+              </select>
+            </div>
+          </label>
+          <label>
+            <span class="flabel">Your devices are rated</span>
+            <div class="selectwrap">
+              <select id="fDevice">
+                <option value="multi">100–240 V — phone, laptop, camera</option>
+                <option value="220">220–240 V only — home appliances</option>
+                <option value="110">100–120 V only — US appliances</option>
+              </select>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="plugstage">
+        <div class="plugcard">
+          <span class="cap">In the wall</span>
+          <div class="plugfig" id="figWall"></div>
+          <span class="nm" id="nmWall">—</span>
+        </div>
+        <div class="plugcard">
+          <span class="cap">Your plug</span>
+          <div class="plugfig" id="figMine"></div>
+          <span class="nm" id="nmMine">—</span>
+        </div>
+      </div>
+
+      <div class="arrowline"><span class="ln"></span><span id="arrowText">adapter check</span><span class="ln"></span></div>
+
+      <div class="verdicts">
+        <div class="vc ok" id="vcAdapter">
+          <span class="vc-ico" id="vcAIco" aria-hidden="true">✓</span>
+          <span class="vc-body"><strong id="vcATitle">Adapter needed</strong><span id="vcASub">—</span></span>
+        </div>
+        <div class="vc ok" id="vcVolt">
+          <span class="vc-ico" id="vcVIco" aria-hidden="true">✓</span>
+          <span class="vc-body"><strong id="vcVTitle">No converter</strong><span id="vcVSub">—</span></span>
+        </div>
+      </div>
+
+      <div class="pnote" id="voltNote"></div>
+    </div>
+
+    <!-- -------------------------------- entry ------------------------------ -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">2</span>
+          <h2>Entry checklist</h2>
+        </div>
+        <span class="pill" id="entryPill">0 of 6 ready</span>
+      </div>
+
+      <div class="sys">
+        <span class="sys-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.6" width="17.6" height="14.8" rx="2.6"/><path d="M3.2 9.4h17.6M7.4 14.4h4.2"/></svg>
+        </span>
+        <span class="sys-body">
+          <strong id="sysName">Visit Japan Web</strong>
+          <span id="sysNote">Register immigration and customs before landing</span>
+        </span>
+      </div>
+
+      <div class="entry">
+        <div class="entry-h">
+          <h3 id="entryTitle">Before you fly to Japan</h3>
+          <span id="entryCount">6 items</span>
+        </div>
+        <ul class="elist" id="elist"></ul>
+        <div class="estat">
+          <span class="bar"><i id="ebar"></i></span>
+          <b id="etext">0 / 6</b>
+        </div>
+      </div>
+
+      <p class="entry-note" id="entryNote"><b>Entry rules change:</b> the lists here are the documents to have ready, not a visa ruling. Your passport's nationality decides the visa-free days — check the official page for your route.</p>
+    </div>
+  </section>
+
+  <!-- ----------------------------- monetisation ----------------------------- -->
+  <section class="support" aria-label="Support and partners">
+    <a class="sup sup-esim" href="https://go.saily.site/aff_c?offer_id=101&aff_id=18026&aff_sub=localkit" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="slot">Partner</span>
+      <span class="sup-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 13.7 3.6 11.4l1.2-1.5 5.6.8 4-4.6a1.9 1.9 0 0 1 2.9 2.5l-4.2 4.6.9 5.5-1.5 1.1-2.2-6.1Z"/></svg>
+      </span>
+      <span class="sup-body">
+        <strong>Land with data, not a queue at the SIM desk</strong>
+        <span>Saily eSIM · data in 200+ destinations, installed before you fly</span>
+      </span>
+      <span class="sup-cta">Get deal →</span>
+    </a>
+  </section>
+
+  <!-- --------------------------------- faq ---------------------------------- -->
+  <section class="faq" id="faq">
+    <h2>Adapters, converters and 100 V — the quick answers</h2>
+    <div class="faq-list">
+      <details class="faqitem" open>
+        <summary>Do I need a converter or just an adapter? <span class="pm">＋</span></summary>
+        <p>An <b>adapter</b> changes the shape of the plug and nothing else. A <b>converter</b> (transformer) changes the voltage. Phone chargers, laptop bricks, camera chargers and most shavers are printed <b>100–240 V, 50/60 Hz</b> — they only need an adapter, anywhere in the world. Things with a motor or a heating element (hair dryer, curling iron, kettle, travel iron) are usually single-voltage and can need a converter, which is bulky and often costs more than buying a dual-voltage appliance.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Why does Japan say 100 V when everyone calls it 110? <span class="pm">＋</span></summary>
+        <p>Japan's mains is <b>100 V</b>, the lowest national voltage in common use — the US and Canada are 120 V, Mexico 127 V. Japanese sockets take Type A and Type B plugs. Western Japan runs at <b>60 Hz</b> and eastern Japan (Tokyo, Tohoku) at <b>50 Hz</b>; that matters for clocks and older motors, not for chargers. A 100–240 V charger is fine; a 120 V-only appliance runs slightly under-powered but usually survives.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Can I plug my Korean hair dryer into a US socket with an adapter? <span class="pm">＋</span></summary>
+        <p><b>No.</b> A 220–240 V hair dryer on a 120 V supply will run cold and slow, and on 100 V in Japan worse still; if it has a motor it can be damaged. The reverse is more dangerous: a 120 V appliance plugged into 230 V will burn out instantly. Check the label near the cable — if it says only <b>220–240 V</b> and you are going to a 100–120 V country, you need a step-up transformer rated above the appliance's wattage, or a dual-voltage travel appliance.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Is a universal adapter enough for a whole trip? <span class="pm">＋</span></summary>
+        <p>For <b>charging</b>, yes: one universal adapter plus a multi-port USB-C charger covers a phone, tablet, camera and laptop in any of these countries. Two practical catches: cheap universal adapters grip loosely in Type G and Type I sockets, and a single adapter means one wall socket for everything — a small power strip with a local plug on it solves both. Leave the voltage converter at home unless you are specifically bringing a single-voltage appliance.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Does 50 Hz vs 60 Hz matter for my devices? <span class="pm">＋</span></summary>
+        <p>For <b>electronics</b> — chargers, laptops, cameras, eSIM phones — no. A switched-mode power supply converts to DC and ignores the frequency. It matters for <b>AC motors and clocks</b>: a 60 Hz clock on a 50 Hz supply loses time, and some motor-driven appliances run about 17% slower. Anything with a heating element ignores frequency entirely and only cares about voltage.</p>
+      </details>
+      <details class="faqitem">
+        <summary>What entry documents should I actually prepare? <span class="pm">＋</span></summary>
+        <p>Five things cover almost every trip: a <b>passport valid well beyond your return date</b> (six months is the safe rule), the right <b>visa or travel authorisation</b> for your nationality, the <b>arrival card or app</b> the country now uses (Visit Japan Web, Thailand's TDAC, Singapore's SG Arrival Card and so on), a <b>return or onward ticket</b>, and the <b>address where you are staying</b>. Some borders also ask for proof of funds or travel insurance. Names and systems change — always confirm on the official government page before you fly.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>PlugVolt</b> — a single HTML file with no server and no tracking. Plug types and mains voltages follow IEC world-plug standards and national utility data; sockets in older buildings can differ from the national standard.<br>
+      Entry systems and visa rules are set by each government and change often. Nothing here is legal or immigration advice.<br>
+      <span class="disc">Some links on this page are affiliate links; we may earn a commission at no extra cost to you.</span></p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="text-align:center;padding:20px">PlugVolt draws the sockets and the checklist in your browser with JavaScript. Please enable it to use the guide.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* --------------------------------- plugs --------------------------------- */
+  var PLUG_INFO = {
+    A: { name: 'Type A', where: 'US · Japan · China', pins: 'two flat' },
+    B: { name: 'Type B', where: 'US · Japan · Canada', pins: 'two flat + earth' },
+    C: { name: 'Type C', where: 'Europe · Korea', pins: 'two round' },
+    D: { name: 'Type D', where: 'India · South Africa', pins: 'three round' },
+    E: { name: 'Type E', where: 'France · Belgium', pins: 'two round + pin' },
+    F: { name: 'Type F', where: 'Germany · Korea', pins: 'two round + clips' },
+    G: { name: 'Type G', where: 'UK · UAE · Singapore', pins: 'three rectangular' },
+    I: { name: 'Type I', where: 'Australia · China', pins: 'three slanted' },
+    J: { name: 'Type J', where: 'Switzerland', pins: 'three round' },
+    K: { name: 'Type K', where: 'Denmark', pins: 'three round' },
+    L: { name: 'Type L', where: 'Italy', pins: 'three round, in line' },
+    M: { name: 'Type M', where: 'South Africa · India', pins: 'three round, large' },
+    N: { name: 'Type N', where: 'Brazil', pins: 'three round' }
+  };
+
+  /* Draw one socket face as SVG. Coordinates are on a 100 × 100 face. */
+  function plugSVG(type, size) {
+    size = size || 96;
+    var pins = '';
+    var slot = function (x, y, w, h, r) {
+      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r == null ? 2.4 : r) +
+             '" fill="#33465e" opacity=".88"/>';
+    };
+    var hole = function (cx, cy, r) {
+      return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#33465e" opacity=".88"/>';
+    };
+    switch (type) {
+      case 'A':
+        pins = slot(38, 30, 7, 24) + slot(55, 30, 7, 24);
+        break;
+      case 'B':
+        pins = slot(38, 26, 7, 22) + slot(55, 26, 7, 22) + hole(50, 64, 5);
+        break;
+      case 'C':
+        pins = hole(40, 44, 5) + hole(60, 44, 5);
+        break;
+      case 'D':
+        pins = hole(50, 32, 5) + hole(39, 62, 5) + hole(61, 62, 5);
+        break;
+      case 'E':
+        pins = hole(50, 26, 4.4) + hole(39, 50, 5) + hole(61, 50, 5);
+        break;
+      case 'F':
+        pins = hole(40, 44, 5) + hole(60, 44, 5) +
+               '<rect x="3" y="38" width="9" height="16" rx="2" fill="#8fa0b5"/>' +
+               '<rect x="88" y="38" width="9" height="16" rx="2" fill="#8fa0b5"/>';
+        break;
+      case 'G':
+        pins = slot(46, 24, 8, 18, 1.6) + slot(33, 56, 8, 18, 1.6) + slot(59, 56, 8, 18, 1.6);
+        break;
+      case 'I':
+        pins = '<g transform="rotate(-30 50 50)">' + slot(40, 26, 7, 20) + slot(54, 26, 7, 20) + '</g>' +
+               slot(46, 60, 8, 20, 1.6);
+        break;
+      case 'J':
+        pins = hole(50, 32, 4.6) + hole(39, 62, 4.6) + hole(61, 62, 4.6);
+        break;
+      case 'K':
+        pins = hole(39, 44, 5) + hole(61, 44, 5) + hole(50, 66, 5);
+        break;
+      case 'L':
+        pins = hole(33, 50, 4.6) + hole(50, 50, 4.6) + hole(67, 50, 4.6);
+        break;
+      case 'M':
+        pins = hole(50, 30, 6) + hole(36, 64, 6) + hole(64, 64, 6);
+        break;
+      case 'N':
+        pins = hole(50, 33, 4.6) + hole(38, 63, 4.6) + hole(62, 63, 4.6);
+        break;
+      default:
+        pins = hole(40, 44, 5) + hole(60, 44, 5);
+    }
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" role="img" aria-label="' +
+      esc(PLUG_INFO[type] ? PLUG_INFO[type].name + ' socket' : 'Socket') + '">' +
+      '<defs><linearGradient id="pg' + type + '" x1="0" y1="0" x2="0.4" y2="1">' +
+      '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eaf0f8"/></linearGradient></defs>' +
+      '<rect x="2" y="2" width="96" height="96" rx="20" fill="url(#pg' + type + ')" stroke="#cfdaea" stroke-width="2"/>' +
+      '<rect x="9" y="9" width="82" height="82" rx="14" fill="#f4f7fb" stroke="#e2e9f3" stroke-width="1"/>' +
+      pins + '</svg>';
+  }
+
+  /* ------------------------------- countries ------------------------------- */
+  var COUNTRIES = [
+    { code: 'JP', name: 'Japan', region: 'Asia', plugs: ['A', 'B'], volt: 100, hz: '50 / 60 Hz',
+      voltNote: 'Japan runs at <b>100 V</b> — the lowest national voltage in common use. Sockets take Type A and Type B; Type A plugs fit both. A 100–240 V charger is fine, but a 220 V-only heating appliance will barely warm up.',
+      entry: { system: 'Visit Japan Web', note: 'Immigration and customs QR codes, filled before landing',
+               extra: 'One QR covers immigration and customs; the paper forms are still handed out on the plane if you prefer them.' } },
+    { code: 'US', name: 'United States', region: 'Americas', plugs: ['A', 'B'], volt: 120, hz: '60 Hz',
+      voltNote: 'US mains is <b>120 V at 60 Hz</b>. European and Korean 220–240 V appliances need a step-up transformer; phone and laptop chargers marked 100–240 V do not. Type A plugs fit Type B sockets.',
+      entry: { system: 'ESTA (Visa Waiver Program)', note: 'Apply online at least 72 hours before flying, if your passport is eligible',
+               extra: 'No onward ticket is required by the US, but the airline may ask; the address of your first night is required on the arrival record.' } },
+    { code: 'GB', name: 'United Kingdom', region: 'Europe', plugs: ['G'], volt: 230, hz: '50 Hz',
+      voltNote: 'UK mains is <b>230 V at 50 Hz</b> with the chunky Type G socket — the same voltage as Europe but a completely different plug. You need an adapter for any non-UK plug; no converter for 100–240 V chargers.',
+      entry: { system: 'UK ETA', note: 'Electronic travel authorisation for visa-free visitors, applied for before travel',
+               extra: 'The UK is not in Schengen: a Schengen visa does not get you in, and the ETA is separate from an Irish visa.' } },
+    { code: 'FR', name: 'France', region: 'Europe', plugs: ['C', 'E'], volt: 230, hz: '50 Hz',
+      voltNote: 'France uses <b>230 V at 50 Hz</b> with Type E sockets (two round pins plus an earth pin in the socket). A Type C plug fits; a Type F plug usually fits too. No converter needed for 100–240 V devices.',
+      entry: { system: 'Schengen entry + ETIAS', note: 'ETIAS registration is being introduced for visa-free visitors — check whether it applies yet',
+               extra: 'Schengen allows 90 days in any 180-day period across the whole area, not per country.' } },
+    { code: 'DE', name: 'Germany', region: 'Europe', plugs: ['C', 'F'], volt: 230, hz: '50 Hz',
+      voltNote: 'Germany uses <b>230 V at 50 Hz</b> with the Type F Schuko socket — Type C European plugs fit, and earth is by side clips. Korean and most European plugs work without an adapter.',
+      entry: { system: 'Schengen entry + ETIAS', note: 'ETIAS registration is being introduced for visa-free visitors — check whether it applies yet',
+               extra: 'Schengen counts 90 days in any 180-day period across all member states.' } },
+    { code: 'IT', name: 'Italy', region: 'Europe', plugs: ['C', 'F', 'L'], volt: 230, hz: '50 Hz',
+      voltNote: 'Italy uses <b>230 V at 50 Hz</b> and is unusual in having three socket types: C, F and the in-line Type L. Modern sockets often accept all three; older ones are Type L only, so an adapter can still be needed.',
+      entry: { system: 'Schengen entry + ETIAS', note: 'ETIAS registration is being introduced for visa-free visitors — check whether it applies yet',
+               extra: 'Schengen counts 90 days in any 180-day period across all member states.' } },
+    { code: 'ES', name: 'Spain', region: 'Europe', plugs: ['C', 'F'], volt: 230, hz: '50 Hz',
+      voltNote: 'Spain uses <b>230 V at 50 Hz</b> with Type C and Type F sockets. European plugs fit; UK, US and Australian plugs need an adapter.',
+      entry: { system: 'Schengen entry + ETIAS', note: 'ETIAS registration is being introduced for visa-free visitors — check whether it applies yet',
+               extra: 'Schengen counts 90 days in any 180-day period across all member states.' } },
+    { code: 'NL', name: 'Netherlands', region: 'Europe', plugs: ['C', 'F'], volt: 230, hz: '50 Hz',
+      voltNote: 'The Netherlands uses <b>230 V at 50 Hz</b> with Type C and F sockets. 100–240 V chargers need nothing beyond a plug adapter if yours is not European.',
+      entry: { system: 'Schengen entry + ETIAS', note: 'ETIAS registration is being introduced for visa-free visitors — check whether it applies yet',
+               extra: 'Schengen counts 90 days in any 180-day period across all member states.' } },
+    { code: 'CH', name: 'Switzerland', region: 'Europe', plugs: ['C', 'J'], volt: 230, hz: '50 Hz',
+      voltNote: 'Switzerland uses <b>230 V at 50 Hz</b> with Type J sockets (three round pins). A European Type C plug fits the two outer holes, so most chargers work — but earthed Type F plugs do not. A Type J adapter is the safe buy.',
+      entry: { system: 'Schengen entry + ETIAS', note: 'Switzerland is in Schengen but not the EU — ETIAS rules follow the Schengen rules',
+               extra: 'Customs allowances differ from the EU even though the border is open.' } },
+    { code: 'SE', name: 'Sweden', region: 'Europe', plugs: ['C', 'F'], volt: 230, hz: '50 Hz',
+      voltNote: 'Sweden uses <b>230 V at 50 Hz</b> with Type C and F sockets. No converter for 100–240 V devices.',
+      entry: { system: 'Schengen entry + ETIAS', note: 'ETIAS registration is being introduced for visa-free visitors — check whether it applies yet',
+               extra: 'Schengen counts 90 days in any 180-day period across all member states.' } },
+    { code: 'NO', name: 'Norway', region: 'Europe', plugs: ['C', 'F'], volt: 230, hz: '50 Hz',
+      voltNote: 'Norway uses <b>230 V at 50 Hz</b> with Type C and F sockets. European plugs fit directly.',
+      entry: { system: 'Schengen entry + ETIAS', note: 'Norway is in Schengen but not the EU — the same 90/180 rule applies',
+               extra: 'Alcohol and tobacco allowances are lower than in the EU; check before you buy at duty free.' } },
+    { code: 'DK', name: 'Denmark', region: 'Europe', plugs: ['C', 'K'], volt: 230, hz: '50 Hz',
+      voltNote: 'Denmark uses <b>230 V at 50 Hz</b> with Type K sockets (three round pins). Type C European plugs fit the two main holes, Type E and F do not — a Type K adapter is the reliable choice.',
+      entry: { system: 'Schengen entry + ETIAS', note: 'ETIAS registration is being introduced for visa-free visitors — check whether it applies yet',
+               extra: 'Schengen counts 90 days in any 180-day period across all member states.' } },
+    { code: 'GR', name: 'Greece', region: 'Europe', plugs: ['C', 'F'], volt: 230, hz: '50 Hz',
+      voltNote: 'Greece uses <b>230 V at 50 Hz</b> with Type C and F sockets. European plugs fit; on the islands the supply can dip, which is why high-draw appliances sometimes struggle.',
+      entry: { system: 'Schengen entry + ETIAS', note: 'ETIAS registration is being introduced for visa-free visitors — check whether it applies yet',
+               extra: 'Schengen counts 90 days in any 180-day period across all member states.' } },
+    { code: 'PT', name: 'Portugal', region: 'Europe', plugs: ['C', 'F'], volt: 230, hz: '50 Hz',
+      voltNote: 'Portugal uses <b>230 V at 50 Hz</b> with Type C and F sockets. European plugs fit directly.',
+      entry: { system: 'Schengen entry + ETIAS', note: 'ETIAS registration is being introduced for visa-free visitors — check whether it applies yet',
+               extra: 'Schengen counts 90 days in any 180-day period across all member states.' } },
+    { code: 'CZ', name: 'Czechia', region: 'Europe', plugs: ['C', 'E'], volt: 230, hz: '50 Hz',
+      voltNote: 'Czechia uses <b>230 V at 50 Hz</b> with Type C and E sockets. Type C plugs fit; Type F plugs generally do too, since the earth pin pushes into the socket recess.',
+      entry: { system: 'Schengen entry + ETIAS', note: 'ETIAS registration is being introduced for visa-free visitors — check whether it applies yet',
+               extra: 'Schengen counts 90 days in any 180-day period across all member states.' } },
+    { code: 'PL', name: 'Poland', region: 'Europe', plugs: ['C', 'E'], volt: 230, hz: '50 Hz',
+      voltNote: 'Poland uses <b>230 V at 50 Hz</b> with Type C and E sockets. European plugs fit directly.',
+      entry: { system: 'Schengen entry + ETIAS', note: 'ETIAS registration is being introduced for visa-free visitors — check whether it applies yet',
+               extra: 'Schengen counts 90 days in any 180-day period across all member states.' } },
+    { code: 'TR', name: 'Turkey', region: 'Europe', plugs: ['C', 'F'], volt: 230, hz: '50 Hz',
+      voltNote: 'Turkey uses <b>230 V at 50 Hz</b> with Type C and F sockets. European plugs fit directly.',
+      entry: { system: 'e-Visa or visa on arrival', note: 'Many passports need an e-Visa applied for online before travel; some are exempt',
+               extra: 'Turkey is not in Schengen; a Schengen visa does not grant entry, though some e-Visa routes accept one as a supporting document.' } },
+    { code: 'IE', name: 'Ireland', region: 'Europe', plugs: ['G'], volt: 230, hz: '50 Hz',
+      voltNote: 'Ireland uses <b>230 V at 50 Hz</b> with the Type G socket, like the UK. Non-UK plugs need an adapter.',
+      entry: { system: 'Irish visa or visa-free entry', note: 'Ireland is not in Schengen and has its own visa list — the UK ETA does not cover it',
+               extra: 'A UK visa and an Irish visa are separate; the short-stay visa waiver programme covers some nationalities only.' } },
+    { code: 'CN', name: 'China', region: 'Asia', plugs: ['A', 'C', 'I'], volt: 220, hz: '50 Hz',
+      voltNote: 'China uses <b>220 V at 50 Hz</b> with Type A, C and I sockets — one outlet often accepts all three. European Type C plugs usually fit; most 100–240 V chargers need no converter.',
+      entry: { system: 'Visa or visa-free entry', note: 'China runs visa-free entry schemes for a list of countries and a 240-hour transit policy — confirm before booking',
+               extra: 'Many hotels register foreign guests automatically; keep the registration slip with your passport.' } },
+    { code: 'TW', name: 'Taiwan', region: 'Asia', plugs: ['A', 'B'], volt: 110, hz: '60 Hz',
+      voltNote: 'Taiwan uses <b>110 V at 60 Hz</b> with Type A and B sockets. European 220 V-only appliances need a step-up transformer; 100–240 V chargers are fine.',
+      entry: { system: 'Online Arrival Card', note: 'Taiwan replaced the paper arrival card with an online form for foreign visitors',
+               extra: 'Visa-free entry depends on nationality; the arrival card is separate from any visa.' } },
+    { code: 'HK', name: 'Hong Kong', region: 'Asia', plugs: ['G', 'D'], volt: 220, hz: '50 Hz',
+      voltNote: 'Hong Kong uses <b>220 V at 50 Hz</b> with Type G sockets, and Type D in some older buildings. UK plugs fit; everything else needs an adapter.',
+      entry: { system: 'Visa-free entry or visa', note: 'Hong Kong has its own immigration rules, separate from mainland China',
+               extra: 'A mainland-China visa does not apply to Hong Kong; check the Hong Kong list for your passport.' } },
+    { code: 'SG', name: 'Singapore', region: 'Asia', plugs: ['G'], volt: 230, hz: '50 Hz',
+      voltNote: 'Singapore uses <b>230 V at 50 Hz</b> with Type G sockets — UK plugs fit, others need an adapter. No converter for 100–240 V chargers.',
+      entry: { system: 'SG Arrival Card', note: 'Free online arrival card, submitted within three days of arrival',
+               extra: 'The arrival card is not a visa; visa-free length depends on your passport.' } },
+    { code: 'TH', name: 'Thailand', region: 'Asia', plugs: ['A', 'B', 'C'], volt: 230, hz: '50 Hz',
+      voltNote: 'Thailand uses <b>230 V at 50 Hz</b> with a mix of Type A, B and C sockets — outlets often take both flat and round pins. European and US plugs usually fit without an adapter.',
+      entry: { system: 'Thailand Digital Arrival Card (TDAC)', note: 'Replaced the paper TM6 card for arrivals from 1 May 2025',
+               extra: 'Visa-exemption length depends on nationality and is reviewed often; check the Thai immigration page before booking.' } },
+    { code: 'VN', name: 'Vietnam', region: 'Asia', plugs: ['A', 'C'], volt: 220, hz: '50 Hz',
+      voltNote: 'Vietnam uses <b>220 V at 50 Hz</b> with Type A and C sockets. Khmer-style mixed outlets often accept both; a universal adapter removes the doubt. No converter for 100–240 V devices.',
+      entry: { system: 'E-visa or visa exemption', note: 'A 90-day e-visa is open to most nationalities; some passports travel visa-free for 45 days',
+               extra: 'The e-visa names the port of entry — apply for the one you will actually use.' } },
+    { code: 'MY', name: 'Malaysia', region: 'Asia', plugs: ['G'], volt: 240, hz: '50 Hz',
+      voltNote: 'Malaysia uses <b>240 V at 50 Hz</b> with Type G sockets. UK plugs fit; 100–240 V chargers need only an adapter.',
+      entry: { system: 'Malaysia Digital Arrival Card (MDAC)', note: 'Submitted online within three days of arrival',
+               extra: 'MDAC is required for foreign visitors including visa-free arrivals; keep the confirmation.' } },
+    { code: 'ID', name: 'Indonesia (Bali)', region: 'Asia', plugs: ['C', 'F'], volt: 230, hz: '50 Hz',
+      voltNote: 'Indonesia uses <b>230 V at 50 Hz</b> with Type C and F sockets. European plugs fit; UK, US and Australian plugs need an adapter.',
+      entry: { system: 'e-VOA or All Indonesia arrival card', note: 'Visa on arrival can be bought online before flying, plus an electronic arrival card',
+               extra: 'Bali charges a separate tourist levy, paid online — it is not part of the visa.' } },
+    { code: 'PH', name: 'Philippines', region: 'Asia', plugs: ['A', 'B', 'C'], volt: 220, hz: '60 Hz',
+      voltNote: 'The Philippines uses <b>220 V at 60 Hz</b> with Type A, B and C sockets — US-style flat pins and European round pins both usually fit. Check 220 V before plugging in a 120 V-only appliance.',
+      entry: { system: 'eTravel registration', note: 'Online arrival card and health declaration within 72 hours of arrival',
+               extra: 'The onward ticket is checked at check-in for many nationalities; have it on your phone.' } },
+    { code: 'IN', name: 'India', region: 'Asia', plugs: ['C', 'D', 'M'], volt: 230, hz: '50 Hz',
+      voltNote: 'India uses <b>230 V at 50 Hz</b> with Type C, D and M sockets. European Type C plugs fit the smaller sockets; UK Type G plugs do not. Bring a universal adapter.',
+      entry: { system: 'e-Visa', note: 'Applied for online before travel; the visa names the port of entry',
+               extra: 'Some nationalities can get a visa on arrival; most cannot. Check before booking flights.' } },
+    { code: 'KR', name: 'South Korea', region: 'Asia', plugs: ['C', 'F'], volt: 220, hz: '60 Hz',
+      voltNote: 'Korea uses <b>220 V at 60 Hz</b> with Type C and F sockets. European plugs fit; US, UK and Australian plugs need an adapter. No converter for 100–240 V devices.',
+      entry: { system: 'K-ETA or arrival card', note: 'K-ETA applies to some visa-free nationalities; everyone else fills the arrival card',
+               extra: 'Korea is strict about some food and agricultural products at customs — declare rather than risk a fine.' } },
+    { code: 'AE', name: 'United Arab Emirates', region: 'Middle East', plugs: ['G'], volt: 230, hz: '50 Hz',
+      voltNote: 'The UAE uses <b>230 V at 50 Hz</b> with Type G sockets. UK plugs fit; everything else needs an adapter.',
+      entry: { system: 'Visa on arrival or advance visa', note: 'Many nationalities receive a visa on arrival; others must apply in advance',
+               extra: 'Hotels add a tourism fee per night, usually collected at check-out.' } },
+    { code: 'ZA', name: 'South Africa', region: 'Africa', plugs: ['C', 'D', 'M', 'N'], volt: 230, hz: '50 Hz',
+      voltNote: 'South Africa uses <b>230 V at 50 Hz</b> with Type M (large three round) and Type N sockets, plus Type C and D in older buildings. A dedicated South Africa adapter is worth buying before you fly.',
+      entry: { system: 'Visa or visa-free entry', note: 'Visa-free length depends on nationality; the passport needs two blank pages',
+               extra: 'Travelling with children can require unabridged birth certificates — check the current rule.' } },
+    { code: 'EG', name: 'Egypt', region: 'Africa', plugs: ['C', 'F'], volt: 220, hz: '50 Hz',
+      voltNote: 'Egypt uses <b>220 V at 50 Hz</b> with Type C and F sockets. European plugs fit; others need an adapter. Voltage can sag in older buildings.',
+      entry: { system: 'e-Visa or visa on arrival', note: 'An e-Visa is available online; visa on arrival is offered at major airports',
+               extra: 'Currency declaration rules apply above a threshold; keep receipts for electronics.' } },
+    { code: 'MA', name: 'Morocco', region: 'Africa', plugs: ['C', 'E'], volt: 220, hz: '50 Hz',
+      voltNote: 'Morocco uses <b>220 V at 50 Hz</b> with Type C and E sockets. European plugs fit; UK and US plugs do not.',
+      entry: { system: 'Visa-free entry or visa', note: 'Many nationalities enter visa-free for up to 90 days; others need a visa before travel',
+               extra: 'The address of your first night is sometimes asked for at immigration.' } },
+    { code: 'AU', name: 'Australia', region: 'Oceania', plugs: ['I'], volt: 230, hz: '50 Hz',
+      voltNote: 'Australia uses <b>230 V at 50 Hz</b> with the slanted Type I socket. Chinese Type I plugs fit; European, UK and US plugs need an adapter.',
+      entry: { system: 'ETA or eVisitor', note: 'Applied for online before travel; eligibility depends on your passport',
+               extra: 'Australia enforces strict biosecurity: declare food, wood, seeds and dirty hiking gear.' } },
+    { code: 'NZ', name: 'New Zealand', region: 'Oceania', plugs: ['I'], volt: 230, hz: '50 Hz',
+      voltNote: 'New Zealand uses <b>230 V at 50 Hz</b> with Type I sockets, the same as Australia. European, UK and US plugs need an adapter.',
+      entry: { system: 'NZeTA', note: 'Electronic travel authorisation plus an IVL tourist levy, applied for online',
+               extra: 'Biosecurity rules are strict; declare hiking boots and any food.' } },
+    { code: 'CA', name: 'Canada', region: 'Americas', plugs: ['A', 'B'], volt: 120, hz: '60 Hz',
+      voltNote: 'Canada uses <b>120 V at 60 Hz</b> with Type A and B sockets. European 220 V-only appliances need a step-up transformer; 100–240 V chargers do not.',
+      entry: { system: 'eTA', note: 'Electronic travel authorisation for visa-exempt visitors arriving by air',
+               extra: 'An eTA is tied to one passport; a new passport means a new eTA.' } },
+    { code: 'MX', name: 'Mexico', region: 'Americas', plugs: ['A', 'B'], volt: 127, hz: '60 Hz',
+      voltNote: 'Mexico uses <b>127 V at 60 Hz</b> with Type A and B sockets. European 220 V-only appliances need a transformer; chargers marked 100–240 V are fine.',
+      entry: { system: 'FMM / electronic entry record', note: 'The paper form is largely replaced by an electronic record at many airports',
+               extra: 'Some nationalities need a visa; holding a valid US visa can exempt you — check the current rule.' } },
+    { code: 'BR', name: 'Brazil', region: 'Americas', plugs: ['C', 'N'], volt: 127, hz: '60 Hz',
+      voltNote: 'Brazil uses <b>127 V in most cities and 220 V in others</b>, at 60 Hz, with Type N sockets (three round pins). A Type C plug fits the two main holes; earthed plugs need Type N. Check the voltage of the building you are staying in.',
+      entry: { system: 'Visa or e-visa', note: 'Some passports need an e-visa that is applied for online before travel',
+               extra: 'Domestic flights and hotels ask for the CPF or passport number; keep a photo of your entry stamp.' } },
+    { code: 'AR', name: 'Argentina', region: 'Americas', plugs: ['C', 'I'], volt: 220, hz: '50 Hz',
+      voltNote: 'Argentina uses <b>220 V at 50 Hz</b> with Type I sockets (slanted pins), and Type C in older buildings. Australian plugs fit; European plugs often need an adapter.',
+      entry: { system: 'Visa-free entry or visa', note: 'Many nationalities enter visa-free for 90 days; others need a consular visa',
+               extra: 'A reciprocity fee applies to a few nationalities — check before paying for flights.' } },
+    { code: 'PE', name: 'Peru', region: 'Americas', plugs: ['A', 'B', 'C'], volt: 220, hz: '60 Hz',
+      voltNote: 'Peru uses <b>220 V at 60 Hz</b> with Type A, B and C sockets. Note the combination: US plug shapes at European voltage, so 120 V-only appliances need a transformer.',
+      entry: { system: 'Visa-free entry or visa', note: 'Visa-free days depend on nationality; the Andean migration card is issued on arrival',
+               extra: 'Keep the migration card — it is checked when you leave.' } },
+    { code: 'CL', name: 'Chile', region: 'Americas', plugs: ['C', 'L'], volt: 220, hz: '50 Hz',
+      voltNote: 'Chile uses <b>220 V at 50 Hz</b> with Type L sockets (three round pins in line) and Type C. European plugs often fit; earthed appliances need Type L.',
+      entry: { system: 'Visa-free entry or visa', note: 'Visa-free length depends on nationality; a SAG declaration is required for food and plants',
+               extra: 'Chile fines undeclared food at the border — declare anything edible.' } }
+  ];
+
+  var REGIONS = ['Asia', 'Europe', 'Americas', 'Oceania', 'Middle East', 'Africa'];
+  var QUICK = ['JP', 'US', 'GB', 'TH', 'VN', 'TW', 'SG', 'AU'];
+  var ENTRY_BASE = [
+    { k: 'passport', t: 'Passport valid beyond your return', d: 'Six months of validity after arrival is the safe rule — some borders enforce three.' },
+    { k: 'visa', t: 'Visa or travel authorisation checked', d: 'The visa-free days depend on your passport, not on where you live.' },
+    { k: 'arrival', t: 'Arrival card / app submitted', d: 'Most countries have moved this online — fill it in the days before you fly.' },
+    { k: 'ticket', t: 'Return or onward ticket', d: 'Airlines check this at check-in more often than immigration does.' },
+    { k: 'stay', t: 'First-night address saved offline', d: 'Written on the arrival form; a screenshot works when the airport Wi-Fi does not.' },
+    { k: 'money', t: 'Means of payment and cash limit', d: 'Cards widely work, but a little local cash covers taxis and small shops on day one.' }
+  ];
+
+  /* --------------------------------- state --------------------------------- */
+  var state = { code: 'JP', plug: 'C|F', device: 'multi', ticks: {} };
+
+  function country(code) {
+    for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i].code === code) return COUNTRIES[i];
+    return COUNTRIES[0];
+  }
+  function myPlugs() { return state.plug.split('|'); }
+  function deviceRange() {
+    if (state.device === '220') return [220, 240];
+    if (state.device === '110') return [100, 120];
+    return [100, 240];
+  }
+  function covers(rng, v) { return v >= rng[0] - 0.5 && v <= rng[1] + 0.5; }
+
+  /* -------------------------------- rendering ------------------------------ */
+  function render() {
+    var c = country(state.code);
+
+    $('pillDest').textContent = c.name;
+    $('nmWall').textContent = c.plugs.map(function (p) { return PLUG_INFO[p] ? PLUG_INFO[p].name : p; }).join(' · ') + ' · ' + c.volt + ' V';
+    $('nmMine').textContent = myPlugs().map(function (p) { return PLUG_INFO[p] ? PLUG_INFO[p].name : p; }).join(' · ');
+
+    $('figWall').innerHTML = c.plugs.map(function (p) {
+      return '<span>' + plugSVG(p, c.plugs.length > 1 ? 72 : 96) +
+             '<span class="sub">' + esc(p) + '</span></span>';
+    }).join('');
+    $('figMine').innerHTML = myPlugs().map(function (p) {
+      return '<span>' + plugSVG(p, myPlugs().length > 1 ? 72 : 96) +
+             '<span class="sub">' + esc(p) + '</span></span>';
+    }).join('');
+
+    /* adapter verdict */
+    var match = c.plugs.some(function (p) { return myPlugs().indexOf(p) >= 0; });
+    var a = $('vcAdapter');
+    a.className = 'vc ' + (match ? 'ok' : 'warn');
+    $('vcAIco').textContent = match ? '✓' : '!';
+    $('vcATitle').textContent = match ? 'No adapter needed' : 'Adapter needed';
+    $('vcASub').textContent = match
+      ? 'Your ' + myPlugs().join(' / ') + ' plug fits the ' + c.plugs.join(' / ') + ' socket here.'
+      : 'Buy an adapter for the ' + c.plugs.join(' / ') + ' socket — a plug converter, not a voltage converter.';
+    $('arrowText').textContent = match ? 'plugs match' : 'shape differs only';
+
+    /* voltage verdict */
+    var rng = deviceRange();
+    var okVolt = covers(rng, c.volt);
+    var v = $('vcVolt');
+    v.className = 'vc ' + (okVolt ? 'ok' : 'bad');
+    $('vcVIco').textContent = okVolt ? '✓' : '×';
+    $('vcVTitle').textContent = okVolt ? 'No converter needed' : 'Converter needed';
+    $('vcVSub').textContent = okVolt
+      ? rng[0] + '–' + rng[1] + ' V covers ' + c.volt + ' V at ' + c.hz + '.'
+      : c.volt + ' V sits outside your ' + rng[0] + '–' + rng[1] + ' V range — a step-' +
+        (c.volt < rng[0] ? 'up' : 'down') + ' transformer is required.';
+
+    $('voltNote').innerHTML = '<b>' + esc(c.name) + ':</b> ' + c.voltNote;
+
+    /* entry */
+    $('sysName').textContent = c.entry.system;
+    $('sysNote').textContent = c.entry.note;
+    $('entryTitle').textContent = 'Before you fly to ' + c.name;
+    $('entryCount').textContent = ENTRY_BASE.length + ' items';
+
+    var html = '';
+    ENTRY_BASE.forEach(function (e) {
+      var on = !!state.ticks[e.k];
+      var d = e.d;
+      if (e.k === 'visa') d = 'The visa-free days depend on your passport — if it needs a visa, apply before you book flights.';
+      if (e.k === 'arrival') d = c.entry.system + ' — ' + e.d;
+      html += '<li class="eitem' + (on ? ' on' : '') + '">' +
+        '<button class="ebox" type="button" data-k="' + e.k + '" aria-pressed="' + (on ? 'true' : 'false') +
+        '" aria-label="' + esc(e.t) + '">' + (on ? '✓' : '') + '</button>' +
+        '<span><span class="t">' + esc(e.t) + '</span><span class="d">' + d + '</span></span></li>';
+    });
+    $('elist').innerHTML = html;
+
+    var done = Object.keys(state.ticks).filter(function (k) { return state.ticks[k]; }).length;
+    $('ebar').style.width = (done / ENTRY_BASE.length * 100) + '%';
+    $('etext').textContent = done + ' / ' + ENTRY_BASE.length;
+    $('entryPill').textContent = done + ' of ' + ENTRY_BASE.length + ' ready';
+    $('entryPill').className = 'pill' + (done === ENTRY_BASE.length ? ' ok' : (done > 0 ? ' warn' : ''));
+
+    $('entryNote').innerHTML = '<b>' + esc(c.entry.system) + ':</b> ' + esc(c.entry.extra) +
+      ' Rules change — confirm on the official government page before you fly.';
+
+    /* quick chips + select state */
+    document.querySelectorAll('#quickbar button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-code') === state.code);
+    });
+    $('fCountry').value = state.code;
+  }
+
+  /* --------------------------------- wiring -------------------------------- */
+  var sel = $('fCountry');
+  REGIONS.forEach(function (r) {
+    var g = document.createElement('optgroup');
+    g.label = r;
+    COUNTRIES.filter(function (c) { return c.region === r; }).forEach(function (c) {
+      var o = document.createElement('option');
+      o.value = c.code;
+      o.textContent = c.name + ' · ' + c.plugs.join('/') + ' · ' + c.volt + ' V';
+      g.appendChild(o);
+    });
+    sel.appendChild(g);
+  });
+  sel.value = state.code;
+
+  $('quickbar').innerHTML = QUICK.map(function (code) {
+    var c = country(code);
+    return '<button type="button" data-code="' + code + '">' + esc(c.name) + '</button>';
+  }).join('');
+
+  $('quickbar').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-code]') : null;
+    if (!b) return;
+    state.code = b.getAttribute('data-code');
+    state.ticks = {};
+    render();
+  });
+
+  sel.addEventListener('change', function () {
+    state.code = this.value;
+    state.ticks = {};
+    render();
+  });
+
+  $('fPlug').addEventListener('change', function () { state.plug = this.value; render(); });
+  $('fDevice').addEventListener('change', function () { state.device = this.value; render(); });
+
+  $('elist').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-k]') : null;
+    if (!b) return;
+    var k = b.getAttribute('data-k');
+    state.ticks[k] = !state.ticks[k];
+    render();
+  });
+
+  render();
+
+  /* hook for automated checks */
+  window.PlugVolt = {
+    countries: COUNTRIES,
+    plugs: PLUG_INFO,
+    setCountry: function (code) { state.code = code; state.ticks = {}; render(); },
+    setPlug: function (p) { state.plug = p; render(); },
+    setDevice: function (d) { state.device = d; render(); },
+    tick: function (k) { state.ticks[k] = !state.ticks[k]; render(); },
+    state: function () {
+      var c = country(state.code);
+      return {
+        code: state.code, name: c.name, plugs: c.plugs.slice(), volt: c.volt, hz: c.hz,
+        plug: state.plug, device: state.device, ticks: JSON.parse(JSON.stringify(state.ticks)),
+        adapter: document.getElementById('vcATitle').textContent,
+        converter: document.getElementById('vcVTitle').textContent,
+        system: c.entry.system,
+        checked: Object.keys(state.ticks).filter(function (k) { return state.ticks[k]; }).length
+      };
+    },
+    svg: plugSVG
+  };
+})();
+</script>
+</body>
+</html>

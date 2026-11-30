@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eSIMCheck — Does My Phone Support eSIM? Compatibility &amp; Carrier-Lock Check</title>
+<meta name="description" content="Search iPhone, Galaxy and Pixel models for eSIM support, then run a five-step check on the phone in your hand: EID, eSIM menu, carrier lock and region. Runs 100% in your browser.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/12-esim-check/">
+<meta property="og:url" content="https://thinklab898-bit.github.io/12-esim-check/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="eSIMCheck — Does My Phone Support eSIM? Compatibility &amp; Carrier-Lock Check">
+<meta property="og:description" content="Search iPhone, Galaxy and Pixel models for eSIM support, then run a five-step check on the phone in your hand: EID, eSIM menu, carrier lock and region.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='white'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#4a5a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --warn:#8a5a00; --warn-bg:#fff8e6; --warn-line:#f3e2c4;
+    --bad:#b32222; --bad-bg:#fdf1f1; --bad-line:#f6d3d3;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(14,165,164,.10), transparent 70%);
+  }
+  .wrap{width:min(1160px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dd,dt,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+  input,select{font:inherit; color:inherit; min-width:0}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.9); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:66px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+  .only-wide{display:inline}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:24px 0 18px; text-align:center}
+  .hero h1{
+    font-size:clamp(25px,3.1vw,37px); line-height:1.15; letter-spacing:-1px;
+    font-weight:800; margin-bottom:10px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#0f9d9c 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:650px; margin-inline:auto; color:var(--ink2); font-size:14.5px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:13px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:5px 11px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:18px; align-items:start; scroll-margin-top:78px}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden; min-width:0;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 16px; border-bottom:1px solid var(--line); background:#fff;
+  }
+  .step{display:flex; align-items:center; gap:9px; min-width:0}
+  .step .num{
+    width:21px; height:21px; border-radius:7px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:11px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:12px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+  .pill{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:10.6px; font-weight:750; color:#4a5a6e;
+    background:#f1f5f9; border:1px solid #e2e8f0; padding:2px 8px; border-radius:999px;
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .btn{
+    cursor:pointer; border:1px solid var(--line2); background:#fff; color:var(--ink);
+    border-radius:10px; padding:7px 12px; font-size:12.5px; font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:.15s ease; white-space:nowrap;
+  }
+  .btn:hover{border-color:#bcc9db; box-shadow:0 4px 10px -6px rgba(15,23,42,.45)}
+  .btn:active{transform:translateY(1px)}
+  .btn-ghost{background:#f8fafc}
+  .btn svg{width:14px; height:14px}
+  input:focus,select:focus,button:focus-visible{outline:2px solid #93b6fb; outline-offset:1px}
+
+  /* -------------------------------- finder --------------------------------- */
+  .finder{padding:12px 14px 0}
+  .search{
+    position:relative; display:flex; align-items:center;
+  }
+  .search svg{position:absolute; left:11px; width:15px; height:15px; color:#93a1b3; pointer-events:none}
+  .search input{
+    width:100%; border:1px solid var(--line2); border-radius:11px; background:#fbfcfe;
+    padding:9px 34px 9px 34px; font-size:13px; font-weight:600; color:#17263d;
+  }
+  .search input::placeholder{color:#9aa8ba; font-weight:500}
+  .search .clear{
+    position:absolute; right:7px; width:22px; height:22px; border:0; border-radius:7px;
+    background:transparent; color:#9aa8ba; cursor:pointer; font-size:14px; line-height:1; display:none;
+    align-items:center; justify-content:center;
+  }
+  .search .clear.on{display:flex}
+  .search .clear:hover{background:#eef2f8; color:#5b6b80}
+
+  .filters{display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:9px}
+  .fbtn{
+    cursor:pointer; border:1px solid var(--line); background:#fff; color:#4a5a6e;
+    font-size:11.4px; font-weight:750; padding:4px 10px; border-radius:999px; transition:.14s;
+  }
+  .fbtn:hover{border-color:#bcd2ff; color:var(--brand-d); background:#f7faff}
+  .fbtn.on{background:linear-gradient(180deg,#f2f7ff,#e6f0ff); border-color:#9dc0ff; color:var(--brand-d)}
+  .fcount{margin-left:auto; font-size:10.6px; font-weight:750; color:#98a5b6; font-variant-numeric:tabular-nums}
+
+  .devlist{
+    list-style:none; margin:10px 0 0; padding:0 8px 8px; max-height:700px; overflow:auto;
+    border-top:1px solid var(--line); padding-top:8px;
+  }
+  .dev{
+    display:grid; grid-template-columns:30px minmax(0,1fr) auto; align-items:center; gap:9px;
+    width:100%; text-align:left; cursor:pointer; border:1px solid transparent; border-radius:11px;
+    background:transparent; padding:7px 8px; transition:.13s ease;
+  }
+  .dev:hover{background:#f8fbff; border-color:#e4eefc}
+  .dev[aria-selected="true"]{background:linear-gradient(180deg,#f4f9ff,#eaf2ff); border-color:#b7d0fb; box-shadow:0 0 0 3px rgba(37,99,235,.07)}
+  .d-badge{
+    width:30px; height:30px; border-radius:9px; display:grid; place-items:center;
+    font-size:9.6px; font-weight:900; letter-spacing:.04em; color:#42546d;
+    background:#eef2f8; border:1px solid #e2e8f1;
+  }
+  .d-badge.ap{background:#eef0f5; color:#3a475c; border-color:#dde3ec}
+  .d-badge.ss{background:#eaf1ff; color:#24428c; border-color:#d6e2fb}
+  .d-badge.gp{background:#eaf7f1; color:#186a4e; border-color:#cfeadf}
+  .d-main{display:flex; flex-direction:column; line-height:1.3; min-width:0}
+  .d-name{font-size:12.9px; font-weight:700; letter-spacing:-.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .d-meta{font-size:10.4px; color:var(--ink3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .d-state{
+    display:inline-flex; align-items:center; gap:4px; font-size:9.6px; font-weight:850; letter-spacing:.03em;
+    text-transform:uppercase; padding:2px 7px; border-radius:999px; white-space:nowrap;
+    border:1px solid var(--line);
+  }
+  .d-state.yes{color:#0b7a55; background:var(--ok-bg); border-color:var(--ok-line)}
+  .d-state.var{color:#8a5a00; background:var(--warn-bg); border-color:var(--warn-line)}
+  .d-state.no{color:#7c8899; background:#f3f5f9; border-color:#e6ebf2}
+  .empty{
+    padding:26px 14px; text-align:center; color:var(--ink3); font-size:12.5px;
+    border:1px dashed #dfe7f1; border-radius:12px; margin:4px 6px 8px;
+  }
+  .empty b{display:block; color:#54657a; font-size:13px; margin-bottom:2px}
+
+  /* -------------------------------- detail --------------------------------- */
+  .detail{padding:13px 16px 0}
+  .dev-head{display:flex; align-items:flex-start; gap:11px}
+  .dev-head .d-badge{width:38px; height:38px; border-radius:11px; font-size:10.5px}
+  .dev-head-body{min-width:0; flex:1 1 auto}
+  .dev-head-body h3{font-size:17px; font-weight:800; letter-spacing:-.4px; line-height:1.2}
+  .dev-head-body p{font-size:11.6px; color:var(--ink3); font-weight:600; margin-top:2px}
+  .state{
+    display:inline-flex; align-items:center; gap:7px; margin-top:10px; width:100%;
+    border-radius:12px; padding:10px 12px; border:1px solid var(--ok-line);
+    background:linear-gradient(180deg,#f3fbf7,#e9f8f1);
+  }
+  .state.var{border-color:var(--warn-line); background:linear-gradient(180deg,#fffaf0,#fff5e2)}
+  .state.no{border-color:#e4e9f1; background:linear-gradient(180deg,#f8fafc,#f2f5f9)}
+  .state-ico{
+    width:28px; height:28px; border-radius:8px; flex:0 0 auto; display:grid; place-items:center;
+    background:#d9f2e5; color:#0a7a54; font-weight:900; font-size:14px;
+  }
+  .state.var .state-ico{background:#f9e9c6; color:#8a5a00}
+  .state.no .state-ico{background:#e6ebf2; color:#64748b}
+  .state-body{display:flex; flex-direction:column; line-height:1.3; min-width:0}
+  .state-body strong{font-size:14px; font-weight:800; letter-spacing:-.2px; color:#0a6a49}
+  .state.var .state-body strong{color:#8a5a00}
+  .state.no .state-body strong{color:#42546d}
+  .state-body span{font-size:11.4px; color:#4d6b60; font-weight:600}
+  .state.var .state-body span{color:#7a5f27}
+  .state.no .state-body span{color:#64748b}
+
+  .facts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:11px}
+  .fact{border:1px solid var(--line); border-radius:11px; padding:8px 10px; background:#fbfcfe; min-width:0}
+  .fact dt{font-size:9.4px; letter-spacing:.06em; text-transform:uppercase; color:#8494a8; font-weight:800}
+  .fact dd{font-size:12.6px; font-weight:750; color:#17263d; margin-top:2px; line-height:1.25}
+  .fact dd small{display:block; font-size:10.3px; color:#8494a8; font-weight:600; margin-top:1px}
+
+  .region{
+    margin-top:10px; padding:9px 11px; border-radius:10px; border:1px solid #e8eef7;
+    background:#fbfcfe; font-size:11.4px; line-height:1.55; color:#54657a;
+  }
+  .region b{color:#33465e; font-weight:750}
+  .region code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:10.6px;
+    background:#eef2f8; border:1px solid #e2e8f0; border-radius:4px; padding:0 4px;
+  }
+
+  .sec-h{
+    display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+    margin:16px 0 7px; font-size:9.8px; letter-spacing:.07em; text-transform:uppercase;
+    font-weight:800; color:#8494a8;
+  }
+  .sec-h em{font-style:normal; text-transform:none; letter-spacing:0; font-weight:650; color:#a9b4c2; font-size:10.4px}
+
+  /* -------------------------------- checklist ------------------------------ */
+  .steps{border:1px solid var(--line); border-radius:13px; background:#fff; overflow:hidden; margin:0 16px}
+  .steprow{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; padding:10px 12px}
+  .steprow + .steprow{border-top:1px solid #eef2f8}
+  .sr-body{min-width:0}
+  .sr-title{display:block; font-size:12.7px; font-weight:750; letter-spacing:-.1px; line-height:1.35}
+  .sr-hint{display:block; font-size:10.7px; color:var(--ink3); font-weight:600; margin-top:1px; line-height:1.4}
+  .seg{display:inline-flex; border:1px solid var(--line2); border-radius:9px; overflow:hidden; background:#fbfcfe; flex:0 0 auto}
+  .seg button{
+    cursor:pointer; border:0; background:transparent; color:#64748b; font-size:11px; font-weight:750;
+    padding:5px 9px; transition:.13s; min-width:34px;
+  }
+  .seg button + button{border-left:1px solid var(--line)}
+  .seg button:hover{background:#f1f6ff; color:var(--brand-d)}
+  .seg button.on[data-v="yes"]{background:#e5f7ee; color:#0a7a54}
+  .seg button.on[data-v="no"]{background:#fdeaea; color:#b32222}
+  .seg button.on[data-v="unsure"]{background:#f1f5f9; color:#42546d}
+
+  .verdict{
+    margin:11px 16px 0; border-radius:13px; padding:11px 13px; border:1px solid #e2e9f4;
+    background:#f8fafd; display:flex; align-items:center; gap:11px;
+  }
+  .verdict.ok{border-color:var(--ok-line); background:linear-gradient(180deg,#f3fbf7,#eaf8f2)}
+  .verdict.warn{border-color:var(--warn-line); background:linear-gradient(180deg,#fffaf0,#fff6e6)}
+  .verdict.bad{border-color:var(--bad-line); background:linear-gradient(180deg,#fef7f7,#fdeeee)}
+  .vd-ico{
+    width:30px; height:30px; border-radius:9px; display:grid; place-items:center; flex:0 0 auto;
+    background:#e6ebf2; color:#54657a; font-weight:900; font-size:15px;
+  }
+  .verdict.ok .vd-ico{background:#d9f2e5; color:#0a7a54}
+  .verdict.warn .vd-ico{background:#f9e9c6; color:#8a5a00}
+  .verdict.bad .vd-ico{background:#fbdede; color:#b32222}
+  .vd-body{display:flex; flex-direction:column; line-height:1.3; min-width:0}
+  .vd-body strong{font-size:13.8px; font-weight:800; letter-spacing:-.2px}
+  .vd-body span{font-size:11.4px; color:#54657a; font-weight:600}
+  .progress{
+    margin:10px 16px 0; display:flex; align-items:center; gap:9px;
+  }
+  .bar{flex:1 1 auto; height:7px; border-radius:99px; background:#eef2f8; overflow:hidden}
+  .bar i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#4ade80,#0e9f6e); transition:width .3s ease}
+  .progress b{font-size:11px; font-weight:800; color:#54657a; font-variant-numeric:tabular-nums}
+  .steps-foot{display:flex; gap:8px; padding:11px 16px 14px}
+  .steps-foot .btn{font-size:11.5px; padding:6px 10px}
+
+  /* ------------------------------- monetisation ---------------------------- */
+  .support{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:16px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:13px 15px; border-radius:15px; border:1px solid #d8e8f7; background:linear-gradient(180deg,#fff,#f7fbff);
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease; min-width:0;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#c2ddf3}
+  .sup-ico{
+    width:38px; height:38px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center;
+    background:#eaf6ff; border:1px solid #cfe8fb; color:#2563eb;
+  }
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.5px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.5px; color:var(--ink3)}
+  .sup-cta{
+    font-size:12px; font-weight:800; white-space:nowrap; color:#1b46a8;
+    padding:7px 11px; border-radius:9px; background:#eff5ff; border:1px solid #d6e4ff;
+  }
+  .slot{
+    position:absolute; top:-9px; right:12px; font-size:9px; font-weight:800; letter-spacing:.08em;
+    text-transform:uppercase; color:#64748b; background:#fff; border:1px solid var(--line2);
+    padding:2px 7px; border-radius:6px; z-index:1;
+  }
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:30px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:10px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details.faqitem{border-top:1px solid var(--line)}
+  details.faqitem:first-child{border-top:0}
+  .faqitem summary{
+    cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:13px 16px; font-size:13.8px; font-weight:700; letter-spacing:-.1px;
+  }
+  .faqitem summary::-webkit-details-marker{display:none}
+  .faqitem summary .pm{color:var(--brand); font-weight:800; font-size:16px; line-height:1; transition:transform .18s}
+  .faqitem[open] summary .pm{transform:rotate(45deg)}
+  .faqitem p{padding:0 16px 14px; color:var(--ink2); font-size:13px; max-width:92ch}
+  .faqitem p b{color:var(--ink); font-weight:700}
+  .faqitem p code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11.6px;
+    background:#eef2f8; border:1px solid #e2e8f0; border-radius:4px; padding:0 4px;
+  }
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{margin:32px 0 26px; padding-top:16px; border-top:1px solid var(--line)}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .foot p{font-size:11.5px; color:var(--ink3); max-width:660px; line-height:1.6}
+  .foot p b{color:#4a5a6e}
+  .foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+  .foot nav a{text-decoration:none}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translate(-50%,16px); z-index:60;
+    background:#0f172a; color:#fff; font-size:12.5px; font-weight:650; padding:10px 15px; border-radius:11px;
+    box-shadow:0 14px 30px -14px rgba(15,23,42,.8); opacity:0; pointer-events:none; transition:.22s ease;
+    max-width:calc(100% - 32px); text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1000px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+    .devlist{max-height:420px}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 28px)}
+    .hdr{flex-wrap:wrap; padding:9px 0; gap:6px; min-height:0}
+    .trust{font-size:10.8px; padding:5px 10px}
+    .hero{padding:18px 0 14px}
+    .hero h1{letter-spacing:-.6px}
+    .hero p{font-size:13px}
+    .chips{gap:5px; margin-top:10px}
+    .chip{font-size:10.8px; padding:4px 9px}
+    .tool-grid{gap:13px}
+    .panel-head{padding:9px 12px}
+    .finder{padding:11px 12px 0}
+    .devlist{max-height:none; padding-left:6px; padding-right:6px}
+    .detail{padding:11px 12px 0}
+    .facts{grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+    .fact{padding:7px 8px}
+    .fact dd{font-size:11.6px}
+    .steps{margin:0 12px}
+    .verdict{margin-left:12px; margin-right:12px}
+    .progress{margin-left:12px; margin-right:12px}
+    .steps-foot{padding:10px 12px 12px}
+    .faq{margin-top:24px}
+    .faq h2{font-size:17.5px}
+    .faqitem summary{font-size:13px; padding:12px 13px}
+    .faqitem p{font-size:12.4px; padding:0 13px 13px}
+    .foot nav{gap:12px}
+  }
+  @media (max-width:560px){ .only-wide{display:none} }
+  @media (max-width:480px){
+    .steprow{grid-template-columns:minmax(0,1fr); gap:7px}
+    .seg{width:100%; justify-content:space-between}
+    .seg button{flex:1 1 0; padding:6px 4px}
+    .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:420px){
+    .brand-txt em{display:none}
+    .hdr{flex-wrap:nowrap; gap:8px; min-height:54px}
+    .brand{gap:8px}
+    .mark{width:33px; height:33px; border-radius:10px}
+    .mark svg{width:18px; height:18px}
+    .brand-txt strong{font-size:16px}
+    .trust{font-size:9.7px; padding:4px 9px 4px 8px; gap:5px}
+    .trust .dot{width:5px; height:5px; box-shadow:0 0 0 2px rgba(14,159,110,.16)}
+    .dev-head-body h3{font-size:15.5px}
+    .d-name{font-size:12.2px}
+    .fbtn{font-size:10.8px; padding:4px 8px}
+    .sup{padding:11px 12px; gap:9px}
+    .sup-cta{padding:6px 9px; font-size:11px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+
+  /* --------------------------- unified site chrome -------------------------- */
+  .hub{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:#4a5a6e; text-decoration:none; padding:7px 12px; border:1px solid var(--line2);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease}
+  .hub:hover{color:var(--brand-d); border-color:#cfdaea}
+  .foot .disc{color:#8794a7}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool" aria-label="eSIMCheck home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.4" y="2.8" width="12" height="18.4" rx="3"/>
+          <path d="M9.4 5.6h4"/>
+          <circle cx="9.4" cy="18" r="1.1" fill="currentColor" stroke="none"/>
+          <path d="M18.6 8.4c1.1 1 1.1 5.2 0 6.2M21 6.2c2 2 2 8.4 0 10.4"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>eSIMCheck</strong>
+        <em>eSIM &amp; Carrier-Lock Checker</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>100% On-Device</b><span class="only-wide"> · No IMEI sent anywhere</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Will your phone take an eSIM? <span>Check before you buy one.</span></h1>
+    <p>Find your model in the list, then run five checks on the phone in your hand — EID, eSIM menu, carrier lock and region. No IMEI is uploaded; nothing leaves this tab.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> iPhone · Galaxy · Pixel</span>
+      <span class="chip"><i>✓</i> Dual-eSIM flags</span>
+      <span class="chip"><i>✓</i> Region &amp; lock notes</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+    </div>
+  </section>
+
+  <section class="tool-grid" id="tool">
+
+    <!-- -------------------------------- finder -------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">1</span>
+          <h2>Find your phone</h2>
+        </div>
+        <span class="pill" id="count">— devices</span>
+      </div>
+
+      <div class="finder">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.2 4.2"/></svg>
+          <input id="q" type="search" placeholder="Search a model — iPhone 15, S24, Pixel 8…" aria-label="Search devices" autocomplete="off" spellcheck="false">
+          <button class="clear" id="qClear" type="button" aria-label="Clear search">×</button>
+        </div>
+        <div class="filters" id="filters" role="group" aria-label="Filter by brand">
+          <button class="fbtn on" type="button" data-brand="all">All</button>
+          <button class="fbtn" type="button" data-brand="Apple">Apple</button>
+          <button class="fbtn" type="button" data-brand="Samsung">Samsung</button>
+          <button class="fbtn" type="button" data-brand="Google">Google</button>
+          <span class="fcount" id="shown">—</span>
+        </div>
+      </div>
+
+      <ul class="devlist" id="devList" role="listbox" aria-label="Device results"></ul>
+    </div>
+
+    <!-- -------------------------------- detail -------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">2</span>
+          <h2>Result &amp; lock check</h2>
+        </div>
+        <span class="pill" id="pillSel">nothing picked</span>
+      </div>
+
+      <div class="detail">
+        <div class="dev-head">
+          <span class="d-badge ap" id="selBadge" aria-hidden="true">AP</span>
+          <span class="dev-head-body">
+            <h3 id="selName">Pick a phone on the left</h3>
+            <p id="selMeta">The result appears here, with the checks to run on the handset itself.</p>
+          </span>
+        </div>
+
+        <div class="state var" id="stateBox">
+          <span class="state-ico" id="stateIco" aria-hidden="true">i</span>
+          <span class="state-body">
+            <strong id="stateTitle">No device selected</strong>
+            <span id="stateSub">Search or tap a model to see whether it takes an eSIM.</span>
+          </span>
+        </div>
+
+        <dl class="facts">
+          <div class="fact"><dt>eSIM</dt><dd id="fEsim">—</dd></div>
+          <div class="fact"><dt>Two eSIMs at once</dt><dd id="fDual">—</dd></div>
+          <div class="fact"><dt>SIM tray</dt><dd id="fTray">—</dd></div>
+        </dl>
+
+        <p class="region" id="regionNote"><b>Why the model name is not enough:</b> a phone sold in one country can ship without eSIM even when the same name supports it elsewhere. The model number in <b>Settings → About</b> is what settles it.</p>
+      </div>
+
+      <div class="sec-h"><span>Five checks on the phone itself</span><em id="stepCount">0 of 5</em></div>
+      <div class="steps" id="steps"></div>
+
+      <div class="progress">
+        <span class="bar"><i id="progBar"></i></span>
+        <b id="progText">0 / 5 checked</b>
+      </div>
+
+      <div class="verdict" id="verdict">
+        <span class="vd-ico" id="vdIco" aria-hidden="true">?</span>
+        <span class="vd-body">
+          <strong id="vdTitle">Run the checks above</strong>
+          <span id="vdSub">Answer Yes, No or Not sure on each line as you go through the phone.</span>
+        </span>
+      </div>
+
+      <div class="steps-foot">
+        <button class="btn btn-ghost" type="button" id="btnReset">Reset checks</button>
+        <button class="btn btn-ghost" type="button" id="btnCopy">Copy steps</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ----------------------------- monetisation ----------------------------- -->
+  <section class="support" aria-label="Support and partners">
+    <a class="sup sup-esim" href="https://go.saily.site/aff_c?offer_id=101&aff_id=18026&aff_sub=localkit" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="slot">Partner</span>
+      <span class="sup-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 13.7 3.6 11.4l1.2-1.5 5.6.8 4-4.6a1.9 1.9 0 0 1 2.9 2.5l-4.2 4.6.9 5.5-1.5 1.1-2.2-6.1Z"/></svg>
+      </span>
+      <span class="sup-body">
+        <strong>Phone checks out? Install the plan before you fly</strong>
+        <span>Saily eSIM · data in 200+ destinations, nothing to collect at the airport</span>
+      </span>
+      <span class="sup-cta">Get deal →</span>
+    </a>
+  </section>
+
+  <!-- --------------------------------- faq ---------------------------------- -->
+  <section class="faq" id="faq">
+    <h2>eSIM, dual SIM and carrier locks — the parts that trip people up</h2>
+    <div class="faq-list">
+      <details class="faqitem" open>
+        <summary>How do I know for certain that my phone supports eSIM? <span class="pm">＋</span></summary>
+        <p>Two checks beat any list. First, dial <code>*#06#</code>: if an <b>EID</b> number appears, the phone has eSIM hardware. Second, open the eSIM menu — on iPhone <b>Settings → Cellular → Add eSIM</b>, on Android <b>Settings → Connections → SIM manager</b> — and see whether it offers to add one. A model can be on a compatibility list and still lack eSIM if it was made for a market where eSIM is not sold, so the handset check overrides the table.</p>
+      </details>
+      <details class="faqitem">
+        <summary>What is an EID, and is it safe to show someone? <span class="pm">＋</span></summary>
+        <p>The <b>EID</b> is the identifier of the eSIM chip, the way the IMEI identifies the radio. It is 32 digits and it appears next to the IMEI in <code>*#06#</code> and in Settings → About. It is not a password, but it is device-identifying: give it only to the carrier or eSIM provider you are actually buying from, and never post it in a public screenshot. This page never asks for it — you read it on your own phone.</p>
+      </details>
+      <details class="faqitem">
+        <summary>What does "carrier locked" mean for a travel eSIM? <span class="pm">＋</span></summary>
+        <p>A locked phone only accepts SIMs from the carrier that sold it, and that usually includes <b>eSIM profiles</b>. On iPhone the status sits in <b>Settings → General → About → Carrier Lock</b>: "No SIM restrictions" means unlocked. On Android, ask the carrier or test another network's SIM. A travel eSIM installed on a locked phone may simply refuse to activate — check the lock before you buy the plan, not at the airport.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Dual SIM vs dual eSIM — what is the difference? <span class="pm">＋</span></summary>
+        <p><b>Dual SIM</b> means two lines are active at once, in most phones one nano-SIM plus one eSIM. <b>Dual eSIM</b> means two eSIM profiles are active at the same time with no physical card. iPhone 13 and later, Pixel 7 and later, and recent Galaxy models support two active eSIMs, but the carrier must allow it. If you plan to keep your home line active for calls while a travel eSIM carries data, either setup works — you just need two lines, not two eSIMs.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Why do Chinese, Hong Kong and US versions of the same phone behave differently? <span class="pm">＋</span></summary>
+        <p>Manufacturers build market-specific variants. Mainland-China iPhones mostly have <b>two nano-SIM slots and no eSIM</b> (the iPhone Air and newer eSIM-first models are the exception), while US iPhones 14 and later have <b>no SIM tray at all</b>. Samsung leaves some Hong Kong, Taiwan and China variants off its eSIM lists, and Korean Galaxy S22 units shipped without eSIM. The model number — <code>SM-S921B</code> versus <code>SM-S9210</code>, or an iPhone part number ending in a country code — is the only reliable identifier.</p>
+      </details>
+      <details class="faqitem">
+        <summary>How current is this table? <span class="pm">＋</span></summary>
+        <p>It was compiled from Apple, Samsung and Google support pages read in <b>November 2026</b>, covering iPhone XR through iPhone 17, Galaxy S20 through S25 with the Z Flip and Fold lines, and Pixel 4 through 9. Newer models exist — the iPhone 17e and 18 Pro, Galaxy S26 and Flip/Fold 8, Pixel 10 — and they support eSIM, often in more markets. Where a maker's own list says support varies by country, the table says <b>Varies</b> rather than guessing. Always confirm the last step on the handset.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>eSIMCheck</b> — a single HTML file with no server and no tracking. Compatibility notes are a summary of manufacturer support pages, not a guarantee for your specific unit; the settings check on your own phone is the final word.<br>
+      No IMEI, EID or account detail is requested, stored or sent by this page.<br>
+      <span class="disc">Some links on this page are affiliate links; we may earn a commission at no extra cost to you.</span></p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="text-align:center;padding:20px">eSIMCheck filters and the lock checklist run in your browser with JavaScript. Please enable it to use them.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* -------------------------------- devices -------------------------------- */
+  /* esim / dual: 'yes' | 'no' | 'varies'   tray: 'nano' | 'none' | 'varies' */
+  var DEVICES = [
+    /* ------------------------------- Apple ------------------------------- */
+    { brand: 'Apple', name: 'iPhone 17 / 17 Pro / 17 Pro Max', year: 2025, esim: 'yes', dual: 'yes', tray: 'varies',
+      note: 'eSIM only in the US, Canada, Mexico, Japan, the Gulf states, Guam and the US Virgin Islands. Models sold in Europe, Australia and Korea keep a nano-SIM tray. Mainland-China iPhone 17 is nano-SIM only — no eSIM.' },
+    { brand: 'Apple', name: 'iPhone Air', year: 2025, esim: 'yes', dual: 'yes', tray: 'none',
+      note: 'eSIM only in every country, including mainland China. There is no SIM tray at all, so the plan must be installed as an eSIM.' },
+    { brand: 'Apple', name: 'iPhone 17e', year: 2026, esim: 'yes', dual: 'yes', tray: 'varies',
+      note: 'eSIM only in the same markets as the iPhone 17. In mainland China this is one of the few models that supports eSIM.' },
+    { brand: 'Apple', name: 'iPhone 16 / 16 Plus / 16 Pro / 16 Pro Max', year: 2024, esim: 'yes', dual: 'yes', tray: 'varies',
+      note: 'US models are eSIM only (no tray). Models sold elsewhere take one nano-SIM plus eSIM, with two eSIMs active at once.' },
+    { brand: 'Apple', name: 'iPhone 16e', year: 2025, esim: 'yes', dual: 'yes', tray: 'varies',
+      note: 'Same rule as the iPhone 16 family: eSIM only in the US, nano-SIM plus eSIM elsewhere.' },
+    { brand: 'Apple', name: 'iPhone 15 / 15 Plus / 15 Pro / 15 Pro Max', year: 2023, esim: 'yes', dual: 'yes', tray: 'varies',
+      note: 'US models shipped without a SIM tray; other markets keep one. Two eSIMs can be active together.' },
+    { brand: 'Apple', name: 'iPhone 14 / 14 Plus / 14 Pro / 14 Pro Max', year: 2022, esim: 'yes', dual: 'yes', tray: 'varies',
+      note: 'The first eSIM-only iPhone, and only in the US. Elsewhere it has a nano-SIM tray alongside eSIM.' },
+    { brand: 'Apple', name: 'iPhone SE (3rd generation)', year: 2022, esim: 'yes', dual: 'yes', tray: 'nano',
+      note: 'Keeps the older body but supports two active eSIMs, like the iPhone 13 generation.' },
+    { brand: 'Apple', name: 'iPhone 13 / 13 mini / 13 Pro / 13 Pro Max', year: 2021, esim: 'yes', dual: 'yes', tray: 'nano',
+      note: 'First generation with two active eSIM profiles. One nano-SIM may also be used.' },
+    { brand: 'Apple', name: 'iPhone 12 / 12 mini / 12 Pro / 12 Pro Max', year: 2020, esim: 'yes', dual: 'no', tray: 'nano',
+      note: 'One eSIM at a time, plus one nano-SIM. Two eSIMs cannot be active together.' },
+    { brand: 'Apple', name: 'iPhone SE (2nd generation)', year: 2020, esim: 'yes', dual: 'no', tray: 'nano',
+      note: 'One eSIM plus nano-SIM.' },
+    { brand: 'Apple', name: 'iPhone 11 / 11 Pro / 11 Pro Max', year: 2019, esim: 'yes', dual: 'no', tray: 'nano',
+      note: 'One eSIM plus nano-SIM.' },
+    { brand: 'Apple', name: 'iPhone XS / XS Max', year: 2018, esim: 'yes', dual: 'no', tray: 'nano',
+      note: 'One eSIM plus nano-SIM. Older iOS versions handle eSIM transfer poorly — update before travel.' },
+    { brand: 'Apple', name: 'iPhone XR', year: 2018, esim: 'yes', dual: 'no', tray: 'nano',
+      note: 'One eSIM plus nano-SIM.' },
+
+    /* ------------------------------ Samsung ------------------------------ */
+    { brand: 'Samsung', name: 'Galaxy S25 / S25+ / S25 Ultra / S25 Edge / S25 FE', year: 2025, esim: 'yes', dual: 'varies', tray: 'nano',
+      note: 'On Samsung\'s eSIM lists for Europe, the US and most of Asia. Hong Kong, Taiwan and mainland-China variants are excluded — for the S25 those are SM-S9310, SM-S9360 and SM-S9380. US units take one nano-SIM plus eSIM.' },
+    { brand: 'Samsung', name: 'Galaxy S24 / S24+ / S24 Ultra / S24 FE', year: 2024, esim: 'yes', dual: 'varies', tray: 'nano',
+      note: 'Yes except Hong Kong, Taiwan and China versions (SM-S9210, SM-S9260, SM-S9280). European units allow two nano-SIMs or one nano-SIM plus eSIM; US units one nano-SIM plus eSIM.' },
+    { brand: 'Samsung', name: 'Galaxy S23 / S23+ / S23 Ultra / S23 FE', year: 2023, esim: 'yes', dual: 'varies', tray: 'nano',
+      note: 'Listed for eSIM by Samsung across its national support pages, with the same Hong Kong, Taiwan and China exclusion.' },
+    { brand: 'Samsung', name: 'Galaxy S22 / S22+ / S22 Ultra', year: 2022, esim: 'varies', dual: 'varies', tray: 'nano',
+      note: 'Yes outside Korea, Japan, Hong Kong, Taiwan and mainland China. Korean S22 units shipped without eSIM, which is the case people get caught by.' },
+    { brand: 'Samsung', name: 'Galaxy S21 / S21+ / S21 Ultra', year: 2021, esim: 'varies', dual: 'varies', tray: 'nano',
+      note: 'Named on Samsung\'s eSIM list for Europe and the US, but older regional firmware may lack the menu. The S21 FE is not on the list.' },
+    { brand: 'Samsung', name: 'Galaxy S20 / S20+ / S20 Ultra', year: 2020, esim: 'varies', dual: 'varies', tray: 'nano',
+      note: 'eSIM appears on many international units and not on others; Samsung itself warns support depends on the country of origin. Test the SIM manager before buying a plan.' },
+    { brand: 'Samsung', name: 'Galaxy Z Fold6 / Z Flip6', year: 2024, esim: 'yes', dual: 'varies', tray: 'nano',
+      note: 'Foldables are the most consistently eSIM-equipped Galaxy line. Region rules still apply.' },
+    { brand: 'Samsung', name: 'Galaxy Z Fold5 / Z Flip5', year: 2023, esim: 'yes', dual: 'varies', tray: 'nano',
+      note: 'Listed for eSIM in Samsung\'s European, US and Australian pages.' },
+    { brand: 'Samsung', name: 'Galaxy Z Fold4 / Z Flip4', year: 2022, esim: 'yes', dual: 'varies', tray: 'nano',
+      note: 'Listed for eSIM; some carrier variants ship with it disabled.' },
+    { brand: 'Samsung', name: 'Galaxy Z Fold3 / Z Flip3', year: 2021, esim: 'yes', dual: 'varies', tray: 'nano',
+      note: 'Listed for eSIM. Check Settings → Connections → SIM manager on the unit itself.' },
+
+    /* ------------------------------- Google ------------------------------ */
+    { brand: 'Google', name: 'Pixel 9 / 9 Pro / 9 Pro XL / 9 Pro Fold / 9a', year: 2024, esim: 'yes', dual: 'yes', tray: 'nano',
+      note: 'Google supports eSIM on every Pixel 9 model. Two eSIM profiles can be active at once when the carrier allows it.' },
+    { brand: 'Google', name: 'Pixel 8 / 8 Pro / 8a', year: 2023, esim: 'yes', dual: 'yes', tray: 'nano',
+      note: 'eSIM from Google\'s compatibility list; dual eSIM works from the Pixel 7 generation onward.' },
+    { brand: 'Google', name: 'Pixel 7 / 7 Pro / 7a', year: 2022, esim: 'yes', dual: 'yes', tray: 'nano',
+      note: 'First Pixels that can run two eSIMs at once, carrier permitting.' },
+    { brand: 'Google', name: 'Pixel 6 / 6 Pro / 6a', year: 2021, esim: 'yes', dual: 'no', tray: 'nano',
+      note: 'One eSIM at a time, plus one nano-SIM.' },
+    { brand: 'Google', name: 'Pixel 5 / 5a 5G', year: 2020, esim: 'yes', dual: 'no', tray: 'nano',
+      note: 'One eSIM plus nano-SIM.' },
+    { brand: 'Google', name: 'Pixel 4a (5G)', year: 2020, esim: 'yes', dual: 'no', tray: 'nano',
+      note: 'One eSIM plus nano-SIM.' },
+    { brand: 'Google', name: 'Pixel 4a', year: 2020, esim: 'yes', dual: 'no', tray: 'nano',
+      note: 'Google lists every Pixel 4 and later as eSIM capable; carrier support for the 4a is thinner than for newer models.' },
+    { brand: 'Google', name: 'Pixel 4 / 4 XL', year: 2019, esim: 'yes', dual: 'no', tray: 'nano',
+      note: 'eSIM works, but only with carriers that support it on this generation — check with yours before buying.' }
+  ];
+
+  var BRAND_TAG = { Apple: 'AP', Samsung: 'SS', Google: 'GP' };
+  var BRAND_CLS = { Apple: 'ap', Samsung: 'ss', Google: 'gp' };
+
+  /* --------------------------------- state --------------------------------- */
+  var state = {
+    q: '',
+    brand: 'all',
+    sel: null,
+    checks: { eid: null, menu: null, lock: null, region: null, dual: null }
+  };
+
+  var STEPS = [
+    { key: 'eid', title: 'Dial *#06# — is an EID shown?',
+      hint: 'The EID is a 32-digit number listed under the IMEI. No EID means no eSIM chip.' },
+    { key: 'menu', title: 'Does the phone offer “Add eSIM”?',
+      hint: 'iPhone: Settings → Cellular → Add eSIM. Android: Settings → Connections → SIM manager.' },
+    { key: 'lock', title: 'Is the phone carrier-unlocked?',
+      hint: 'iPhone: Settings → General → About → Carrier Lock should say “No SIM restrictions”.' },
+    { key: 'region', title: 'Was it bought in a market that sells eSIM?',
+      hint: 'Mainland-China iPhone, Hong Kong / Taiwan / China Galaxy and some US carrier models can lack it.' },
+    { key: 'dual', title: 'Do you need two lines at once?',
+      hint: 'Answer Yes if your home SIM stays active while the travel eSIM handles data — most phones can.' }
+  ];
+
+  /* -------------------------------- rendering ------------------------------ */
+  function statusOf(d) {
+    if (d.esim === 'yes') return { key: 'yes', label: 'eSIM', word: 'eSIM supported' };
+    if (d.esim === 'varies') return { key: 'var', label: 'Varies', word: 'Region dependent' };
+    return { key: 'no', label: 'No', word: 'No eSIM' };
+  }
+
+  function matches(d) {
+    if (state.brand !== 'all' && d.brand !== state.brand) return false;
+    if (!state.q) return true;
+    var q = state.q.toLowerCase();
+    return (d.name + ' ' + d.brand + ' ' + d.year + ' ' + d.note).toLowerCase().indexOf(q) >= 0;
+  }
+
+  function renderList() {
+    var list = $('devList');
+    var rows = DEVICES.filter(matches);
+    $('count').textContent = rows.length + (rows.length === 1 ? ' device' : ' devices');
+    $('shown').textContent = rows.length + ' of ' + DEVICES.length;
+
+    if (!rows.length) {
+      list.innerHTML = '<li class="empty"><b>No match</b>Try “iPhone 14”, “S24” or “Pixel 7a”.</li>';
+      return;
+    }
+    var html = '';
+    rows.forEach(function (d, i) {
+      var st = statusOf(d);
+      var id = DEVICES.indexOf(d);
+      var sel = state.q ? '' : (state.sel === id ? ' aria-selected="true"' : ' aria-selected="false"');
+      html += '<li><button class="dev" type="button" role="option" data-idx="' + id + '"' + sel + '>' +
+        '<span class="d-badge ' + BRAND_CLS[d.brand] + '">' + BRAND_TAG[d.brand] + '</span>' +
+        '<span class="d-main"><span class="d-name">' + esc(d.name) + '</span>' +
+        '<span class="d-meta">' + esc(d.brand) + ' · ' + d.year + '</span></span>' +
+        '<span class="d-state ' + st.key + '">' + esc(st.label) + '</span>' +
+        '</button></li>';
+    });
+    list.innerHTML = html;
+  }
+
+  function renderDetail() {
+    if (state.sel == null) return;
+    var d = DEVICES[state.sel];
+    var st = statusOf(d);
+
+    $('selBadge').className = 'd-badge ' + BRAND_CLS[d.brand];
+    $('selBadge').textContent = BRAND_TAG[d.brand];
+    $('selName').textContent = d.name;
+    $('selMeta').textContent = d.brand + ' · ' + d.year + ' · the exact model number decides';
+    $('pillSel').textContent = st.label;
+
+    var box = $('stateBox');
+    box.className = 'state' + (st.key === 'var' ? ' var' : (st.key === 'no' ? ' no' : ''));
+
+    if (d.esim === 'yes') {
+      $('stateIco').textContent = '✓';
+      $('stateTitle').textContent = 'eSIM supported on this model';
+      $('stateSub').textContent = 'Confirm the unit is unlocked and from an eSIM market — the five checks below.';
+    } else if (d.esim === 'varies') {
+      $('stateIco').textContent = '!';
+      $('stateTitle').textContent = 'Depends on where it was bought';
+      $('stateSub').textContent = 'Some variants have no eSIM. The EID and SIM-manager checks settle it in a minute.';
+    } else {
+      $('stateIco').textContent = '×';
+      $('stateTitle').textContent = 'No eSIM support';
+      $('stateSub').textContent = 'A physical SIM is the only option on this model.';
+    }
+
+    $('fEsim').innerHTML = d.esim === 'yes' ? 'Yes' : (d.esim === 'varies' ? 'Varies<small>by region</small>' : 'No');
+    $('fDual').innerHTML = d.dual === 'yes' ? 'Yes' : (d.dual === 'varies' ? 'Varies<small>by model</small>' : 'No<small>one at a time</small>');
+    $('fTray').innerHTML = d.tray === 'nano' ? 'Nano-SIM' : (d.tray === 'none' ? 'None<small>eSIM only</small>' : 'Varies<small>by market</small>');
+
+    $('regionNote').innerHTML = '<b>Region note:</b> ' + esc(d.note);
+  }
+
+  /* -------------------------------- checklist ------------------------------ */
+  function renderSteps() {
+    var html = '';
+    STEPS.forEach(function (s) {
+      var v = state.checks[s.key];
+      html += '<div class="steprow" data-step="' + s.key + '">' +
+        '<span class="sr-body"><span class="sr-title">' + esc(s.title) + '</span>' +
+        '<span class="sr-hint">' + esc(s.hint) + '</span></span>' +
+        '<span class="seg" role="group" aria-label="' + esc(s.title) + '">' +
+          '<button type="button" data-k="' + s.key + '" data-v="yes"' + (v === 'yes' ? ' class="on"' : '') + '>Yes</button>' +
+          '<button type="button" data-k="' + s.key + '" data-v="no"' + (v === 'no' ? ' class="on"' : '') + '>No</button>' +
+          '<button type="button" data-k="' + s.key + '" data-v="unsure"' + (v === 'unsure' ? ' class="on"' : '') + '>Unsure</button>' +
+        '</span></div>';
+    });
+    $('steps').innerHTML = html;
+  }
+
+  function renderChecks() {
+    var keys = STEPS.map(function (s) { return s.key; });
+    var answered = 0, yes = 0, no = 0, unsure = 0;
+    keys.forEach(function (k) {
+      var v = state.checks[k];
+      if (v) { answered++; if (v === 'yes') yes++; else if (v === 'no') no++; else unsure++; }
+    });
+
+    $('stepCount').textContent = answered + ' of 5';
+    $('progBar').style.width = (answered / 5 * 100) + '%';
+    $('progText').textContent = answered + ' / 5 checked';
+
+    var c = state.checks;
+    var vd = $('verdict'), ico = $('vdIco'), title = $('vdTitle'), sub = $('vdSub');
+    vd.className = 'verdict';
+    ico.textContent = '?';
+    title.textContent = 'Run the checks above';
+    sub.textContent = 'Answer Yes, No or Not sure on each line as you go through the phone.';
+
+    if (answered === 0) return;
+
+    if (c.eid === 'no' || c.menu === 'no') {
+      vd.className = 'verdict bad';
+      ico.textContent = '×';
+      title.textContent = 'This phone has no eSIM hardware';
+      sub.textContent = 'No EID or no “Add eSIM” menu means a travel eSIM cannot be installed. Use a physical SIM.';
+      return;
+    }
+    if (c.lock === 'no') {
+      vd.className = 'verdict warn';
+      ico.textContent = '!';
+      title.textContent = 'Carrier-locked — unlock it first';
+      sub.textContent = 'A locked phone will typically refuse another carrier\'s eSIM. Ask your carrier for an unlock, then retry.';
+      return;
+    }
+    if (c.region === 'no') {
+      vd.className = 'verdict warn';
+      ico.textContent = '!';
+      title.textContent = 'Regional variant without eSIM';
+      sub.textContent = 'Mainland-China iPhones and some Hong Kong, Taiwan or US carrier Galaxy units need a physical SIM instead.';
+      return;
+    }
+    if (unsure > 0 || answered < 5) {
+      var open = (5 - answered) + unsure;
+      vd.className = 'verdict';
+      ico.textContent = '…';
+      title.textContent = open === 1 ? 'One answer still open' : open + ' answers still open';
+      sub.textContent = 'Nothing says no so far. Finish the remaining checks — the EID and the lock status are the two that matter.';
+      return;
+    }
+    if (yes >= 4) {
+      vd.className = 'verdict ok';
+      ico.textContent = '✓';
+      title.textContent = c.dual === 'yes' ? 'Ready — and two lines will run together' : 'Ready for a travel eSIM';
+      sub.textContent = c.dual === 'yes'
+        ? 'EID, menu, lock and region all pass. Install the travel eSIM and keep your home line active alongside it.'
+        : 'EID, menu, lock and region all pass. Install the plan before you fly and switch data to it on arrival.';
+    }
+  }
+
+  /* --------------------------------- toast --------------------------------- */
+  var toastEl = $('toast'), toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2100);
+  }
+
+  /* --------------------------------- copy ---------------------------------- */
+  function stepsText() {
+    var d = state.sel == null ? null : DEVICES[state.sel];
+    var lines = [];
+    lines.push('eSIMCheck — five checks on the phone');
+    if (d) lines.push('Model: ' + d.name + ' (' + d.brand + ' ' + d.year + ') — ' + statusOf(d).word);
+    STEPS.forEach(function (s, i) {
+      var v = state.checks[s.key];
+      lines.push((i + 1) + '. ' + s.title + ' — ' + (v ? v.toUpperCase() : 'not checked'));
+    });
+    lines.push('Result: ' + $('vdTitle').textContent);
+    return lines.join('\n');
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('Checklist copied'); },
+        function () { fallbackCopy(text); });
+    } else { fallbackCopy(text); }
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    toast(ok ? 'Checklist copied' : 'Copy blocked — select the text by hand');
+  }
+
+  /* -------------------------------- wiring --------------------------------- */
+  renderList();
+  renderSteps();
+  renderChecks();
+
+  /* start with a popular model already selected so the result panel is never empty */
+  (function preselect() {
+    var idx = 0;
+    for (var i = 0; i < DEVICES.length; i++) {
+      if (DEVICES[i].name.indexOf('iPhone 15') === 0) { idx = i; break; }
+    }
+    selectDevice(idx);
+  })();
+
+  $('q').addEventListener('input', function () {
+    state.q = this.value.trim();
+    $('qClear').classList.toggle('on', state.q.length > 0);
+    renderList();
+  });
+  $('qClear').addEventListener('click', function () {
+    $('q').value = '';
+    state.q = '';
+    $('qClear').classList.remove('on');
+    $('q').focus();
+    renderList();
+  });
+
+  $('filters').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-brand]') : null;
+    if (!b) return;
+    state.brand = b.getAttribute('data-brand');
+    document.querySelectorAll('#filters .fbtn').forEach(function (x) {
+      x.classList.toggle('on', x === b);
+    });
+    renderList();
+  });
+
+  $('devList').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-idx]') : null;
+    if (!b) return;
+    selectDevice(Number(b.getAttribute('data-idx')));
+    toast(DEVICES[state.sel].name.split(' / ')[0] + ' selected');
+  });
+
+  function selectDevice(i) {
+    state.sel = i;
+    document.querySelectorAll('#devList .dev').forEach(function (b) {
+      b.setAttribute('aria-selected', Number(b.getAttribute('data-idx')) === i ? 'true' : 'false');
+    });
+    renderDetail();
+  }
+
+  $('steps').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-k]') : null;
+    if (!b) return;
+    var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
+    state.checks[k] = state.checks[k] === v ? null : v;
+    renderSteps();
+    renderChecks();
+  });
+
+  $('btnReset').addEventListener('click', function () {
+    STEPS.forEach(function (s) { state.checks[s.key] = null; });
+    renderSteps();
+    renderChecks();
+    toast('Checks reset');
+  });
+  $('btnCopy').addEventListener('click', function () { copyText(stepsText()); });
+
+  /* hook for automated checks */
+  window.EsimCheck = {
+    devices: DEVICES,
+    select: function (i) { selectDevice(i); },
+    findByText: function (t) {
+      for (var i = 0; i < DEVICES.length; i++) {
+        if (DEVICES[i].name.toLowerCase().indexOf(t.toLowerCase()) >= 0) return i;
+      }
+      return -1;
+    },
+    check: function (k, v) { state.checks[k] = v; renderSteps(); renderChecks(); },
+    reset: function () { STEPS.forEach(function (s) { state.checks[s.key] = null; }); renderSteps(); renderChecks(); },
+    state: function () {
+      return {
+        q: state.q, brand: state.brand, sel: state.sel,
+        checks: JSON.parse(JSON.stringify(state.checks)),
+        verdict: $('vdTitle').textContent,
+        visible: DEVICES.filter(matches).length
+      };
+    },
+    steps: STEPS,
+    text: stepsText
+  };
+})();
+</script>
+</body>
+</html>

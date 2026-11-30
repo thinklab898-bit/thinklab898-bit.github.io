@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripData — Travel Data Usage Estimator &amp; eSIM Plan Picker</title>
+<meta name="description" content="Set your trip length and how you use your phone, and see the gigabytes you actually need — then which eSIM plan size covers it. Runs 100% in your browser.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/11-trip-data/">
+<meta property="og:url" content="https://thinklab898-bit.github.io/11-trip-data/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="TripData — Travel Data Usage Estimator &amp; eSIM Plan Picker">
+<meta property="og:description" content="Set your trip length and how you use your phone, and see the gigabytes you actually need — then which eSIM plan size covers it. Runs 100% in your browser.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='white'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#4a5a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --warn:#8a5a00; --warn-bg:#fff8e6; --warn-line:#f3e2c4;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(14,165,164,.10), transparent 70%);
+  }
+  .wrap{width:min(1140px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dd,dt,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+  input,select{font:inherit; color:inherit; min-width:0}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.9); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:66px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+  .only-wide{display:inline}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:24px 0 18px; text-align:center}
+  .hero h1{
+    font-size:clamp(25px,3.1vw,37px); line-height:1.15; letter-spacing:-1px;
+    font-weight:800; margin-bottom:10px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#0f9d9c 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:640px; margin-inline:auto; color:var(--ink2); font-size:14.5px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:13px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:5px 11px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,.97fr) minmax(0,1.03fr); gap:18px; align-items:start; scroll-margin-top:78px}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden; min-width:0;
+  }
+  .panel.results{scroll-margin-top:78px}
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 16px; border-bottom:1px solid var(--line); background:#fff;
+  }
+  .step{display:flex; align-items:center; gap:9px; min-width:0}
+  .step .num{
+    width:21px; height:21px; border-radius:7px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:11px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:12px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+  .pill{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:10.6px; font-weight:750; color:#4a5a6e;
+    background:#f1f5f9; border:1px solid #e2e8f0; padding:2px 8px; border-radius:999px;
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .pill.ok{color:#0b7a55; background:var(--ok-bg); border-color:var(--ok-line)}
+  .pill.warn{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-line)}
+
+  .btn{
+    cursor:pointer; border:1px solid var(--line2); background:#fff; color:var(--ink);
+    border-radius:10px; padding:7px 12px; font-size:12.5px; font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:.15s ease; white-space:nowrap;
+  }
+  .btn:hover{border-color:#bcc9db; box-shadow:0 4px 10px -6px rgba(15,23,42,.45)}
+  .btn:active{transform:translateY(1px)}
+  .btn-ghost{background:#f8fafc}
+  .btn-brand{
+    border:1px solid #bcd2ff; color:#12346f;
+    background:linear-gradient(180deg,#f3f8ff,#e3eeff);
+  }
+  .btn-brand:hover{border-color:#8fb4ff; background:linear-gradient(180deg,#eef5ff,#d7e6ff)}
+  .btn svg{width:14px; height:14px}
+
+  /* ------------------------------- trip setup ------------------------------ */
+  .days{padding:13px 16px 4px}
+  .flabel{
+    display:block; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+    font-weight:800; color:#8494a8; margin-bottom:6px;
+  }
+  .days-row{display:flex; align-items:center; gap:8px}
+  .days-input{
+    display:flex; align-items:center; gap:6px; flex:0 0 auto;
+    border:1px solid var(--line2); border-radius:11px; background:#fbfcfe; padding:4px 8px 4px 11px;
+  }
+  .days-input input{
+    width:52px; border:0; background:transparent; font-size:19px; font-weight:800;
+    letter-spacing:-.5px; font-variant-numeric:tabular-nums; text-align:right; padding:3px 0;
+  }
+  .days-input input:focus{outline:none}
+  .days-input span{font-size:11.5px; font-weight:750; color:var(--ink3); letter-spacing:.02em}
+  .quick{display:flex; gap:5px; flex-wrap:wrap; margin-left:auto}
+  .quick button{
+    cursor:pointer; border:1px solid var(--line); background:#fff; color:#4a5a6e;
+    font-size:11.5px; font-weight:750; padding:4px 9px; border-radius:999px; transition:.14s;
+  }
+  .quick button:hover{border-color:#bcd2ff; color:var(--brand-d); background:#f7faff}
+  .quick button.on{background:linear-gradient(180deg,#f2f7ff,#e6f0ff); border-color:#9dc0ff; color:var(--brand-d)}
+
+  /* ------------------------------ activity rows ---------------------------- */
+  .acts{list-style:none; margin:8px 0 0; padding:0 8px}
+  .act{
+    display:grid; grid-template-columns:26px minmax(0,1fr) 88px; align-items:center; gap:9px;
+    padding:7px 8px; border-radius:10px;
+  }
+  .act + .act{border-top:1px dashed #eef2f8}
+  .act-ico{
+    width:26px; height:26px; border-radius:8px; display:grid; place-items:center;
+    background:#f2f6fd; border:1px solid #e4ecf9; color:#3f5f96;
+  }
+  .act-ico svg{width:15px; height:15px; display:block}
+  .act-body{display:flex; flex-direction:column; line-height:1.28; min-width:0}
+  .act-name{font-size:12.9px; font-weight:700; letter-spacing:-.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .act-rate{font-size:10.6px; color:var(--ink3); font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .act-in{position:relative}
+  .act-in.stack{display:flex; flex-direction:column; gap:4px}
+  .inwrap{display:flex; align-items:center; gap:4px}
+  .act-in .q{
+    width:100%; border:1px solid var(--line2); border-radius:7px; background:#f8fafc;
+    padding:3px 4px; font-size:10.6px; font-weight:750; color:#4a5a6e; cursor:pointer;
+  }
+  .act-in .unit{
+    flex:0 0 auto; font-size:9.5px; font-weight:800; color:#9aa8ba; letter-spacing:.02em;
+  }
+  .act-in input{
+    width:100%; border:1px solid var(--line2); border-radius:9px; background:#fff;
+    padding:6px 8px; font-size:12.6px; font-weight:700; font-variant-numeric:tabular-nums;
+    text-align:right; color:#17263d;
+  }
+  input:focus,select:focus,button:focus-visible{outline:2px solid #93b6fb; outline-offset:1px}
+
+  .acts-foot{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    padding:10px 16px 11px; border-top:1px solid var(--line); background:#fcfdff; margin-top:8px;
+  }
+  .acts-foot .btn{font-size:11.5px; padding:6px 10px}
+  .buffer{
+    margin-left:auto; display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+    font-size:11.5px; font-weight:700; color:#4a5a6e;
+  }
+  .buffer input{width:15px; height:15px; accent-color:var(--brand); cursor:pointer}
+  .buffer b{color:#17263d; font-variant-numeric:tabular-nums}
+
+  /* ------------------------------- presets --------------------------------- */
+  .presets{padding:10px 16px 12px; border-top:1px solid var(--line); background:#fff}
+  .presets .flabel{margin-bottom:7px}
+  .preset-row{display:flex; flex-wrap:wrap; gap:5px}
+  .preset-row button{
+    cursor:pointer; border:1px solid var(--line); background:#fbfcfe; color:#3f5169;
+    font-size:11.4px; font-weight:700; padding:5px 10px; border-radius:8px; transition:.14s;
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  .preset-row button em{font-style:normal; font-size:10px; color:#98a5b6; font-weight:700}
+  .preset-row button:hover{border-color:#bcd2ff; background:#f6faff; color:var(--brand-d)}
+  .preset-row button.on{border-color:#9dc0ff; background:linear-gradient(180deg,#f4f9ff,#e9f2ff); color:var(--brand-d)}
+  .preset-row button.on em{color:#5f7cae}
+
+  /* -------------------------------- results -------------------------------- */
+  .res{padding:13px 16px 0}
+  .verdict{
+    display:flex; align-items:center; gap:12px;
+    border-radius:13px; padding:12px 14px; border:1px solid #d6e4ff;
+    background:linear-gradient(180deg,#f7faff,#eef5ff);
+  }
+  .v-num{display:flex; flex-direction:column; line-height:1; flex:0 0 auto}
+  .v-num b{font-size:30px; font-weight:800; letter-spacing:-1.4px; font-variant-numeric:tabular-nums; color:#17357a}
+  .v-num span{font-size:10px; letter-spacing:.09em; text-transform:uppercase; font-weight:800; color:#7c92bd; margin-top:3px}
+  .v-body{display:flex; flex-direction:column; line-height:1.32; min-width:0}
+  .v-body strong{font-size:13.4px; font-weight:750; letter-spacing:-.15px; color:#17263d}
+  .v-body span{font-size:11.4px; color:#54657a; font-weight:600}
+
+  .rec{
+    margin-top:10px; display:flex; align-items:center; gap:11px;
+    border:1px solid var(--ok-line); border-radius:13px; padding:10px 13px;
+    background:linear-gradient(180deg,#f3fbf7,#e9f8f1);
+  }
+  .rec-ico{
+    width:32px; height:32px; border-radius:9px; flex:0 0 auto; display:grid; place-items:center;
+    background:#d9f2e5; color:#0a7a54; font-size:15px; font-weight:900;
+  }
+  .rec-body{display:flex; flex-direction:column; line-height:1.3; min-width:0}
+  .rec-body strong{font-size:14.6px; font-weight:800; letter-spacing:-.3px; color:#0a6a49}
+  .rec-body span{font-size:11.4px; color:#4d6b60; font-weight:650}
+  .rec .btn{margin-left:auto; font-size:11.5px; padding:6px 10px; flex:0 0 auto}
+
+  .sec-h{
+    display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+    margin:14px 0 6px; font-size:9.8px; letter-spacing:.07em; text-transform:uppercase;
+    font-weight:800; color:#8494a8;
+  }
+  .sec-h em{font-style:normal; text-transform:none; letter-spacing:0; font-weight:650; color:#a9b4c2; font-size:10.4px}
+
+  .tiers{display:grid; gap:5px}
+  .tier{
+    display:grid; grid-template-columns:56px minmax(0,1fr) 62px; align-items:center; gap:8px;
+    font-size:11.4px; padding:4px 6px; border-radius:9px;
+  }
+  .tier b{font-weight:800; color:#33465e; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .tier .bar{height:8px; border-radius:99px; background:#eef2f8; overflow:hidden}
+  .tier .bar i{display:block; height:100%; border-radius:99px; background:#c8d6ea; transition:width .35s ease}
+  .tier span{text-align:right; font-weight:750; color:#8494a8; font-variant-numeric:tabular-nums; white-space:nowrap; font-size:10.8px}
+  .tier.on{background:linear-gradient(180deg,#f3fbf7,#eaf8f2); box-shadow:inset 0 0 0 1px var(--ok-line)}
+  .tier.on b{color:#0a6a49}
+  .tier.on .bar i{background:linear-gradient(90deg,#4ade80,#0e9f6e)}
+  .tier.on span{color:#0b7a55}
+  .tier.over .bar i{background:#f0b9b9}
+  .tier.over span{color:#b32222}
+
+  .bd{margin-top:2px; border-top:1px solid var(--line); padding-top:8px}
+  .brow{display:grid; grid-template-columns:minmax(0,1fr) 78px 74px; gap:8px; align-items:center; padding:3.2px 0; font-size:11.8px}
+  .brow span{color:var(--ink2); font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .brow .mb{text-align:right; font-weight:750; color:#54657a; font-variant-numeric:tabular-nums; font-size:11.2px}
+  .brow b{text-align:right; font-weight:800; color:#17263d; font-variant-numeric:tabular-nums}
+  .brow.head span,.brow.head .mb,.brow.head b{font-size:9.4px; letter-spacing:.06em; text-transform:uppercase; color:#9aa8ba; font-weight:800}
+  .brow.total{margin-top:5px; padding-top:8px; border-top:1px solid #eef2f7}
+  .brow.total span{font-weight:800; color:var(--ink)}
+  .brow.total b{font-size:14.5px; letter-spacing:-.3px}
+
+  .pnote{
+    margin:11px 0 13px; padding:9px 11px; border-radius:10px;
+    background:#fbfcfe; border:1px solid #e8eef7; color:#54657a; font-size:11px; line-height:1.55;
+  }
+  .pnote b{color:#33465e; font-weight:750}
+
+  /* -------------------------------- rates ---------------------------------- */
+  .rates{margin:0 16px 14px; border:1px solid var(--line); border-radius:11px; background:#fbfcfe; overflow:hidden}
+  .rates summary{
+    cursor:pointer; list-style:none; display:flex; align-items:center; gap:7px;
+    padding:8px 11px; font-size:11.5px; font-weight:750; color:#33465e;
+  }
+  .rates summary::-webkit-details-marker{display:none}
+  .rates summary .ax{margin-left:auto; font-size:10px; color:#8494a8; font-weight:700}
+  .rates summary .pm{color:var(--brand); font-weight:800; font-size:12px}
+  .rates[open] summary .pm{transform:rotate(45deg)}
+  .rates-body{padding:0 11px 10px; border-top:1px solid #eaf0f7}
+  .rates-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:9px}
+  .rate-cell{display:flex; flex-direction:column; gap:2px; font-size:9.8px; color:#7c8899; font-weight:750}
+  .rate-cell span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .rate-cell input{
+    width:100%; border:1px solid var(--line2); border-radius:7px; background:#fff;
+    padding:4px 6px; font-size:11.2px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; color:#17263d;
+  }
+  .rates-note{margin-top:7px; font-size:10px; color:#95a2b3; line-height:1.45}
+  .rates-reset{margin-top:6px; background:none; border:0; padding:0; font-size:10.5px; font-weight:750; color:var(--brand-d); cursor:pointer; text-decoration:underline}
+
+  /* ------------------------------- monetisation ---------------------------- */
+  .support{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:16px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:13px 15px; border-radius:15px; border:1px solid #d8e8f7; background:linear-gradient(180deg,#fff,#f7fbff);
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease; min-width:0;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#c2ddf3}
+  .sup-ico{
+    width:38px; height:38px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center; font-size:18px;
+    background:#eaf6ff; border:1px solid #cfe8fb;
+  }
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.5px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.5px; color:var(--ink3)}
+  .sup-cta{
+    font-size:12px; font-weight:800; white-space:nowrap; color:#1b46a8;
+    padding:7px 11px; border-radius:9px; background:#eff5ff; border:1px solid #d6e4ff;
+  }
+  .slot{
+    position:absolute; top:-9px; right:12px; font-size:9px; font-weight:800; letter-spacing:.08em;
+    text-transform:uppercase; color:#64748b; background:#fff; border:1px solid var(--line2);
+    padding:2px 7px; border-radius:6px; z-index:1;
+  }
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:30px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:10px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details.faqitem{border-top:1px solid var(--line)}
+  details.faqitem:first-child{border-top:0}
+  .faqitem summary{
+    cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:13px 16px; font-size:13.8px; font-weight:700; letter-spacing:-.1px;
+  }
+  .faqitem summary::-webkit-details-marker{display:none}
+  .faqitem summary .pm{color:var(--brand); font-weight:800; font-size:16px; line-height:1; transition:transform .18s}
+  .faqitem[open] summary .pm{transform:rotate(45deg)}
+  .faqitem p{padding:0 16px 14px; color:var(--ink2); font-size:13px; max-width:92ch}
+  .faqitem p b{color:var(--ink); font-weight:700}
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{margin:32px 0 26px; padding-top:16px; border-top:1px solid var(--line)}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .foot p{font-size:11.5px; color:var(--ink3); max-width:660px; line-height:1.6}
+  .foot p b{color:#4a5a6e}
+  .foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+  .foot nav a{text-decoration:none}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translate(-50%,16px); z-index:60;
+    background:#0f172a; color:#fff; font-size:12.5px; font-weight:650; padding:10px 15px; border-radius:11px;
+    box-shadow:0 14px 30px -14px rgba(15,23,42,.8); opacity:0; pointer-events:none; transition:.22s ease;
+    max-width:calc(100% - 32px); text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+  .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1000px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 28px)}
+    .hdr{flex-wrap:wrap; padding:9px 0; gap:6px; min-height:0}
+    .trust{font-size:10.8px; padding:5px 10px}
+    .hero{padding:18px 0 14px}
+    .hero h1{letter-spacing:-.6px}
+    .hero p{font-size:13px}
+    .chips{gap:5px; margin-top:10px}
+    .chip{font-size:10.8px; padding:4px 9px}    .tool-grid{gap:13px}
+    .panel-head{padding:9px 12px}
+    .days{padding:11px 12px 2px}
+    .acts{padding:0 6px}
+    .act{grid-template-columns:24px minmax(0,1fr) 84px; gap:7px; padding:7px 6px}
+    .acts-foot{padding:9px 12px 11px}
+    .res{padding:11px 12px 0}
+    .rates{margin:0 12px 12px}
+    .rates-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .faq{margin-top:24px}
+    .faq h2{font-size:17.5px}
+    .faqitem summary{font-size:13px; padding:12px 13px}
+    .faqitem p{font-size:12.4px; padding:0 13px 13px}
+    .foot nav{gap:12px}
+  }
+  @media (max-width:420px){
+    .brand-txt em{display:none}
+    .hdr{flex-wrap:nowrap; gap:8px; min-height:54px}
+    .brand{gap:8px}
+    .mark{width:33px; height:33px; border-radius:10px}
+    .mark svg{width:18px; height:18px}
+    .brand-txt strong{font-size:16px}
+    .trust{font-size:9.7px; padding:4px 9px 4px 8px; gap:5px}
+    .trust .dot{width:5px; height:5px; box-shadow:0 0 0 2px rgba(14,159,110,.16)}
+    .quick{width:100%; margin-left:0; margin-top:6px}
+    .v-num b{font-size:26px}
+    .rec{padding:9px 11px; gap:9px}
+    .rec-body{flex:1 1 58%}
+    .rec .btn{margin-left:0; padding:5px 9px; font-size:11px}
+    .rates-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .brow{grid-template-columns:minmax(0,1fr) 70px 68px; font-size:11.2px}
+    .sup{padding:11px 12px; gap:9px}
+    .sup-cta{padding:6px 9px; font-size:11px}
+  }
+  @media (max-width:560px){ .only-wide{display:none} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+
+  /* --------------------------- unified site chrome -------------------------- */
+  .hub{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:#4a5a6e; text-decoration:none; padding:7px 12px; border:1px solid var(--line2);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease}
+  .hub:hover{color:var(--brand-d); border-color:#cfdaea}
+  .foot .disc{color:#8794a7}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool" aria-label="TripData home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.6 8.4h16.8M3.6 15.6h16.8"/>
+          <path d="M6.3 8.4V6.1a1.6 1.6 0 0 1 1.6-1.6h8.2a1.6 1.6 0 0 1 1.6 1.6v2.3"/>
+          <path d="M8.2 15.6v2.3a1.6 1.6 0 0 0 1.6 1.6h4.4a1.6 1.6 0 0 0 1.6-1.6v-2.3"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>TripData</strong>
+        <em>Travel Data &amp; eSIM Sizer</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>100% On-Device</b><span class="only-wide"> · Nothing to sign up for</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Buy the data you'll use. <span>Not the gigabytes you'll lose.</span></h1>
+    <p>Set the length of your trip and how you actually use your phone — maps, photos, video, hotspot — and see the total in gigabytes, the daily average, and which eSIM plan size covers it.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> 9 activity types</span>
+      <span class="chip"><i>✓</i> 1 · 3 · 5 · 10 · 20 GB tiers</span>
+      <span class="chip"><i>✓</i> Editable usage rates</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+    </div>
+  </section>
+
+  <section class="tool-grid" id="tool">
+
+    <!-- ------------------------------- setup ------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">1</span>
+          <h2>Your trip</h2>
+        </div>
+        <span class="pill" id="pillDays">7 days</span>
+      </div>
+
+      <div class="days">
+        <label class="flabel" for="fDays">Trip length</label>
+        <div class="days-row">
+          <span class="days-input">
+            <input id="fDays" type="number" min="1" max="90" step="1" value="7" inputmode="numeric" aria-label="Trip length in days">
+            <span>days</span>
+          </span>
+          <div class="quick" id="quick">
+            <button type="button" data-days="3">3</button>
+            <button type="button" data-days="5">5</button>
+            <button type="button" data-days="7">7</button>
+            <button type="button" data-days="10">10</button>
+            <button type="button" data-days="14">14</button>
+            <button type="button" data-days="21">21</button>
+          </div>
+        </div>
+      </div>
+
+      <ul class="acts" id="actList" aria-label="Daily phone use"></ul>
+
+      <div class="acts-foot">
+        <button class="btn btn-ghost" type="button" id="btnSample">Sample trip</button>
+        <button class="btn btn-ghost" type="button" id="btnClear">Clear use</button>
+        <label class="buffer" for="fBuffer">
+          <input type="checkbox" id="fBuffer" checked>
+          Safety margin <b id="bufVal">+20%</b>
+        </label>
+      </div>
+
+      <div class="presets">
+        <span class="flabel">Trip type</span>
+        <div class="preset-row" id="presetRow">
+          <button type="button" data-preset="city">City break <em>4 days</em></button>
+          <button type="button" data-preset="beach">Beach week <em>7 days</em></button>
+          <button type="button" data-preset="work">Work trip <em>5 days</em></button>
+          <button type="button" data-preset="long">Long-haul <em>14 days</em></button>
+        </div>
+      </div>
+
+      <details class="rates" id="ratesPanel">
+        <summary>
+          <span class="pm">＋</span> Assumed usage rates <span class="ax">editable · typical figures</span>
+        </summary>
+        <div class="rates-body">
+          <div class="rates-grid" id="ratesGrid"></div>
+          <p class="rates-note">These are planning averages, not readings from your phone. Video bitrate varies by app, account setting and network; map usage falls sharply if you download offline areas. Edit any box and every number on the page follows.</p>
+          <button class="rates-reset" type="button" id="ratesReset">Reset to default rates</button>
+        </div>
+      </details>
+    </div>
+
+    <!-- ------------------------------ results ------------------------------ -->
+    <div class="panel results">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">2</span>
+          <h2>Data needed</h2>
+        </div>
+        <span class="pill ok" id="pillLive">● live</span>
+      </div>
+
+      <div class="res">
+        <div class="verdict">
+          <span class="v-num">
+            <b id="vGB">—</b>
+            <span id="vUnit">total GB</span>
+          </span>
+          <span class="v-body">
+            <strong id="vDaily">—</strong>
+            <span id="vSub">—</span>
+          </span>
+        </div>
+
+        <div class="rec">
+          <span class="rec-ico" id="recIco" aria-hidden="true">✓</span>
+          <span class="rec-body">
+            <strong id="recTitle">—</strong>
+            <span id="recSub">—</span>
+          </span>
+          <button class="btn" type="button" id="btnCopy">Copy</button>
+        </div>
+
+        <div class="sec-h"><span>Plan tiers</span><em id="tierHint">your need vs. each plan</em></div>
+        <div class="tiers" id="tiers"></div>
+
+        <div class="sec-h"><span>Where the data goes</span><em id="bdHint">per day · whole trip</em></div>
+        <div class="bd" id="breakdown"></div>
+
+        <div class="pnote" id="pNote"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ----------------------------- monetisation ----------------------------- -->
+  <section class="support" aria-label="Support and partners">
+    <a class="sup sup-esim" href="https://go.saily.site/aff_c?offer_id=101&aff_id=18026&aff_sub=localkit" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="slot">Partner</span>
+      <span class="sup-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 13.7 3.6 11.4l1.2-1.5 5.6.8 4-4.6a1.9 1.9 0 0 1 2.9 2.5l-4.2 4.6.9 5.5-1.5 1.1-2.2-6.1Z"/></svg>
+      </span>
+      <span class="sup-body">
+        <strong>Take the number above to Saily</strong>
+        <span>Saily eSIM · data in 200+ destinations, installed before you fly, no roaming bill</span>
+      </span>
+      <span class="sup-cta">Get deal →</span>
+    </a>
+  </section>
+
+  <!-- --------------------------------- faq ---------------------------------- -->
+  <section class="faq" id="faq">
+    <h2>How much data a trip really takes</h2>
+    <div class="faq-list">
+      <details class="faqitem" open>
+        <summary>Is this estimate reliable enough to pick a plan with? <span class="pm">＋</span></summary>
+        <p>It is a <b>planning estimate built from typical per-activity rates</b>, not a reading of your own phone. The rates above match what apps commonly use on a phone at default settings: maps around 5 MB an hour of navigation, a photo upload around 3 MB, video around 1 GB an hour at 720p. Your own month will land somewhere near it, and every rate is editable so you can replace a guess with a number you know — your carrier's usage page shows last month's total.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Why does video streaming dominate everything else? <span class="pm">＋</span></summary>
+        <p>Because bitrate is the whole story. An hour of 720p video moves roughly <b>1 GB</b>, an hour of 1080p closer to <b>2 GB</b> — the same as about 200 map-hours or 330 photo uploads. Video calls are cheaper but not free: about <b>5 MB a minute</b>, so a 30-minute call is roughly 150 MB. If your trip includes a long train ride with a series on it, the plan size is decided there, not by messaging.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Does Google Maps really use only a few megabytes? <span class="pm">＋</span></summary>
+        <p>Driving navigation is light — the map tiles and route are small, so <b>5 MB an hour</b> is a fair working figure. What inflates it: Street View, satellite view, photo thumbnails in place cards, and re-routing on a flaky signal. Downloading an <b>offline area</b> for your city cuts the live usage to almost nothing, and it is the single best data saving for a short trip.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Should I buy the next size up anyway? <span class="pm">＋</span></summary>
+        <p>Usually yes, for three reasons: <b>unused data does not carry over</b> on most travel eSIMs, so a plan that runs out mid-trip means buying a second one at a worse rate; apps update and upload in the background; and a busy day (a long video call, an upload of 300 photos) can beat a week of your average. The +20% margin in this tool is the cheap insurance — it is still far less than the jump from 5 GB to 10 GB if you do not need it.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Do travel eSIM plans allow hotspot and tethering? <span class="pm">＋</span></summary>
+        <p>It varies by plan, and the plan page is the only place that settles it. Many travel eSIM data plans allow tethering; some restrict it or slow it after a threshold. Check the specific plan's terms before you rely on it for a laptop, and if hotspot is essential, treat the hotspot hours above as part of the total — they are counted here as <b>150 MB an hour</b> of ordinary browsing and email.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Is anything I type stored or sent anywhere? <span class="pm">＋</span></summary>
+        <p><b>No.</b> The whole calculator is one HTML file: the arithmetic runs in your browser, there is no account, no upload and no analytics request. Open your browser's Network tab and you will see nothing leave the page — which also means it keeps working with mobile data switched off, exactly when you are deciding what to buy.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>TripData</b> — a single HTML file with no server and no tracking. Usage rates are typical figures for planning, not a measurement of your device or a quote from any carrier.<br>
+      Plan sizes, prices and tethering rules are set by each eSIM provider; confirm them on the plan page before buying.<br>
+      <span class="disc">Some links on this page are affiliate links; we may earn a commission at no extra cost to you.</span></p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="text-align:center;padding:20px">TripData does the arithmetic in your browser with JavaScript. Please enable it to use the estimator.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ------------------------------- assumptions ----------------------------- */
+  /* All internal maths is in megabytes. */
+  var DEFAULTS = {
+    maps: 5,        // MB per hour of navigation
+    photo: 3,       // MB per photo upload (camera photo, compressed by the app)
+    msg: 0.05,      // MB per text or voice-note message
+    social: 60,     // MB per hour of feeds / stories with images
+    voice: 0.5,     // MB per minute of voice call over data
+    vcall: 5,       // MB per minute of video call
+    hotspot: 150,   // MB per hour of laptop browsing / email
+    music: 40       // MB per hour of streaming music
+  };
+  var VIDEO = [
+    { id: '480', label: '480p', mbh: 500 },
+    { id: '720', label: '720p', mbh: 1000 },
+    { id: '1080', label: '1080p', mbh: 2000 }
+  ];
+  var rates = {};
+  Object.keys(DEFAULTS).forEach(function (k) { rates[k] = DEFAULTS[k]; });
+
+  /* ---------------------------------- state -------------------------------- */
+  var state = {
+    days: 7,
+    buffer: true,
+    bufferPct: 20,
+    video: '720',
+    preset: null,
+    use: {
+      maps: 1.5,     // hours / day
+      photos: 15,    // uploads / day
+      msgs: 40,      // messages / day
+      social: 1,     // hours / day
+      stream: 0.5,   // hours / day
+      hotspot: 0.5,  // hours / day
+      voice: 10,     // minutes / day
+      vcall: 10,     // minutes / day
+      music: 1       // hours / day
+    }
+  };
+  var LIGHT = { maps: 0.5, photos: 2, msgs: 10, social: 0.3, stream: 0, hotspot: 0, voice: 5, vcall: 0, music: 0 };
+
+  var TRIP_PRESETS = {
+    city: { days: 4, video: '1080', use: { maps: 2.5, photos: 20, msgs: 60, social: 1.5, stream: 0.25, hotspot: 0.5, voice: 10, vcall: 5, music: 1 } },
+    beach: { days: 7, video: '720', use: { maps: 0.5, photos: 10, msgs: 30, social: 1, stream: 0.5, hotspot: 0.25, voice: 5, vcall: 0, music: 1 } },
+    work: { days: 5, video: '480', use: { maps: 1, photos: 3, msgs: 120, social: 0.5, stream: 0.25, hotspot: 4, voice: 20, vcall: 60, music: 0.5 } },
+    long: { days: 14, video: '720', use: { maps: 2, photos: 15, msgs: 50, social: 1, stream: 0.5, hotspot: 0.5, voice: 10, vcall: 15, music: 0.5 } }
+  };
+
+  /* --------------------------------- icons --------------------------------- */
+  var ICONS = {
+    map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 3.8 6.4v13l5.2-1.9 6 1.9 5.2-1.9v-13L15 6.4 9 4.5Z"/><path d="M9 4.5v13M15 6.4v13"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 8.4h3.1l1.3-2.1h7.5l1.3 2.1h3.5v10.2H3.4z"/><circle cx="11.7" cy="13.3" r="3.05"/></svg>',
+    feed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.8" y="2.8" width="10.4" height="18.4" rx="2.4"/><path d="M10.3 17.4h3.4"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="5" width="18.4" height="14" rx="2.6"/><path d="M10.3 9.2v5.6l4.6-2.8z" fill="currentColor" stroke="none"/></svg>',
+    laptop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.8" width="14" height="9.6" rx="1.7"/><path d="M2.8 17.8h18.4"/></svg>',
+    call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.6h2.2l1.5 3.7-1.9 1.3a10.3 10.3 0 0 0 5 5l1.3-1.9 3.7 1.5v2.2a1.9 1.9 0 0 1-2.1 1.9A15.7 15.7 0 0 1 4.6 5.7a1.9 1.9 0 0 1 1.9-2.1Z"/></svg>',
+    video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="6.4" width="12.4" height="11.2" rx="2.3"/><path d="M15.2 11.2 20.8 8v8l-5.6-3.2z"/></svg>',
+    music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 17.2V6.4l7.8-1.6v10.4"/><ellipse cx="7.4" cy="17.4" rx="2.2" ry="1.9"/><ellipse cx="15.2" cy="15.6" rx="2.2" ry="1.9"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 12.4c0 3.7-3.7 6.7-8.2 6.7a10 10 0 0 1-2.6-.3l-4.2 1.6 1.2-3.2a6.4 6.4 0 0 1-2.6-4.8C4 8.7 7.7 5.7 12.2 5.7s8.2 3 8.2 6.7Z"/><path d="M9 12.2h6"/></svg>'
+  };
+
+  var ACTS = [
+    { key: 'maps',   ico: ICONS.map, name: 'Maps & navigation', rate: function () { return rates.maps + ' MB / hour'; },  unit: 'h',  min: 0, max: 16,  step: 0.5 },
+    { key: 'photos', ico: ICONS.camera, name: 'Photo uploads',     rate: function () { return rates.photo + ' MB / photo'; }, unit: null, min: 0, max: 200, step: 1 },
+    { key: 'msgs',   ico: ICONS.chat, name: 'Messages & chat',   rate: function () { return rates.msg + ' MB / message'; }, unit: null, min: 0, max: 600, step: 5 },
+    { key: 'social', ico: ICONS.feed, name: 'Social feeds & stories', rate: function () { return rates.social + ' MB / hour'; }, unit: 'h', min: 0, max: 12, step: 0.5 },
+    { key: 'stream', ico: ICONS.play, name: 'Video streaming',   rate: function () { return bigMB(videoRate()) + ' / hour'; }, unit: 'h', min: 0, max: 16, step: 0.5, select: true },
+    { key: 'hotspot',ico: ICONS.laptop, name: 'Laptop hotspot',    rate: function () { return rates.hotspot + ' MB / hour'; }, unit: 'h', min: 0, max: 16, step: 0.5 },
+    { key: 'voice',  ico: ICONS.call, name: 'Voice calls (app)', rate: function () { return rates.voice + ' MB / min'; },  unit: 'min', min: 0, max: 300, step: 5 },
+    { key: 'vcall',  ico: ICONS.video, name: 'Video calls',       rate: function () { return rates.vcall + ' MB / min'; },  unit: 'min', min: 0, max: 300, step: 5 },
+    { key: 'music',  ico: ICONS.music, name: 'Music streaming',   rate: function () { return rates.music + ' MB / hour'; }, unit: 'h', min: 0, max: 16, step: 0.5 }
+  ];
+
+  function bigMB(v) {
+    return v >= 1000 ? (Math.round(v / 100) / 10) + ' GB' : v + ' MB';
+  }
+
+  function videoRate() {
+    for (var i = 0; i < VIDEO.length; i++) if (VIDEO[i].id === state.video) return VIDEO[i].mbh;
+    return VIDEO[1].mbh;
+  }
+
+  /* --------------------------------- compute ------------------------------- */
+  function perDay() {
+    var u = state.use;
+    var rows = [
+      { key: 'maps',    name: 'Maps & navigation', mb: u.maps * rates.maps },
+      { key: 'photos',  name: 'Photo uploads',     mb: u.photos * rates.photo },
+      { key: 'msgs',    name: 'Messages & chat',   mb: u.msgs * rates.msg },
+      { key: 'social',  name: 'Social feeds',      mb: u.social * rates.social },
+      { key: 'stream',  name: 'Video streaming',   mb: u.stream * videoRate() },
+      { key: 'hotspot', name: 'Laptop hotspot',    mb: u.hotspot * rates.hotspot },
+      { key: 'voice',   name: 'Voice calls',       mb: u.voice * rates.voice },
+      { key: 'vcall',   name: 'Video calls',       mb: u.vcall * rates.vcall },
+      { key: 'music',   name: 'Music streaming',   mb: u.music * rates.music }
+    ];
+    var dayMB = 0;
+    rows.forEach(function (r) { dayMB += r.mb; });
+    var tripMB = dayMB * state.days;
+    var bufPct = state.buffer ? state.bufferPct : 0;
+    var needMB = tripMB * (1 + bufPct / 100);
+    return {
+      rows: rows, dayMB: dayMB, tripMB: tripMB, bufPct: bufPct,
+      needMB: needMB, needGB: needMB / 1024,
+      tripGB: tripMB / 1024, dayGB: dayMB / 1024
+    };
+  }
+
+  var TIERS = [1, 3, 5, 10, 20];
+
+  function recommend(t) {
+    var needGB = t.needGB;
+    for (var i = 0; i < TIERS.length; i++) {
+      if (TIERS[i] >= needGB) {
+        return { tier: TIERS[i], fits: true, spare: TIERS[i] - needGB, covered: t.dayMB > 0 ? TIERS[i] * 1024 / t.dayMB : null };
+      }
+    }
+    return { tier: 20, fits: false, spare: 0, covered: t.dayMB > 0 ? 20 * 1024 / t.dayMB : null };
+  }
+
+  function gb(n) {
+    if (!isFinite(n)) return '—';
+    if (n >= 100) return Math.round(n).toString();
+    if (n >= 10) return (Math.round(n * 10) / 10).toFixed(1);
+    return (Math.round(n * 100) / 100).toFixed(2).replace(/0$/, '').replace(/\.$/, '');
+  }
+  function mb(n) {
+    if (!isFinite(n)) return '—';
+    if (n >= 1024) return gb(n / 1024) + ' GB';
+    if (n >= 100) return Math.round(n) + ' MB';
+    if (n >= 10) return (Math.round(n * 10) / 10) + ' MB';
+    return (Math.round(n * 100) / 100) + ' MB';
+  }
+
+  /* --------------------------------- render -------------------------------- */
+  function render() {
+    var t = perDay();
+    var rec = recommend(t);
+
+    $('pillDays').textContent = state.days + (state.days === 1 ? ' day' : ' days');
+    $('bufVal').textContent = state.buffer ? '+' + state.bufferPct + '%' : 'off';
+
+    /* headline */
+    $('vGB').textContent = t.needGB > 0 ? gb(t.needGB) : '0';
+    $('vUnit').textContent = t.needGB >= 1 ? 'total GB' : 'total GB';
+    $('vDaily').textContent = t.dayMB > 0 ? mb(t.dayMB) + ' a day' : 'No data use set';
+    $('vSub').textContent = t.needGB > 0
+      ? (t.bufPct ? mb(t.tripMB) + ' estimated + ' + t.bufPct + '% margin over ' + state.days + ' days'
+                  : mb(t.tripMB) + ' estimated over ' + state.days + ' days')
+      : 'Turn an activity up to start the estimate.';
+
+    /* recommendation */
+    var recEl = $('recTitle'), recSub = $('recSub'), ico = $('recIco');
+    if (t.dayMB <= 0) {
+      ico.textContent = '—';
+      recEl.textContent = 'No plan needed yet';
+      recSub.textContent = 'Add a little use and the matching tier appears here.';
+    } else if (!rec.fits) {
+     ico.textContent = '!';
+      recEl.textContent = 'Above the 20 GB tier';
+      recSub.textContent = 'At ' + gb(t.needGB) + ' GB you need two plans, an unlimited plan, or less video.';
+    } else {
+      ico.textContent = '✓';
+      recEl.textContent = 'A ' + rec.tier + ' GB plan covers it';
+      recSub.textContent = rec.spare > 0.05
+        ? 'About ' + gb(rec.spare) + ' GB spare' + (rec.covered ? ' · stretches to ' + Math.floor(rec.covered) + ' days at this pace' : '')
+        : 'Just enough — no spare room if a day runs heavy';
+    }
+
+    /* tiers */
+    var html = '';
+    TIERS.forEach(function (g) {
+      var covers = t.dayMB > 0 && g >= t.needGB;
+      var cls = 'tier' + (g === rec.tier && t.dayMB > 0 ? ' on' : '') + (!covers && t.dayMB > 0 ? ' over' : '');
+      var pct = t.needGB > 0 ? clamp((t.needGB / g) * 100, 2, 100) : 0;
+      var right = t.dayMB > 0
+        ? (covers ? (g - t.needGB > 0.05 ? '+' + gb(g - t.needGB) + ' GB' : 'fits') : '−' + gb(t.needGB - g) + ' GB')
+        : '—';
+      var title = t.dayMB > 0
+        ? (covers ? 'Covers your estimate with ' + gb(g - t.needGB) + ' GB spare'
+                  : 'Short by ' + gb(t.needGB - g) + ' GB')
+        : '';
+      html += '<div class="' + cls + '" data-tier="' + g + '" title="' + esc(title) + '">' +
+              '<b>' + g + ' GB</b>' +
+              '<span class="bar"><i style="width:' + pct.toFixed(1) + '%"></i></span>' +
+              '<span>' + right + '</span></div>';
+    });
+    $('tiers').innerHTML = html;
+    $('tierHint').textContent = t.dayMB > 0 ? '\u2248' + mb(t.dayMB) + ' a day' : 'pick a plan size';
+
+    /* breakdown */
+    var maxMB = 0;
+    t.rows.forEach(function (r) { maxMB = Math.max(maxMB, r.mb); });
+    var bd = '<div class="brow head"><span>Activity</span><span class="mb">per day</span><b>trip</b></div>';
+    t.rows.forEach(function (r) {
+      bd += '<div class="brow" data-row="' + r.key + '">' +
+            '<span>' + esc(r.name) + '</span>' +
+            '<span class="mb">' + (r.mb > 0 ? mb(r.mb) : '—') + '</span>' +
+            '<b>' + (r.mb > 0 ? mb(r.mb * state.days) : '—') + '</b></div>';
+    });
+    bd += '<div class="brow total"><span>Estimated use</span><span class="mb">' +
+          (t.dayMB > 0 ? mb(t.dayMB) : '—') + '</span><b>' + (t.tripMB > 0 ? mb(t.tripMB) : '—') + '</b></div>';
+    if (t.bufPct) {
+      bd += '<div class="brow" data-row="buffer"><span>+ ' + t.bufPct + '% safety margin</span><span class="mb">—</span><b>' +
+            mb(t.needMB - t.tripMB) + '</b></div>';
+      bd += '<div class="brow total" data-row="need"><span>Plan size to buy</span><span class="mb">—</span><b>' +
+            gb(t.needGB) + ' GB</b></div>';
+    }
+    $('breakdown').innerHTML = bd;
+
+    /* note */
+    var note = '<b>How the plan size is picked:</b> the smallest of 1, 3, 5, 10 or 20 GB that still covers your estimate' +
+      (t.bufPct ? ' plus the ' + t.bufPct + '% margin' : '') + '. ';
+    note += 'Unused data on travel eSIMs rarely rolls over, so going one tier too small usually costs a second purchase mid-trip. ';
+    note += 'Rates are typical app usage, not your phone\'s meter.';
+    $('pNote').innerHTML = note;
+  }
+
+  /* ------------------------------- rendering UI ---------------------------- */
+  function buildActs() {
+    var list = $('actList');
+    var html = '';
+    ACTS.forEach(function (a) {
+      var v = state.use[a.key];
+      html += '<li class="act">' +
+        '<span class="act-ico" aria-hidden="true">' + a.ico + '</span>' +
+        '<span class="act-body"><span class="act-name">' + esc(a.name) + '</span>' +
+        '<span class="act-rate" data-rate="' + a.key + '">' + esc(a.rate()) + '</span></span>' +
+        '<span class="act-in' + (a.key === 'stream' ? ' stack' : '') + '">' +
+          '<span class="inwrap' + (a.unit ? ' has-unit' : '') + '">' +
+            '<input type="number" data-use="' + a.key + '" value="' + v + '" min="' + a.min + '" max="' + a.max +
+              '" step="' + a.step + '" inputmode="decimal" aria-label="' + esc(a.name) + ' per day">' +
+            (a.unit ? '<span class="unit">' + a.unit + '</span>' : '') +
+          '</span>' +
+          (a.key === 'stream'
+            ? '<select class="q" data-video aria-label="Video streaming quality">' +
+                VIDEO.map(function (q) {
+                  return '<option value="' + q.id + '"' + (q.id === state.video ? ' selected' : '') + '>' + q.label + '</option>';
+                }).join('') + '</select>'
+            : '') +
+        '</span></li>';
+    });
+    list.innerHTML = html;
+
+    list.addEventListener('input', function (e) {
+      var el = e.target;
+      if (el.hasAttribute('data-video')) { state.video = el.value; refreshRates(); render(); return; }
+      var key = el.getAttribute('data-use');
+      if (!key) return;
+      var n = parseFloat(el.value);
+      if (!isFinite(n)) n = 0;
+      var a = null;
+      ACTS.forEach(function (x) { if (x.key === key) a = x; });
+      state.use[key] = clamp(n, a ? a.min : 0, a ? a.max : 999);
+      state.preset = null;
+      markPresets();
+      refreshRates();
+      render();
+    });
+    list.addEventListener('change', function (e) {
+      var el = e.target;
+      if (el.hasAttribute && el.hasAttribute('data-video')) { state.video = el.value; state.preset = null; markPresets(); refreshRates(); render(); }
+    });
+    list.addEventListener('blur', function (e) {
+      var el = e.target;
+      var key = el.getAttribute('data-use');
+      if (!key) return;
+      if (el.value === '') { el.value = state.use[key]; }
+    }, true);
+  }
+
+  function refreshRates() {
+    ACTS.forEach(function (a) {
+      var el = document.querySelector('[data-rate="' + a.key + '"]');
+      if (el) el.textContent = a.rate();
+    });
+  }
+
+  function syncInputs() {
+    document.querySelectorAll('[data-use]').forEach(function (el) {
+      el.value = state.use[el.getAttribute('data-use')];
+    });
+    document.querySelectorAll('[data-video]').forEach(function (el) { el.value = state.video; });
+    $('fDays').value = state.days;
+    document.querySelectorAll('#quick button').forEach(function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-days')) === state.days);
+    });
+    refreshRates();
+  }
+
+  /* --------------------------------- rates UI ------------------------------ */
+  var RATE_LABELS = [
+    { key: 'maps', label: 'Maps MB/h' },
+    { key: 'photo', label: 'Photo MB' },
+    { key: 'msg', label: 'Message MB' },
+    { key: 'social', label: 'Feeds MB/h' },
+    { key: 'voice', label: 'Voice MB/min' },
+    { key: 'vcall', label: 'Video call MB/min' },
+    { key: 'hotspot', label: 'Hotspot MB/h' },
+    { key: 'music', label: 'Music MB/h' },
+    { key: 'video', label: 'Video MB/h' }
+  ];
+
+  function buildRates() {
+    var grid = $('ratesGrid');
+    var html = '';
+    RATE_LABELS.forEach(function (r) {
+      var val = r.key === 'video' ? videoRate() : rates[r.key];
+      html += '<label class="rate-cell"><span>' + r.label + '</span>' +
+              '<input type="number" min="0" step="any" data-rate-key="' + r.key + '" value="' + val + '" aria-label="' + r.label + '"></label>';
+    });
+    grid.innerHTML = html;
+  }
+
+  /* one listener, however often the grid is rebuilt */
+  $('ratesGrid').addEventListener('input', function (e) {
+    var key = e.target.getAttribute('data-rate-key');
+    if (!key) return;
+    var v = parseFloat(e.target.value);
+    if (!isFinite(v) || v < 0) return;
+    if (key === 'video') {
+      var q = null;
+      VIDEO.forEach(function (x) { if (x.id === state.video) q = x; });
+      if (q) q.mbh = v;
+    } else {
+      rates[key] = v;
+    }
+    refreshRates();
+    render();
+  });
+
+  /* --------------------------------- toast --------------------------------- */
+  var toastEl = $('toast'), toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2100);
+  }
+
+  /* --------------------------------- summary ------------------------------- */
+  function summary() {
+    var t = perDay();
+    var rec = recommend(t);
+    var lines = [];
+    lines.push('TripData estimate — ' + state.days + ' days');
+    lines.push('Total: ' + gb(t.needGB) + ' GB (' + mb(t.dayMB) + ' per day' + (t.bufPct ? ', includes +' + t.bufPct + '% margin' : '') + ')');
+    t.rows.forEach(function (r) {
+      if (r.mb > 0) lines.push('· ' + r.name + ': ' + mb(r.mb) + '/day');
+    });
+    lines.push(rec.fits
+      ? 'Plan: ' + rec.tier + ' GB tier' + (rec.spare > 0.05 ? ' (' + gb(rec.spare) + ' GB spare)' : '')
+      : 'Plan: above the 20 GB tier — two plans or an unlimited plan');
+    return lines.join('\n');
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('Summary copied'); },
+        function () { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    toast(ok ? 'Summary copied' : 'Copy blocked — select the text by hand');
+  }
+
+  /* -------------------------------- samples -------------------------------- */
+  var SAMPLE = {
+    days: 7,
+    video: '720',
+    use: { maps: 1.5, photos: 15, msgs: 40, social: 1, stream: 0.5, hotspot: 0.5, voice: 10, vcall: 10, music: 1 }
+  };
+
+  function applyPreset(id) {
+    var p = TRIP_PRESETS[id];
+    if (!p) return;
+    state.days = p.days;
+    state.video = p.video;
+    Object.keys(p.use).forEach(function (k) { state.use[k] = p.use[k]; });
+    state.preset = id;
+    syncInputs();
+    markPresets();
+    render();
+    toast('Preset applied \u00b7 ' + p.days + ' days');
+  }
+
+  function markPresets() {
+    document.querySelectorAll('#presetRow button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-preset') === state.preset);
+    });
+  }
+
+  function loadSample() {
+    state.days = SAMPLE.days;
+    state.video = SAMPLE.video;
+    Object.keys(SAMPLE.use).forEach(function (k) { state.use[k] = SAMPLE.use[k]; });
+    state.preset = null;
+    syncInputs();
+    markPresets();
+    render();
+    toast('Sample 7-day trip loaded');
+  }
+
+  function clearUse() {
+    Object.keys(state.use).forEach(function (k) { state.use[k] = 0; });
+    state.preset = null;
+    syncInputs();
+    markPresets();
+    render();
+    toast('Activities cleared');
+  }
+
+  /* -------------------------------- wiring --------------------------------- */
+  buildActs();
+  buildRates();
+  syncInputs();
+  render();
+
+  $('fDays').addEventListener('input', function () {
+    var n = parseInt(this.value, 10);
+    if (!isFinite(n)) return;
+    state.days = clamp(n, 1, 90);
+    document.querySelectorAll('#quick button').forEach(function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-days')) === state.days);
+    });
+    render();
+  });
+  $('fDays').addEventListener('blur', function () {
+    if (this.value === '' || !isFinite(parseInt(this.value, 10))) {
+      state.days = 7;
+      this.value = 7;
+      render();
+    }
+  });
+
+  $('quick').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-days]') : null;
+    if (!b) return;
+    state.days = Number(b.getAttribute('data-days'));
+    $('fDays').value = state.days;
+    document.querySelectorAll('#quick button').forEach(function (x) {
+      x.classList.toggle('on', Number(x.getAttribute('data-days')) === state.days);
+    });
+    render();
+  });
+
+  $('fBuffer').addEventListener('change', function () {
+    state.buffer = this.checked;
+    render();
+  });
+
+  $('btnSample').addEventListener('click', loadSample);
+  $('btnClear').addEventListener('click', clearUse);
+  $('presetRow').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-preset]') : null;
+    if (!b) return;
+    applyPreset(b.getAttribute('data-preset'));
+  });
+  $('btnCopy').addEventListener('click', function () { copyText(summary()); });
+
+  $('ratesReset').addEventListener('click', function () {
+    Object.keys(DEFAULTS).forEach(function (k) { rates[k] = DEFAULTS[k]; });
+    VIDEO.forEach(function (q, i) { q.mbh = [500, 1000, 2000][i]; });
+    buildRates();
+    refreshRates();
+    render();
+    toast('Default rates restored');
+  });
+
+  /* hook for automated checks */
+  window.TripData = {
+    tiers: TIERS,
+    video: VIDEO,
+    rates: rates,
+    setDays: function (d) { state.days = clamp(d, 1, 90); state.preset = null; markPresets(); syncInputs(); render(); },
+    setUse: function (key, v) { if (key in state.use) { state.use[key] = v; state.preset = null; markPresets(); syncInputs(); render(); } },
+    setVideo: function (id) { state.video = id; state.preset = null; markPresets(); syncInputs(); refreshRates(); render(); },
+    setBuffer: function (on) { state.buffer = !!on; $('fBuffer').checked = state.buffer; render(); },
+    setRate: function (k, v) { if (k in rates) { rates[k] = v; buildRates(); refreshRates(); render(); } },
+    sample: loadSample,
+    clear: clearUse,
+    preset: applyPreset,
+    compute: function () {
+      var t = perDay();
+      return {
+        days: state.days, buffer: t.bufPct, use: JSON.parse(JSON.stringify(state.use)), video: state.video,
+        dayMB: t.dayMB, tripMB: t.tripMB, needMB: t.needMB, needGB: t.needGB,
+        rec: recommend(t)
+      };
+    },
+    state: function () { return { days: state.days, use: JSON.parse(JSON.stringify(state.use)), video: state.video, buffer: state.buffer }; },
+    summary: summary
+  };
+})();
+</script>
+</body>
+</html>

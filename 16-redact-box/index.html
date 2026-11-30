@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RedactBox — Black Out ID Fields &amp; Add a Watermark, Offline</title>
+<meta name="description" content="Draw solid black boxes over ID numbers, addresses and bank details on any photo or document, add a tiled 'for verification only' watermark, and export a clean JPG or PNG. Nothing is uploaded.">
+<link rel="canonical" href="https://thinklab898-bit.github.io/16-redact-box/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LocalKit">
+<meta property="og:title" content="RedactBox — Black Out ID Fields &amp; Add a Watermark, Offline">
+<meta property="og:description" content="Black out passport numbers, addresses and account details with solid boxes, stamp a tiled verification watermark, and export a clean JPG or PNG — all in your browser.">
+<meta property="og:url" content="https://thinklab898-bit.github.io/16-redact-box/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='7' y='11' width='18' height='12' rx='2' fill='none' stroke='white' stroke-width='2.2'/%3E%3Cpath d='M10 15h8M10 19h5' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+  /* ---------------------------------- base ---------------------------------- */
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0f172a; --ink2:#4a5a6e; --ink3:#7c8899;
+    --line:#e3e9f1; --line2:#d7e0ec;
+    --bg:#f6f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-d:#1d4ed8; --brand-l:#eff5ff;
+    --ok:#0e9f6e; --ok-bg:#e9f8f1; --ok-line:#bfe8d5;
+    --warn:#b45309; --warn-bg:#fff7e8; --warn-line:#f3dfb6;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.20);
+  }
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter","Noto Sans CJK KR","Liberation Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 420px at 50% -160px, rgba(59,130,246,.16), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, rgba(14,165,164,.10), transparent 70%);
+  }
+  .wrap{width:min(1180px, calc(100% - 44px)); margin-inline:auto; position:relative; z-index:1}
+  h1,h2,h3,p,dl,dt,dd,figure{margin:0}
+  button{font:inherit; color:inherit}
+  a{color:inherit}
+  input,select{font:inherit; color:inherit; min-width:0}
+
+  /* --------------------------------- header -------------------------------- */
+  .site-header{
+    position:sticky; top:0; z-index:30;
+    background:rgba(255,255,255,.88); backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .hdr{display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:66px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none}
+  .mark{
+    width:38px; height:38px; border-radius:11px; flex:0 0 auto;
+    background:linear-gradient(145deg,#4f8cf7 0%,#2563eb 48%,#1b3fa8 100%);
+    display:grid; place-items:center; color:#fff;
+    box-shadow:0 8px 18px -8px rgba(29,78,216,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .mark svg{width:21px; height:21px; display:block}
+  .brand-txt{display:flex; flex-direction:column; line-height:1.12}
+  .brand-txt strong{font-size:17.5px; letter-spacing:-.3px; font-weight:800}
+  .brand-txt em{font-style:normal; font-size:11.5px; color:var(--ink3); letter-spacing:.01em}
+  .trust{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    font-size:12.5px; font-weight:650; color:#0d5c42;
+    background:var(--ok-bg); border:1px solid var(--ok-line);
+    padding:7px 13px 7px 10px; border-radius:999px;
+  }
+  .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
+  .trust b{font-weight:800}
+  .hub{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:#4a5a6e; text-decoration:none; padding:7px 12px; border:1px solid var(--line2);
+    border-radius:999px; background:#fff; white-space:nowrap; transition:.16s ease}
+  .hub:hover{color:var(--brand-d); border-color:#cfdaea}
+
+  /* ---------------------------------- hero --------------------------------- */
+  .hero{padding:22px 0 16px; text-align:center}
+  .hero h1{
+    font-size:clamp(23px,2.7vw,34px); line-height:1.14; letter-spacing:-1px;
+    font-weight:800; margin-bottom:9px;
+  }
+  .hero h1 span{
+    background:linear-gradient(92deg,#2563eb 8%,#0f9d9c 92%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:700px; margin-inline:auto; color:var(--ink2); font-size:14px}
+  .chips{display:flex; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:11px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#334155;
+    background:#fff; border:1px solid var(--line); padding:4px 10px; border-radius:999px;
+  }
+  .chip i{color:var(--ok); font-style:normal; font-weight:900}
+
+  /* ------------------------------- tool grid ------------------------------- */
+  .tool-grid{display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); gap:18px; align-items:start}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:11px 15px; border-bottom:1px solid var(--line); background:#fff;
+  }
+  .step{display:flex; align-items:center; gap:9px; min-width:0}
+  .step .num{
+    width:21px; height:21px; border-radius:7px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:11px; font-weight:800;
+    background:var(--brand-l); color:var(--brand-d); border:1px solid #d9e6ff;
+  }
+  .step h2{
+    font-size:12px; letter-spacing:.085em; text-transform:uppercase;
+    font-weight:750; color:#64748b; white-space:nowrap;
+  }
+  .step-sub{font-size:11px; color:var(--ink3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .pill{
+    font-size:11px; font-weight:800; letter-spacing:.02em; padding:3px 9px; border-radius:999px;
+    color:#475569; background:#f1f5f9; border:1px solid #e2e8f0; white-space:nowrap;
+  }
+  .pill.ok{color:#0b7a55; background:var(--ok-bg); border-color:var(--ok-line)}
+  .btn{
+    cursor:pointer; border:1px solid var(--line2); background:#fff; color:var(--ink);
+    border-radius:10px; padding:6px 11px; font-size:12.5px; font-weight:700;
+    display:inline-flex; align-items:center; gap:6px; transition:.15s ease; white-space:nowrap;
+  }
+  .btn:hover{border-color:#bcc9db; box-shadow:0 4px 10px -6px rgba(15,23,42,.45)}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:14px; height:14px}
+  .btn-ghost{background:#f8fafc}
+  .btn-brand{background:linear-gradient(180deg,#f7faff,#eef5ff); border-color:#cbdcff; color:var(--brand-d)}
+  .btn-brand:hover{border-color:#9fc0ff}
+  .btn:disabled{opacity:.45; cursor:not-allowed; box-shadow:none}
+  .hdr-btns{display:flex; gap:6px}
+
+  /* ---------------------------------- stage -------------------------------- */
+  .stage{
+    position:relative; padding:14px;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(15,23,42,.055) 1px, transparent 0) 0 0/16px 16px,
+      linear-gradient(180deg,#eff4fb,#e5ecf6);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .paper{
+    position:relative; display:block; max-width:100%; border-radius:4px; overflow:hidden;
+    box-shadow:0 18px 40px -20px rgba(15,23,42,.55), 0 0 0 1px rgba(15,23,42,.10);
+    line-height:0;
+  }
+  #view{display:block; width:100%; height:auto; cursor:crosshair; touch-action:none}
+  .stage-tag{
+    position:absolute; top:22px; right:22px; z-index:3;
+    font-size:10.5px; font-weight:750; color:#334155;
+    background:rgba(255,255,255,.92); border:1px solid rgba(15,23,42,.08);
+    padding:3px 8px; border-radius:999px; box-shadow:0 2px 6px rgba(15,23,42,.1);
+  }
+  .stage-bar{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:9px 15px; border-top:1px solid var(--line); background:#fcfdff;
+  }
+  .hint{font-size:11.4px; color:var(--ink3); display:flex; align-items:center; gap:6px; min-width:0}
+  .hint svg{width:13px; height:13px; flex:0 0 auto; opacity:.85}
+  .hint span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .boxcount{
+    font-size:11px; font-weight:800; color:#475569; background:#f1f5f9; border:1px solid #e2e8f0;
+    padding:2px 9px; border-radius:999px; white-space:nowrap;
+  }
+  .boxcount.on{color:var(--brand-d); background:var(--brand-l); border-color:#d3e3ff}
+  .stage-tools{display:flex; gap:6px; padding:0 15px 12px; border-top:0; background:#fcfdff}
+  .stage-tools .btn{flex:1 1 0; justify-content:center; font-size:11.5px; padding:6px 9px}
+
+  /* -------------------------------- settings -------------------------------- */
+  .set{padding:13px 15px 0}
+  .flabel{font-size:10px; letter-spacing:.07em; text-transform:uppercase; font-weight:800; color:#8494a8; display:block; margin-bottom:5px}
+  .textin{
+    width:100%; border:1px solid var(--line2); border-radius:10px; background:#fff;
+    padding:8px 10px; font-size:13px; font-weight:650; color:#1e293b;
+  }
+  .textin:focus{outline:2px solid #93b6fb; outline-offset:1px; border-color:#a9c4f5}
+  .slider{display:flex; align-items:center; gap:10px; margin-top:10px}
+  .slabel{font-size:10px; letter-spacing:.06em; text-transform:uppercase; font-weight:800; color:#8494a8; white-space:nowrap; width:62px}
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; height:4px; border-radius:99px; flex:1 1 auto; min-width:60px;
+    background:linear-gradient(90deg,#2563eb var(--pct,0%),#e2e8f0 var(--pct,0%)); outline:none; margin:0;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:15px; height:15px; border-radius:50%; background:#fff;
+    border:2.5px solid var(--brand); box-shadow:0 1px 4px rgba(15,23,42,.25); cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{width:15px; height:15px; border-radius:50%; background:#fff; border:2.5px solid var(--brand); cursor:pointer}
+  .sval{font-size:12px; font-weight:800; color:#1e293b; width:42px; text-align:right; font-variant-numeric:tabular-nums}
+  .toggles{display:flex; flex-direction:column; gap:6px; padding:11px 0 0}
+  .tg{
+    display:flex; align-items:center; gap:8px; cursor:pointer;
+    border:1px solid var(--line); border-radius:9px; padding:7px 9px; background:#fff;
+    font-size:11.8px; font-weight:700; color:#3d4d61;
+  }
+  .tg:hover{border-color:#c6d4e6; background:#fbfdff}
+  .tg input{accent-color:#2563eb; width:14px; height:14px; margin:0}
+  .tg small{display:block; font-size:10.2px; color:var(--ink3); font-weight:600; margin-top:1px}
+  .tg.on{border-color:#c9dcff; background:#f7faff}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:7px; padding:11px 0 0}
+  .field{display:flex; flex-direction:column; gap:4px}
+  .field label{font-size:10px; letter-spacing:.06em; text-transform:uppercase; font-weight:800; color:#8494a8}
+  .selectwrap{position:relative}
+  .selectwrap::after{
+    content:"▾"; position:absolute; right:9px; top:50%; transform:translateY(-50%);
+    font-size:10px; color:#8494a8; pointer-events:none;
+  }
+  select{
+    -webkit-appearance:none; appearance:none; cursor:pointer; width:100%;
+    border:1px solid var(--line2); background:#fff; border-radius:9px;
+    padding:7px 24px 7px 9px; font-size:12.2px; font-weight:700; color:#334155;
+  }
+  select:focus{outline:2px solid #93b6fb; outline-offset:1px}
+
+  /* -------------------------------- export --------------------------------- */
+  .actions{padding:12px 15px 13px; border-top:1px solid var(--line); background:#fcfdff; margin-top:13px}
+  .btn-main{
+    width:100%; justify-content:center; gap:9px; padding:12px 16px; border:0; border-radius:12px;
+    background:linear-gradient(135deg,#2563eb,#1b46c2); color:#fff; font-size:14.5px; font-weight:800;
+    letter-spacing:-.1px; cursor:pointer; display:inline-flex; align-items:center;
+    box-shadow:0 12px 24px -12px rgba(29,78,216,.9), inset 0 1px 0 rgba(255,255,255,.22);
+    transition:.16s ease;
+  }
+  .btn-main:hover:not(:disabled){transform:translateY(-1px); box-shadow:0 16px 30px -12px rgba(29,78,216,.95)}
+  .btn-main:disabled{opacity:.5; cursor:not-allowed; box-shadow:none; background:linear-gradient(135deg,#94a3b8,#7c8ba1)}
+  .btn-main svg{width:17px; height:17px}
+  .exstat{display:flex; align-items:center; gap:8px; margin-top:9px; min-height:18px; flex-wrap:wrap}
+  .ex-tag{
+    font-size:10.5px; font-weight:800; letter-spacing:.02em; padding:2px 8px; border-radius:999px;
+    color:#0b7a55; background:var(--ok-bg); border:1px solid var(--ok-line);
+  }
+  .ex-tag.idle{color:#64748b; background:#f1f5f9; border-color:#e2e8f0}
+  #exNote{font-size:11px; color:var(--ink3); min-width:0}
+  .fine{margin-top:7px; font-size:10.5px; color:var(--ink3); text-align:center; line-height:1.5}
+  .checklist{padding:12px 15px 14px; border-top:1px solid var(--line); background:linear-gradient(180deg,#fbfdff,#fff)}
+  .checklist h3{font-size:10px; letter-spacing:.07em; text-transform:uppercase; font-weight:800; color:#8494a8; margin-bottom:6px}
+  .checklist ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:5px}
+  .checklist li{position:relative; padding-left:19px; font-size:11.6px; color:var(--ink2); line-height:1.42}
+  .checklist li::before{content:"✓"; position:absolute; left:0; top:0; color:var(--ok); font-weight:900; font-size:11px}
+  .checklist li b{color:#22314a; font-weight:750}
+
+  /* ------------------------------ monetisation ------------------------------ */
+  .support{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:16px}
+  .sup{
+    position:relative; display:flex; align-items:center; gap:12px; text-decoration:none;
+    padding:13px 15px; border-radius:15px; border:1px solid #d8e8f7; background:linear-gradient(180deg,#ffffff,#f7fbff);
+    box-shadow:0 1px 2px rgba(15,23,42,.03); transition:.16s ease;
+  }
+  .sup:hover{transform:translateY(-1px); box-shadow:0 10px 24px -16px rgba(15,23,42,.5); border-color:#bfdcf3}
+  .sup-ico{width:38px; height:38px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center;
+    font-size:18px; background:#eaf6ff; border:1px solid #cfe8fb}
+  .sup-body{display:flex; flex-direction:column; line-height:1.3; min-width:0; flex:1 1 auto}
+  .sup-body strong{font-size:13.4px; font-weight:750; letter-spacing:-.1px}
+  .sup-body span{font-size:11.3px; color:var(--ink3)}
+  .sup-cta{font-size:12px; font-weight:800; color:var(--brand-d); white-space:nowrap;
+    padding:7px 11px; border-radius:9px; background:#f1f6ff; border:1px solid #dbe8ff}
+  .slot{
+    position:absolute; top:-9px; right:12px; font-size:9px; font-weight:800; letter-spacing:.08em;
+    text-transform:uppercase; color:#64748b; background:#fff; border:1px solid var(--line2);
+    padding:2px 7px; border-radius:6px; z-index:1;
+  }
+
+  /* ---------------------------------- faq ---------------------------------- */
+  .faq{margin:30px 0 0}
+  .faq h2{font-size:19px; letter-spacing:-.4px; font-weight:800; margin-bottom:10px}
+  .faq-list{border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden; box-shadow:var(--shadow)}
+  details.faqitem{border-top:1px solid var(--line)}
+  details.faqitem:first-child{border-top:0}
+  .faqitem summary{
+    cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:13px 16px; font-size:13.6px; font-weight:700; letter-spacing:-.1px;
+  }
+  .faqitem summary::-webkit-details-marker{display:none}
+  .faqitem summary .pm{color:var(--brand); font-weight:800; font-size:16px; line-height:1; transition:transform .18s}
+  .faqitem[open] summary .pm{transform:rotate(45deg)}
+  .faqitem p{padding:0 16px 14px; color:var(--ink2); font-size:13px; max-width:96ch}
+  .faqitem p b{color:var(--ink); font-weight:700}
+  .faqitem code{
+    font-family:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace; font-size:12px;
+    background:#f1f5f9; border-radius:4px; padding:0 4px;
+  }
+
+  /* -------------------------------- footer --------------------------------- */
+  footer{margin:32px 0 26px; padding-top:16px; border-top:1px solid var(--line)}
+  .foot{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap}
+  .foot p{font-size:11.5px; color:var(--ink3); max-width:680px; line-height:1.6}
+  .foot p b{color:#4a5a6e}
+  .foot .disc{color:#8794a7}
+  .foot nav{display:flex; gap:14px; font-size:12px; font-weight:650; color:var(--ink2)}
+  .foot nav a{text-decoration:none}
+  .foot nav a:hover{color:var(--brand-d)}
+
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px); z-index:60;
+    background:#0f172a; color:#fff; font-size:13px; font-weight:650; padding:10px 16px; border-radius:11px;
+    box-shadow:0 14px 30px -14px rgba(15,23,42,.8); opacity:0; pointer-events:none; transition:.22s ease;
+    max-width:calc(100vw - 32px); text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+  .sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+
+  /* ------------------------------- responsive ------------------------------ */
+  @media (max-width:1000px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 28px)}
+    .hdr{flex-wrap:wrap; padding:9px 0; gap:8px; min-height:0}
+    .trust{font-size:11px; padding:5px 10px}
+    .hero{padding:18px 0 14px}
+    .hero h1{letter-spacing:-.6px}
+    .hero p{font-size:13px}
+    .chip{font-size:10.5px; padding:3px 8px}
+    .faq{margin-top:24px}
+    .faq h2{font-size:17.5px}
+    .stage{padding:9px}
+    .stage-tag{top:14px; right:14px; font-size:9.6px}
+  }
+  @media (max-width:480px){
+    .panel-head{flex-wrap:wrap; row-gap:7px}
+    .hdr-btns{width:100%}
+    .hdr-btns .btn{flex:1 1 0; justify-content:center}
+    .row2{grid-template-columns:1fr}
+    .step-sub{display:none}
+  }
+  @media (max-width:420px){
+    .brand-txt em{display:none}
+    .hdr{gap:8px; min-height:54px}
+    .mark{width:33px; height:33px; border-radius:10px}
+    .mark svg{width:18px; height:18px}
+    .brand-txt strong{font-size:16px}
+    .trust{font-size:9.7px; padding:4px 9px 4px 8px; gap:5px}
+    .sup{padding:11px 12px; gap:9px}
+    .sup-cta{padding:6px 9px; font-size:11px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#tool" aria-label="RedactBox home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.4" y="6.4" width="17.2" height="11.2" rx="2.2"/>
+          <path d="M6.6 10.4h7.4M6.6 13.6h5.4"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <strong>RedactBox</strong>
+        <em>Blackout &amp; Watermark</em>
+      </span>
+    </a>
+    <a class="hub" href="../">← LocalKit</a>
+    <div class="trust">
+      <span class="dot" aria-hidden="true"></span>
+      <span>🔒 <b>100% On-Device</b> · Files never leave your browser</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Send the document. <span>Not your ID number.</span></h1>
+    <p>Drag a solid box over anything you would not hand to a stranger — an ID number, an address, an account — then stamp the copy with “for verification only” so it cannot be reused. Export a clean JPG or PNG; the file is built on your machine and never uploaded.</p>
+    <div class="chips">
+      <span class="chip"><i>✓</i> Solid blackout, not blur</span>
+      <span class="chip"><i>✓</i> Tiled verification watermark</span>
+      <span class="chip"><i>✓</i> JPG or PNG export</span>
+      <span class="chip"><i>✓</i> Works offline</span>
+    </div>
+  </section>
+
+  <section class="tool-grid" id="tool">
+
+    <!-- --------------------------------- stage --------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">1</span>
+          <h2>Document</h2>
+          <span class="step-sub" id="fileSub">Sample contract</span>
+        </div>
+        <div class="hdr-btns">
+          <button class="btn btn-ghost" id="btnSample" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.6h7.5L18 8.1v12.3H6z"/><path d="M13.2 3.8V8h4.2M9 12h6M9 15h4.4"/></svg>
+            Try sample document
+          </button>
+          <button class="btn btn-brand" id="btnUpload" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+            Upload
+          </button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <span class="stage-tag" id="stageTag">Drag to black out</span>
+        <div class="paper">
+          <canvas id="view" width="1000" height="640" aria-label="Document to redact"></canvas>
+        </div>
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+      </div>
+
+      <div class="stage-bar">
+        <span class="hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="6.4" width="17.2" height="11.2" rx="2.2"/><path d="M6.6 10.4h7.4M6.6 13.6h5.4"/></svg>
+          <span id="hintText">Drag over a field — the box is baked into the export</span>
+        </span>
+        <span class="boxcount" id="boxCount">0 boxes</span>
+      </div>
+
+      <div class="stage-tools">
+        <button class="btn btn-ghost" id="btnUndo" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9H5V5"/><path d="M5.4 9.4A7.2 7.2 0 1 1 5 14.6"/></svg>
+          Undo
+        </button>
+        <button class="btn btn-ghost" id="btnClear" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l.8 12.2A1.5 1.5 0 0 0 8.8 20.5h6.4a1.5 1.5 0 0 0 1.5-1.3L17.5 7"/></svg>
+          Clear boxes
+        </button>
+      </div>
+    </div>
+
+    <!-- -------------------------------- settings -------------------------------- -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="step">
+          <span class="num">2</span>
+          <h2>Watermark &amp; export</h2>
+        </div>
+        <span class="pill" id="pillWm">Watermark on</span>
+      </div>
+
+      <div class="set">
+        <label class="flabel" for="wmText">Watermark text</label>
+        <input class="textin" id="wmText" type="text" maxlength="64" value="FOR VERIFICATION ONLY · 2026-11-30" spellcheck="false">
+
+        <div class="slider">
+          <label class="slabel" for="wmOpacity">Opacity</label>
+          <input type="range" id="wmOpacity" min="6" max="60" step="1" value="12" aria-label="Watermark opacity">
+          <span class="sval" id="wmOpacityVal">12%</span>
+        </div>
+        <div class="slider">
+          <label class="slabel" for="wmSize">Text size</label>
+          <input type="range" id="wmSize" min="20" max="64" step="2" value="34" aria-label="Watermark text size">
+          <span class="sval" id="wmSizeVal">34px</span>
+        </div>
+
+        <div class="toggles">
+          <label class="tg on"><input type="checkbox" id="cWm" checked> Tile the watermark across the page <small>Diagonal repeat, drawn over the black boxes too</small></label>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="fFormat">Format</label>
+            <span class="selectwrap">
+              <select id="fFormat">
+                <option value="image/png">PNG · lossless</option>
+                <option value="image/jpeg">JPG · smaller</option>
+              </select>
+            </span>
+          </div>
+          <div class="field">
+            <label for="fScale">Output size</label>
+            <span class="selectwrap">
+              <select id="fScale">
+                <option value="1">Original (100%)</option>
+                <option value="0.5">Half (50%)</option>
+                <option value="2">Double (200%)</option>
+              </select>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-main" id="btnDownload" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11m0 0 4.2-4.2M12 14.5 7.8 10.3"/><path d="M4.5 16.5v2A2 2 0 0 0 6.5 20.5h11a2 2 0 0 0 2-2v-2"/></svg>
+          Download redacted file
+        </button>
+        <div class="exstat">
+          <span class="ex-tag idle" id="exTag">Not exported</span>
+          <span id="exNote">A canvas export carries pixels only — no EXIF, no GPS, no hidden layers.</span>
+        </div>
+        <p class="fine">Check the preview once more before sending: black boxes cannot be undone in the exported file.</p>
+      </div>
+
+      <div class="checklist">
+        <h3>Before you send it</h3>
+        <ul>
+          <li><b>Black, not blur.</b> A mosaic can sometimes be reversed; solid rectangles cannot.</li>
+          <li><b>Cover the edges.</b> Leave a margin around the field so no digit peeks out.</li>
+          <li><b>Watermark it.</b> A dated “verification only” stamp makes reuse obvious.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- --------------------------- monetisation ---------------------------- -->
+  <section class="support" aria-label="Support and partners">
+    <a class="sup" href="https://go.nordvpn.net/aff_c?offer_id=15&aff_id=161373&aff_sub=localkit" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="slot">Partner</span>
+      <span class="sup-ico" aria-hidden="true">🛡️</span>
+      <span class="sup-body">
+        <strong>You are about to send an ID over the internet</strong>
+        <span>NordVPN · encrypt the connection you upload from — 30-day money-back</span>
+      </span>
+      <span class="sup-cta">Get deal →</span>
+    </a>
+  </section>
+
+  <!-- -------------------------------- faq -------------------------------- -->
+  <section class="faq" id="faq">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      <details class="faqitem" open>
+        <summary>Why is a black box safer than the blur tools in chat apps? <span class="pm">＋</span></summary>
+        <p>A blur or mosaic mixes nearby pixels, but the original values still influence the result — a determined attacker can sometimes reconstruct text from a lightly blurred image. A <b>solid black rectangle</b> replaces those pixels outright, so there is nothing left to recover. That is why the boxes here are painted into the pixels of the export, not laid on top as a layer you could switch off.</p>
+      </details>
+      <details class="faqitem">
+        <summary>What does the watermark do? <span class="pm">＋</span></summary>
+        <p>It stamps a tiled, semi-transparent line such as <code>FOR VERIFICATION ONLY · 2026-11-30</code> across the whole page. If the copy is forwarded, sold or used to open an account months later, the date and purpose travel with it. It is a deterrent, not a lock: someone who really wants to reuse the image can still crop it, which is why you also redact the fields that make it usable.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Is my document uploaded anywhere? <span class="pm">＋</span></summary>
+        <p><b>No.</b> The file is read with <code>FileReader</code>, drawn onto a canvas and exported with <code>toBlob()</code> — all inside this tab. There is no upload request and no analytics, and the page still works with Wi-Fi off. The sample document is drawn by code, not fetched.</p>
+      </details>
+      <details class="faqitem">
+        <summary>Does the exported file still contain hidden metadata? <span class="pm">＋</span></summary>
+        <p>No. A canvas re-encode writes a brand-new image containing only the visible pixels: no EXIF, no GPS, no camera serial, no PDF layers or text underneath. That also means the export is flattened — you cannot edit the boxes afterwards, which is exactly what you want in a file you send to someone else.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <p><b>RedactBox</b> — a single HTML file with no server and no tracking.<br>
+      Redaction hides what is on the page; it cannot remove what the recipient already knows, and it does not replace the sender's own checks. Always zoom in on the exported file before you send it.<br>
+      <span class="disc">Some links on this page are affiliate links; we may earn a commission at no extra cost to you.</span></p>
+      <nav><a href="../">All tools</a><a href="#faq">FAQ</a><a href="../privacy/">Privacy</a></nav>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+
+  var toastEl = $('toast'), toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2100);
+  }
+
+  var view = $('view'), vctx = view.getContext('2d');
+  var source = document.createElement('canvas');      // the clean document at natural size
+  var sctx = source.getContext('2d');
+  var W = 1000, H = 640;
+
+  var state = {
+    boxes: [],
+    watermark: { on: true, text: 'FOR VERIFICATION ONLY · 2026-11-30', opacity: 0.12, size: 34 },
+    format: 'image/png',
+    scale: 1,
+    label: 'Sample contract',
+    loaded: false,
+    drag: null,
+    lastExport: null
+  };
+
+  /* =============================== sample document ======================== */
+  function drawSample() {
+    W = 1000; H = 640;
+    source.width = W; source.height = H;
+    var c = sctx;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = '#ffffff';
+    c.fillRect(0, 0, W, H);
+
+    /* paper grain + border */
+    c.fillStyle = '#fdfdfb';
+    c.fillRect(10, 10, W - 20, H - 20);
+    c.strokeStyle = '#e7ebf1';
+    c.lineWidth = 2;
+    c.strokeRect(24, 24, W - 48, H - 48);
+
+    /* letterhead */
+    c.fillStyle = '#1d4ed8';
+    c.fillRect(48, 48, 44, 44);
+    c.fillStyle = '#ffffff';
+    c.font = '700 20px "Inter", system-ui, sans-serif';
+    c.textAlign = 'center';
+    c.fillText('HL', 70, 78);
+    c.textAlign = 'left';
+    c.fillStyle = '#0f172a';
+    c.font = '800 21px "Inter", system-ui, sans-serif';
+    c.fillText('HANEUL PROPERTY MANAGEMENT', 108, 70);
+    c.fillStyle = '#7c8899';
+    c.font = '500 13px "Inter", system-ui, sans-serif';
+    c.fillText('12 Sotdae 2-gil, Wansan-gu, Jeonju-si, Jeollabuk-do · +82 63 000 0000', 108, 88);
+
+    c.strokeStyle = '#e3e9f1';
+    c.beginPath(); c.moveTo(48, 112); c.lineTo(W - 48, 112); c.stroke();
+
+    /* title */
+    c.fillStyle = '#0f172a';
+    c.font = '800 24px "Inter", system-ui, sans-serif';
+    c.fillText('RESIDENTIAL TENANCY AGREEMENT', 48, 152);
+    c.fillStyle = '#7c8899';
+    c.font = '600 12px "Inter", system-ui, sans-serif';
+    c.fillText('Reference HL-2026-1187  ·  Page 1 of 2  ·  Copy for verification', 48, 172);
+
+    /* field grid */
+    var fields = [
+      ['FULL NAME', 'MINA PARK'],
+      ['DATE OF BIRTH', '14 MAR 1991'],
+      ['PASSPORT / ID NUMBER', 'M12345678'],
+      ['HOME ADDRESS', '118 Sotdae 2-gil, Wansan-gu, Jeonju'],
+      ['BANK ACCOUNT', 'KB 123-456-789012'],
+      ['MONTHLY RENT', 'KRW 850,000']
+    ];
+    var x0 = 48, x1 = 380, y = 206, rowH = 52;
+    c.font = '600 10.5px "Inter", system-ui, sans-serif';
+    fields.forEach(function (f, i) {
+      var yy = y + i * rowH;
+      c.fillStyle = '#f6f8fb';
+      c.fillRect(x0, yy, W - 96, rowH - 12);
+      c.fillStyle = '#8494a8';
+      c.fillText(f[0], x0 + 12, yy + 15);
+      c.fillStyle = '#16233b';
+      c.font = '700 15px "Inter", system-ui, sans-serif';
+      c.fillText(f[1], x0 + 12, yy + 33);
+      c.font = '600 10.5px "Inter", system-ui, sans-serif';
+    });
+
+    /* body copy: thin grey rules standing in for text */
+    var by = y + fields.length * rowH + 14;
+    c.fillStyle = '#dfe5ee';
+    for (var i = 0; i < 5; i++) {
+      var w = i === 4 ? 380 : W - 96 - (i % 2 ? 70 : 0);
+      c.fillRect(x0, by + i * 15, w, 6);
+    }
+
+    /* signature line */
+    c.strokeStyle = '#c9d3e0';
+    c.beginPath(); c.moveTo(x0, H - 66); c.lineTo(300, H - 66); c.stroke();
+    c.beginPath(); c.moveTo(560, H - 66); c.lineTo(820, H - 66); c.stroke();
+    c.fillStyle = '#8494a8';
+    c.font = '600 10.5px "Inter", system-ui, sans-serif';
+    c.fillText('TENANT SIGNATURE', x0, H - 48);
+    c.fillText('LANDLORD SIGNATURE', 560, H - 48);
+
+    state.label = 'Sample contract';
+    state.loaded = true;
+    $('fileSub').textContent = state.label;
+    view.width = W; view.height = H;
+  }
+
+  /* ================================ watermark ============================= */
+  function drawWatermark(c, w, h) {
+    var wm = state.watermark;
+    if (!wm.on || !wm.text.trim()) return;
+    var text = wm.text.toUpperCase();
+    var size = wm.size * Math.max(1, w / 1000);
+    c.save();
+    c.globalAlpha = wm.opacity;
+    c.fillStyle = '#0f172a';
+    c.font = '800 ' + size + 'px "Inter", system-ui, sans-serif';
+    c.textBaseline = 'middle';
+    var tw = c.measureText(text).width;
+    var gapX = tw + size * 2.6;
+    var gapY = size * 4.4;
+    c.translate(w / 2, h / 2);
+    c.rotate(-Math.PI / 6);
+    for (var y = -h; y < h; y += gapY) {
+      for (var x = -w; x < w; x += gapX) {
+        c.fillText(text, x, y);
+      }
+    }
+    c.restore();
+  }
+
+  /* ================================= render =============================== */
+  function paint(ctx, w, h, withPreview) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(source, 0, 0, w, h);
+
+    var k = w / W;
+    ctx.fillStyle = '#000000';
+    state.boxes.forEach(function (b) {
+      ctx.fillRect(b.x * k, b.y * k, b.w * k, b.h * k);
+    });
+    drawWatermark(ctx, w, h);
+
+    if (withPreview && state.drag) {
+      var d = state.drag;
+      ctx.save();
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = Math.max(1.5, 2 * k);
+      ctx.setLineDash([6 * k, 4 * k]);
+      ctx.strokeRect(d.x * k, d.y * k, d.w * k, d.h * k);
+      ctx.fillStyle = 'rgba(37,99,235,.18)';
+      ctx.fillRect(d.x * k, d.y * k, d.w * k, d.h * k);
+      ctx.restore();
+    }
+  }
+
+  function render() {
+    paint(vctx, view.width, view.height, true);
+    var n = state.boxes.length;
+    var bc = $('boxCount');
+    bc.textContent = n + (n === 1 ? ' box' : ' boxes');
+    bc.className = 'boxcount' + (n ? ' on' : '');
+    $('btnUndo').disabled = n === 0;
+    $('btnClear').disabled = n === 0;
+  }
+
+  /* ================================== drag ================================ */
+  function toSource(evt) {
+    var r = view.getBoundingClientRect();
+    var x = (evt.clientX - r.left) / r.width * W;
+    var y = (evt.clientY - r.top) / r.height * H;
+    return { x: clamp(x, 0, W), y: clamp(y, 0, H) };
+  }
+
+  view.addEventListener('pointerdown', function (e) {
+    if (!state.loaded) return;
+    view.setPointerCapture(e.pointerId);
+    var p = toSource(e);
+    state.drag = { x: p.x, y: p.y, w: 0, h: 0, ox: p.x, oy: p.y };
+    render();
+  });
+
+  view.addEventListener('pointermove', function (e) {
+    if (!state.drag) return;
+    var p = toSource(e);
+    var d = state.drag;
+    d.x = Math.min(d.ox, p.x);
+    d.y = Math.min(d.oy, p.y);
+    d.w = Math.abs(p.x - d.ox);
+    d.h = Math.abs(p.y - d.oy);
+    render();
+  });
+
+  function endDrag() {
+    if (!state.drag) return;
+    var d = state.drag;
+    state.drag = null;
+    if (d.w >= 6 && d.h >= 6) {
+      state.boxes.push({ x: d.x, y: d.y, w: d.w, h: d.h });
+      render();
+    } else {
+      render();
+    }
+  }
+  view.addEventListener('pointerup', endDrag);
+  view.addEventListener('pointercancel', function () { state.drag = null; render(); });
+
+  /* ================================ controls ============================== */
+  $('wmText').addEventListener('input', function () {
+    state.watermark.text = this.value;
+    render();
+  });
+  $('wmOpacity').addEventListener('input', function () {
+    state.watermark.opacity = parseInt(this.value, 10) / 100;
+    $('wmOpacityVal').textContent = this.value + '%';
+    this.style.setProperty('--pct', ((this.value - 6) / 54 * 100) + '%');
+    render();
+  });
+  $('wmSize').addEventListener('input', function () {
+    state.watermark.size = parseInt(this.value, 10);
+    $('wmSizeVal').textContent = this.value + 'px';
+    this.style.setProperty('--pct', ((this.value - 20) / 44 * 100) + '%');
+    render();
+  });
+  $('cWm').addEventListener('change', function () {
+    state.watermark.on = this.checked;
+    this.closest('.tg').classList.toggle('on', this.checked);
+    $('pillWm').textContent = this.checked ? 'Watermark on' : 'No watermark';
+    $('pillWm').className = 'pill ' + (this.checked ? 'ok' : '');
+    render();
+  });
+  $('fFormat').addEventListener('change', function () { state.format = this.value; });
+  $('fScale').addEventListener('change', function () { state.scale = parseFloat(this.value); });
+
+  $('btnUndo').addEventListener('click', function () {
+    state.boxes.pop();
+    render();
+  });
+  $('btnClear').addEventListener('click', function () {
+    state.boxes = [];
+    render();
+  });
+  $('btnSample').addEventListener('click', function () {
+    loadSample(true);
+    toast('Sample contract loaded');
+  });
+  $('btnUpload').addEventListener('click', function () { $('file').click(); });
+  $('stage').addEventListener('click', function (e) {
+    if (e.target === $('stage')) $('file').click();
+  });
+
+  /* ================================== files =============================== */
+  function fitCanvas(w, h) {
+    W = w; H = h;
+    source.width = w; source.height = h;
+    view.width = w; view.height = h;
+  }
+
+  $('file').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1600;
+        var k = Math.min(1, max / Math.max(img.width, img.height));
+        fitCanvas(Math.round(img.width * k), Math.round(img.height * k));
+        sctx.setTransform(1, 0, 0, 1, 0, 0);
+        sctx.clearRect(0, 0, W, H);
+        sctx.fillStyle = '#ffffff';
+        sctx.fillRect(0, 0, W, H);
+        sctx.drawImage(img, 0, 0, W, H);
+        state.boxes = [];
+        state.loaded = true;
+        state.label = f.name.length > 34 ? f.name.slice(0, 31) + '…' : f.name;
+        $('fileSub').textContent = state.label;
+        $('btnDownload').disabled = false;
+        render();
+        toast('Photo loaded — drag over anything private');
+      };
+      img.onerror = function () { toast('That file could not be read as an image'); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { toast('That file could not be read'); };
+    reader.readAsDataURL(f);
+    this.value = '';
+  });
+
+  /* ================================= export =============================== */
+  function buildExport() {
+    var w = Math.round(W * state.scale);
+    var h = Math.round(H * state.scale);
+    var out = document.createElement('canvas');
+    out.width = w; out.height = h;
+    var ctx = out.getContext('2d');
+    if (state.format === 'image/jpeg') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+    }
+    paint(ctx, w, h, false);
+    return out;
+  }
+
+  function fmtBytes(b) {
+    if (b >= 1048576) return (b / 1048576).toFixed(1) + ' MB';
+    return Math.round(b / 1024) + ' KB';
+  }
+
+  $('btnDownload').addEventListener('click', function () {
+    var out = buildExport();
+    var name = (state.label || 'document').replace(/\.[a-z0-9]+$/i, '').replace(/[^\w\-]+/g, '-').toLowerCase();
+    var ext = state.format === 'image/png' ? 'png' : 'jpg';
+    out.toBlob(function (blob) {
+      if (!blob) { toast('Export failed — try a smaller size'); return; }
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name + '-redacted.' + ext;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 4000);
+      state.lastExport = { bytes: blob.size, type: blob.type, w: out.width, h: out.height, boxes: state.boxes.length };
+      $('exTag').textContent = 'Exported · ' + fmtBytes(blob.size);
+      $('exTag').className = 'ex-tag';
+      $('exNote').textContent = ext.toUpperCase() + ' · ' + out.width + ' × ' + out.height + ' px · ' + state.boxes.length + ' black boxes baked in';
+      toast('Redacted ' + ext.toUpperCase() + ' downloaded');
+    }, state.format, state.format === 'image/jpeg' ? 0.92 : undefined);
+  });
+
+  /* ================================= sample =============================== */
+  function loadSample(seedBoxes) {
+    drawSample();
+    state.boxes = [];
+    state.loaded = true;
+    $('btnDownload').disabled = false;
+    $('fileSub').textContent = 'Sample contract';
+    $('hintText').textContent = 'Drag over a field — the box is baked into the export';
+    if (seedBoxes) {
+      /* ID number and bank account values of the sample layout */
+      state.boxes.push({ x: 56, y: 328, w: 296, h: 24 });
+      state.boxes.push({ x: 56, y: 432, w: 296, h: 24 });
+    }
+    render();
+  }
+
+  /* ================================= expose =============================== */
+  window.RedactBox = {
+    state: function () {
+      return {
+        loaded: state.loaded,
+        label: state.label,
+        boxes: state.boxes.map(function (b) { return { x: b.x, y: b.y, w: b.w, h: b.h }; }),
+        watermark: {
+          on: state.watermark.on,
+          text: state.watermark.text,
+          opacity: state.watermark.opacity,
+          size: state.watermark.size
+        },
+        format: state.format,
+        scale: state.scale,
+        size: { w: W, h: H },
+        lastExport: state.lastExport
+      };
+    },
+    sample: function () { loadSample(true); },
+    sampleClean: function () { loadSample(false); },
+    addBox: function (x, y, w, h) { state.boxes.push({ x: x, y: y, w: w, h: h }); render(); },
+    clear: function () { state.boxes = []; render(); },
+    undo: function () { state.boxes.pop(); render(); },
+    setWatermark: function (text, opacity) {
+      state.watermark.text = text;
+      if (opacity !== undefined) state.watermark.opacity = opacity;
+      $('wmText').value = text;
+      if (opacity !== undefined) {
+        $('wmOpacity').value = Math.round(opacity * 100);
+        $('wmOpacityVal').textContent = Math.round(opacity * 100) + '%';
+      }
+      render();
+    },
+    setWatermarkOn: function (on) {
+      state.watermark.on = !!on;
+      $('cWm').checked = !!on;
+      $('cWm').closest('.tg').classList.toggle('on', !!on);
+      $('pillWm').textContent = on ? 'Watermark on' : 'No watermark';
+      render();
+    },
+    setFormat: function (f) { state.format = f; $('fFormat').value = f; },
+    setScale: function (s) { state.scale = s; $('fScale').value = String(s); },
+    /* luminance 0-255 at a source-space point of the export, for verification */
+    pixelAt: function (x, y, scale) {
+      var out = buildExport();
+      var k = scale || 1;
+      var d = out.getContext('2d').getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data;
+      return { r: d[0], g: d[1], b: d[2], a: d[3] };
+    },
+    exportBlob: function () {
+      return new Promise(function (res) {
+        var out = buildExport();
+        out.toBlob(function (b) { res({ size: b ? b.size : 0, type: b ? b.type : null, w: out.width, h: out.height }); },
+          state.format, state.format === 'image/jpeg' ? 0.92 : undefined);
+      });
+    }
+  };
+
+  /* ================================== start =============================== */
+  $('wmOpacity').style.setProperty('--pct', ((12 - 6) / 54 * 100) + '%');
+  $('wmSize').style.setProperty('--pct', ((34 - 20) / 44 * 100) + '%');
+  loadSample(true);
+})();
+</script>
+</body>
+</html>
