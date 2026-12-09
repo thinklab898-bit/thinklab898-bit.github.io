@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://thinklab898-bit.github.io/sitemap.xml
+Sitemap: https://thinklab898-bit.github.io/sitemap-tools.xml
