@@ -683,7 +683,7 @@
       </details>
       <details class="faqitem">
         <summary>Do I pay tax on the excess or on everything? <span class="pm">＋</span></summary>
-        <p>For <b>travelers</b>, the usual rule is that only the value above the allowance is dutiable — that is the model used here. For <b>parcels</b>, once the de-minimis is crossed the duty and VAT are normally charged on the <b>full value</b>. The EU is the case to watch: above €430 many member states charge import VAT and duty on the <b>entire value</b>, not just the excess. When the difference matters, ask before you buy, not at the airport.</p>
+        <p>For <b>travelers</b>, the usual rule is that only the value above the allowance is dutiable — that is the model used here, with one exception: <b>Australia charges duty and GST on all the general goods</b> once A$900 is passed. For <b>parcels</b>, once the de-minimis is crossed the duty and VAT are normally charged on the <b>full value</b>. The EU is the case to watch: above €430 many member states charge import VAT and duty on the <b>entire value</b>, not just the excess. When the difference matters, ask before you buy, not at the airport.</p>
       </details>
       <details class="faqitem">
         <summary>How accurate is this estimate? <span class="pm">＋</span></summary>
@@ -983,7 +983,7 @@
       v.className = 'verdict over';
       $('vIco').textContent = '!';
       $('gHead').textContent = fmt(t.excess, lc) + ' over the allowance';
-      $('gSub').textContent = 'Estimated duty & tax: ' + fmt(t.tax, lc) + (p.mode === 'parcel' ? ' (charged on the full value)' : ' on the excess');
+      $('gSub').textContent = 'Estimated duty & tax: ' + fmt(t.tax, lc) + (p.mode === 'parcel' || p.mode === 'full' ? ' (charged on the full value)' : ' on the excess');
     }
     $('bExcess').parentElement.className = 'brow' + (t.excess > 0 ? ' tone-bad' : '');
 
@@ -1005,7 +1005,7 @@
               '<b>' + fmt(pc.amount, lc) + '</b></div>';
       });
       splitRows.innerHTML = sh;
-      $('splitHint').textContent = 'rates ' + (p.mode === 'parcel' ? 'on full value' : 'on the excess');
+      $('splitHint').textContent = 'rates ' + (p.mode === 'parcel' || p.mode === 'full' ? 'on full value' : 'on the excess');
     }
 
     /* note */
