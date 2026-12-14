@@ -398,6 +398,28 @@
     .flight{font-size:11px}
   }
   @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+
+  /* ------------------- travel SEO: sources + related tools ------------------- */
+  .srcwrap{margin:30px 0 0; padding:16px 18px; border:1px solid var(--line,#e3e9f1); border-radius:14px;
+    background:#fff; box-shadow:0 1px 2px rgba(15,23,42,.03)}
+  .src-hd{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:9px}
+  .srcwrap h2{font-size:14.5px; font-weight:800; letter-spacing:-.2px; margin:0}
+  .src-date{font-size:11.5px; font-weight:750; color:var(--ink3,#7c8899); letter-spacing:.02em; white-space:nowrap}
+  .srcwrap ul{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+  .srcwrap li{position:relative; padding-left:13px; font-size:12.6px; line-height:1.45; color:var(--ink2,#4a5a6e)}
+  .srcwrap li::before{content:""; position:absolute; left:0; top:.6em; width:4px; height:4px; border-radius:50%;
+    background:var(--brand,#2563eb); opacity:.7}
+  .srcwrap a{color:#1b46a8; text-decoration:none; border-bottom:1px solid rgba(37,99,235,.25)}
+  .srcwrap a:hover{border-bottom-color:currentColor}
+  .src-note{margin:10px 0 0; font-size:11.5px; line-height:1.5; color:var(--ink3,#7c8899)}
+  .reltools{display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:16px 0 0}
+  .rel-label{font-size:10px; letter-spacing:.09em; text-transform:uppercase; font-weight:800;
+    color:var(--ink3,#7c8899); margin-right:2px}
+  .reltools a{display:inline-flex; align-items:baseline; gap:6px; font-size:12.2px; font-weight:750;
+    color:#31445c; text-decoration:none; padding:7px 11px; border:1px solid var(--line2,#d7e0ec);
+    border-radius:999px; background:#fff; transition:color .15s, border-color .15s, background .15s}
+  .reltools a:hover{color:#1d4ed8; border-color:#bcd2f7; background:#f7faff}
+  .reltools a em{font-style:normal; font-weight:500; font-size:11.2px; color:var(--ink3,#7c8899)}
 </style>
 </head>
 <body>
@@ -608,6 +630,16 @@
       </details>
     </div>
   </section>
+
+  <!-- lk-travel-seo -->
+  <nav class="reltools" aria-label="Related travel tools">
+    <span class="rel-label">More travel tools</span>
+    <a href="/01-passport-photo/">SnapSpec <em>passport &amp; visa photos</em></a>
+    <a href="/10-duty-calculator/">DutyCheck <em>customs duty &amp; allowances</em></a>
+    <a href="/11-trip-data/">TripData <em>trip data &amp; eSIM size</em></a>
+    <a href="/12-esim-check/">eSIMCheck <em>does your phone take eSIM</em></a>
+    <a href="/18-tip-calc/">TipCalc <em>tips, tax &amp; split bill</em></a>
+  </nav>
 
   <footer>
     <div class="foot">
