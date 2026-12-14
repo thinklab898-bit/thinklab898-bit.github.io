@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DutyCheck — Duty-Free Allowance &amp; Customs Tax Calculator (Korea · Australia · US · Japan · EU)</title>
+<title>Customs Duty Calculator — Korea, US, Japan &amp; EU | DutyCheck</title>
 <meta name="description" content="Add what you bought, pick your arrival country, and see live whether you are inside the duty-free allowance and roughly what the excess will cost. Runs 100% in your browser.">
 <link rel="canonical" href="https://thinklab898-bit.github.io/10-duty-calculator/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LocalKit">
-<meta property="og:title" content="DutyCheck — Duty-Free Allowance &amp; Customs Tax Calculator (Korea · Australia · US · Japan · EU)">
+<meta property="og:title" content="Customs Duty Calculator — Korea, US, Japan &amp; EU | DutyCheck">
 <meta property="og:description" content="Add what you bought, pick your arrival country, and see live whether you are inside the duty-free allowance and roughly what the excess will cost. Runs 100% in your browser.">
 <meta property="og:url" content="https://thinklab898-bit.github.io/10-duty-calculator/">
 <meta name="twitter:card" content="summary">
@@ -444,7 +444,53 @@
   .foot .disc{color:#8794a7}
   .slot, .sup-tag{top:-9px; padding:2px 7px; border-radius:6px; background:#fff;
     border:1px solid var(--line2,#d7e0ec); color:#64748b; letter-spacing:.08em; z-index:1}
+
+  /* ------------------- travel SEO: sources + related tools ------------------- */
+  .srcwrap{margin:30px 0 0; padding:16px 18px; border:1px solid var(--line,#e3e9f1); border-radius:14px;
+    background:#fff; box-shadow:0 1px 2px rgba(15,23,42,.03)}
+  .src-hd{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:9px}
+  .srcwrap h2{font-size:14.5px; font-weight:800; letter-spacing:-.2px; margin:0}
+  .src-date{font-size:11.5px; font-weight:750; color:var(--ink3,#7c8899); letter-spacing:.02em; white-space:nowrap}
+  .srcwrap ul{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+  .srcwrap li{position:relative; padding-left:13px; font-size:12.6px; line-height:1.45; color:var(--ink2,#4a5a6e)}
+  .srcwrap li::before{content:""; position:absolute; left:0; top:.6em; width:4px; height:4px; border-radius:50%;
+    background:var(--brand,#2563eb); opacity:.7}
+  .srcwrap a{color:#1b46a8; text-decoration:none; border-bottom:1px solid rgba(37,99,235,.25)}
+  .srcwrap a:hover{border-bottom-color:currentColor}
+  .src-note{margin:10px 0 0; font-size:11.5px; line-height:1.5; color:var(--ink3,#7c8899)}
+  .reltools{display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:16px 0 0}
+  .rel-label{font-size:10px; letter-spacing:.09em; text-transform:uppercase; font-weight:800;
+    color:var(--ink3,#7c8899); margin-right:2px}
+  .reltools a{display:inline-flex; align-items:baseline; gap:6px; font-size:12.2px; font-weight:750;
+    color:#31445c; text-decoration:none; padding:7px 11px; border:1px solid var(--line2,#d7e0ec);
+    border-radius:999px; background:#fff; transition:color .15s, border-color .15s, background .15s}
+  .reltools a:hover{color:#1d4ed8; border-color:#bcd2f7; background:#f7faff}
+  .reltools a em{font-style:normal; font-weight:500; font-size:11.2px; color:var(--ink3,#7c8899)}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "DutyCheck",
+  "url": "https://thinklab898-bit.github.io/10-duty-calculator/",
+  "applicationCategory": "TravelApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript. Runs entirely in the browser; no account or upload.",
+  "isAccessibleForFree": true,
+  "inLanguage": "en",
+  "description": "Add what you bought, pick your arrival country, and see live whether you are inside the duty-free allowance and roughly what the excess will cost. Runs 100% in your browser.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "LocalKit",
+    "url": "https://thinklab898-bit.github.io/"
+  }
+}
+</script>
 </head>
 <body>
 
@@ -473,8 +519,8 @@
 <main class="wrap">
 
   <section class="hero">
-    <h1>Know what customs will charge, <span>before the airport.</span></h1>
-    <p>Pick the country you are arriving in, list what you bought, and watch the duty-free allowance fill up live — with a rough estimate of the duty and tax on anything over the line. No sign-up, nothing uploaded.</p>
+    <h1>Customs duty &amp; duty-free allowance calculator — <span>before the airport.</span></h1>
+    <p>Pick the country you are arriving in, list what you bought, and watch the duty-free allowance fill up live — with a rough estimate of the duty and tax that follow. No sign-up, nothing uploaded.</p>
     <div class="chips">
       <span class="chip"><i>✓</i> 6 country presets</span>
       <span class="chip"><i>✓</i> Traveler &amp; parcel rules</span>
@@ -576,7 +622,7 @@
         <dl class="breakdown">
           <div class="brow"><dt>Duty-free allowance</dt><dd id="bLimit">US$800.00</dd></div>
           <div class="brow" id="rowExcess"><dt>Over the allowance</dt><dd id="bExcess">US$0.00</dd></div>
-          <div class="brow" id="rowDuty"><dt>Duty <small id="bDutyRate">20% simplified</small></dt><dd id="bDuty">US$0.00</dd></div>
+          <div class="brow" id="rowDuty"><dt>Duty <small id="bDutyRate">15% simplified duty</small></dt><dd id="bDuty">US$0.00</dd></div>
           <div class="brow" id="rowVat"><dt>VAT / consumption tax <small id="bVatRate">10%</small></dt><dd id="bVat">US$0.00</dd></div>
           <div class="brow total"><dt>Estimated customs bill</dt><dd id="bTax">US$0.00</dd></div>
           <div class="brow muted"><dt>Total cost incl. tax</dt><dd id="bGrand">US$0.00</dd></div>
@@ -588,7 +634,7 @@
         </div>
 
         <div class="pnote" id="pNote">
-          <b>How this is estimated:</b> Korea charges a simplified 20% rate on the value above the allowance. Alcohol, tobacco and perfume have separate allowances and are not counted in the main limit.
+          <b>How this is estimated:</b> Korea charges a simplified 15% rate on general goods above the allowance (18% for clothing, textiles and shoes). Alcohol, tobacco and perfume have separate allowances and are not counted in the main limit.
         </div>
       </div>
 
@@ -633,7 +679,7 @@
       </details>
       <details class="faqitem">
         <summary>Are alcohol and tobacco inside the same limit? <span class="pm">＋</span></summary>
-        <p>Almost never — most countries give them <b>their own allowances</b>, and anything above those is taxed from the first unit, not from a shared threshold. Korea: 1 L of alcohol under US$400, 200 cigarettes, 60 mL of perfume. Australia: 2.25 L of alcohol and 25 cigarettes. Japan: 3 bottles (760 mL) of alcohol, 400 cigarettes. EU: 1 L of spirits or 2 L of fortified wine plus 4 L of wine, 200 cigarettes. US: 1 L of alcohol, 200 cigarettes, 100 cigars. This calculator keeps those items in the bag total but flags them separately so you do not assume they are covered.</p>
+        <p>Almost never — most countries give them <b>their own allowances</b>, and anything above those is taxed from the first unit, not from a shared threshold. Korea: 2 L of alcohol in total under US$400, 200 cigarettes, 100 mL of perfume. Australia: 2.25 L of alcohol and 25 cigarettes. Japan: 3 bottles (760 mL) of alcohol, 200 cigarettes, 50 cigars. EU: 1 L of spirits or 2 L of fortified wine plus 4 L of wine, 200 cigarettes. US: 1 L of alcohol, 200 cigarettes, 100 cigars. This calculator keeps those items in the bag total but flags them separately so you do not assume they are covered.</p>
       </details>
       <details class="faqitem">
         <summary>Do I pay tax on the excess or on everything? <span class="pm">＋</span></summary>
@@ -641,7 +687,7 @@
       </details>
       <details class="faqitem">
         <summary>How accurate is this estimate? <span class="pm">＋</span></summary>
-        <p>It is a <b>planning estimate</b>, not a customs ruling. Real rates depend on the exact HS code of each item, the country of origin, trade agreements, excise on alcohol and tobacco, and the officer's valuation. The simplified rates here (for example Korea's 20% flat rate, the US flat 3% on the first US$1,000 above the exemption) cover the common case and can be several percent off. Always check the official page for your arrival country — Korea Customs, Australian Border Force, US CBP, Japan Customs, or the EU country you land in — and declare what you carry.</p>
+        <p>It is a <b>planning estimate</b>, not a customs ruling. Real rates depend on the exact HS code of each item, the country of origin, trade agreements, excise on alcohol and tobacco, and the officer's valuation. The simplified rates here (for example Korea's 15% simplified rate, the US flat 3% on the first US$1,000 above the exemption) cover the common case and can be several percent off. Always check the official page for your arrival country — Korea Customs, Australian Border Force, US CBP, Japan Customs, or the EU country you land in — and declare what you carry.</p>
       </details>
       <details class="faqitem">
         <summary>What happens if I just walk through the green channel? <span class="pm">＋</span></summary>
@@ -649,6 +695,31 @@
       </details>
     </div>
   </section>
+
+  <!-- lk-travel-seo --><!-- lk-travel-seo-fixes -->
+  <section class="srcwrap" aria-labelledby="src-h">
+    <div class="src-hd">
+      <h2 id="src-h">Official sources</h2>
+      <span class="src-date">Last updated: 2026-12-14</span>
+    </div>
+    <ul>
+      <li><a href="https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=829&mi=2837" target="_blank" rel="noopener noreferrer">Korea Customs Service — 여행자 휴대품 통관 (US$800 allowance; 2 L / US$400 alcohol, 200 cigarettes, 100 mL perfume)</a></li>
+      <li><a href="https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=819&mi=2821" target="_blank" rel="noopener noreferrer">Korea Customs Service — 특송물품 통관, list clearance US$150 (US$200 from the US)</a></li>
+      <li><a href="https://www.abf.gov.au/entering-and-leaving-australia/duty-free" target="_blank" rel="noopener noreferrer">Australian Border Force — Duty free (A$900 adult, 2.25 L alcohol, 25 cigarettes)</a></li>
+      <li><a href="https://www.cbp.gov/travel/international-visitors/kbyg/types-exemptions" target="_blank" rel="noopener noreferrer">U.S. Customs and Border Protection — Types of exemptions (US$800, 200 cigarettes, 100 cigars)</a></li>
+      <li><a href="https://www.customs.go.jp/english/summary/passenger.htm" target="_blank" rel="noopener noreferrer">Japan Customs — Procedures of passenger clearance (¥200,000, 3 bottles, 200 cigarettes, simplified 15%)</a></li>
+      <li><a href="https://europa.eu/youreurope/citizens/travel/carry/alcohol-tobacco-cash/index_en.htm" target="_blank" rel="noopener noreferrer">European Commission — Your Europe: alcohol, tobacco and cash limits (€430 air/sea, €300 land)</a></li>
+    </ul>
+    <p class="src-note">Allowances and rates were checked against these pages on 14 December 2026. Duty is assessed per HS code and country of origin, and customs values each arrival — treat every figure here as a planning estimate, not a ruling.</p>
+  </section>
+
+  <nav class="reltools" aria-label="Related travel tools">
+    <span class="rel-label">More travel tools</span>
+    <a href="/01-passport-photo/">SnapSpec <em>passport &amp; visa photos</em></a>
+    <a href="/11-trip-data/">TripData <em>trip data &amp; eSIM size</em></a>
+    <a href="/12-esim-check/">eSIMCheck <em>does your phone take eSIM</em></a>
+    <a href="/18-tip-calc/">TipCalc <em>tips, tax &amp; split bill</em></a>
+  </nav>
 
   <footer>
     <div class="foot">
@@ -711,10 +782,10 @@
       label: 'South Korea — Traveler Arrival (US$800)',
       short: 'Traveler arrival', sub: 'Per adult traveler · duty-free goods',
       limit: 800, cur: 'USD', mode: 'traveler',
-      base: 0.20, at: 0.45, vat: 0,
-      dutyLabel: '20% simplified rate', vatLabel: '',
-      note: '<b>Estimated with Korea’s simplified 20% rate</b> on the value above US$800. Alcohol, tobacco and perfume sit outside this limit, and the officer values goods from your receipts.',
-      atNote: 'Korea: 1 L alcohol (under US$400) · 200 cigarettes · 60 mL perfume — duty-free outside the US$800.'
+      base: 0.15, at: 0.45, vat: 0,
+      dutyLabel: '15% simplified duty', vatLabel: '',
+      note: '<b>Estimated with Korea’s simplified 15% rate</b> on the value above US$800 (18% for clothing, textiles and shoes). Alcohol, tobacco and perfume sit outside this limit, and the officer values goods from your receipts.',
+      atNote: 'Korea: 2 L of alcohol in total (under US$400) · 200 cigarettes · 100 mL perfume — duty-free outside the US$800.'
     },
     {
       id: 'kr-parcel', code: 'KR', country: 'South Korea (parcel)',
@@ -730,10 +801,10 @@
       id: 'au', code: 'AU', country: 'Australia',
       label: 'Australia — Traveler Arrival (A$900)',
       short: 'Traveler arrival', sub: 'Per adult traveler · general goods',
-      limit: 900, cur: 'AUD', mode: 'traveler',
-      base: 0.15, at: 0.50, vat: 0,
-      dutyLabel: '~5% duty + 10% GST', vatLabel: '',
-      note: '<b>Estimated with about 5% duty plus 10% GST</b> on the value above A$900 (A$450 for travelers under 18, same family limit shared). Alcohol and tobacco are outside the A$900.',
+      limit: 900, cur: 'AUD', mode: 'full',
+      base: 0.05, at: 0.50, vat: 0.10,
+      dutyLabel: '5% duty + 10% GST on all goods', vatLabel: '10% GST',
+      note: '<b>Australia charges duty and GST on all your general goods once A$900 is passed</b>, not only on the excess. Estimated with 5% duty plus 10% GST on the bag total (A$450 for travelers under 18; families may pool their limits). Alcohol and tobacco are outside the A$900.',
       atNote: 'Australia: 2.25 L of alcohol · 25 cigarettes (or 25 g of tobacco) — duty-free outside the A$900.'
     },
     {
@@ -752,9 +823,9 @@
       short: 'Traveler arrival', sub: 'Non-resident · personal effects',
       limit: 200000, cur: 'JPY', mode: 'traveler',
       base: 0.15, at: 0.45, vat: 0,
-      dutyLabel: '~5% duty + 10% tax', vatLabel: '',
-      note: '<b>Estimated with about 5% duty plus 10% consumption tax</b> on the value above ¥200,000. The allowance applies to non-residents’ personal effects; alcohol and tobacco have their own line.',
-      atNote: 'Japan: 3 bottles (760 mL each) of alcohol · 400 cigarettes · 100 cigars · 2 oz perfume.'
+      dutyLabel: '15% simplified rate', vatLabel: '',
+      note: '<b>Estimated with Japan’s simplified 15% rate</b> (duty and consumption tax combined) on the value above ¥200,000. The allowance covers personal effects; alcohol and tobacco have their own line.',
+      atNote: 'Japan: 3 bottles (760 mL each) of alcohol · 200 cigarettes · 50 cigars · 2 oz perfume — duty-free outside the ¥200,000.'
     },
     {
       id: 'eu', code: 'EU', country: 'European Union',
@@ -809,9 +880,10 @@
         if (p.vat) pieces.push({ label: 'VAT', short: 'VAT', rate: p.vat, amount: vat });
       } else {
         var byCat = {};
+        var taxedBase = p.mode === 'full' ? sum : excess;
         rows.forEach(function (r) {
           var share = sum > 0 ? r.lc / sum : 0;
-          var portion = excess * share;
+          var portion = taxedBase * share;
           var rate = r.it.cat === 'at' ? p.at : p.base * CATS[r.it.cat].mult;
           duty += portion * rate;
           var key = r.it.cat;
@@ -822,6 +894,10 @@
           if (!byCat[k]) return;
           pieces.push({ label: CATS[k].label, short: CATS[k].short, rate: k === 'at' ? p.at : p.base * CATS[k].mult, amount: byCat[k] });
         });
+        if (p.vat) {
+          vat = (sum + duty) * p.vat;
+          pieces.push({ label: 'GST', short: 'GST', rate: p.vat, amount: vat });
+        }
       }
     }
 

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TipCalc — Tipping, Tax &amp; Final Bill Calculator for 11 Countries</title>
+<title>Tip Calculator — Tip, Tax &amp; Split Bill by Country | TipCalc</title>
 <meta name="description" content="Work out the customary tip, whether a service charge is already on the bill, the local tax, and the exact per-person total in 11 countries. Free, offline and instant — no sign-up.">
 <link rel="canonical" href="https://thinklab898-bit.github.io/18-tip-calc/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LocalKit">
-<meta property="og:title" content="TipCalc — Tipping, Tax &amp; Final Bill Calculator for 11 Countries">
+<meta property="og:title" content="Tip Calculator — Tip, Tax &amp; Split Bill by Country | TipCalc">
 <meta property="og:description" content="Customary tip, service charge, local tax and the exact per-person total for the USA, Japan, France, Korea, Thailand and more — calculated in your browser.">
 <meta property="og:url" content="https://thinklab898-bit.github.io/18-tip-calc/">
 <meta name="twitter:card" content="summary">
@@ -350,7 +350,53 @@
     .sup-cta{padding:6px 9px; font-size:11px}
   }
   @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+
+  /* ------------------- travel SEO: sources + related tools ------------------- */
+  .srcwrap{margin:30px 0 0; padding:16px 18px; border:1px solid var(--line,#e3e9f1); border-radius:14px;
+    background:#fff; box-shadow:0 1px 2px rgba(15,23,42,.03)}
+  .src-hd{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:9px}
+  .srcwrap h2{font-size:14.5px; font-weight:800; letter-spacing:-.2px; margin:0}
+  .src-date{font-size:11.5px; font-weight:750; color:var(--ink3,#7c8899); letter-spacing:.02em; white-space:nowrap}
+  .srcwrap ul{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+  .srcwrap li{position:relative; padding-left:13px; font-size:12.6px; line-height:1.45; color:var(--ink2,#4a5a6e)}
+  .srcwrap li::before{content:""; position:absolute; left:0; top:.6em; width:4px; height:4px; border-radius:50%;
+    background:var(--brand,#2563eb); opacity:.7}
+  .srcwrap a{color:#1b46a8; text-decoration:none; border-bottom:1px solid rgba(37,99,235,.25)}
+  .srcwrap a:hover{border-bottom-color:currentColor}
+  .src-note{margin:10px 0 0; font-size:11.5px; line-height:1.5; color:var(--ink3,#7c8899)}
+  .reltools{display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:16px 0 0}
+  .rel-label{font-size:10px; letter-spacing:.09em; text-transform:uppercase; font-weight:800;
+    color:var(--ink3,#7c8899); margin-right:2px}
+  .reltools a{display:inline-flex; align-items:baseline; gap:6px; font-size:12.2px; font-weight:750;
+    color:#31445c; text-decoration:none; padding:7px 11px; border:1px solid var(--line2,#d7e0ec);
+    border-radius:999px; background:#fff; transition:color .15s, border-color .15s, background .15s}
+  .reltools a:hover{color:#1d4ed8; border-color:#bcd2f7; background:#f7faff}
+  .reltools a em{font-style:normal; font-weight:500; font-size:11.2px; color:var(--ink3,#7c8899)}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "TipCalc",
+  "url": "https://thinklab898-bit.github.io/18-tip-calc/",
+  "applicationCategory": "TravelApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript. Runs entirely in the browser; no account or upload.",
+  "isAccessibleForFree": true,
+  "inLanguage": "en",
+  "description": "Pick the country and the service, type the bill, and see the customary tip, whether a service charge is already included, the local tax, and the exact amount each person pays — in eleven countries.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "LocalKit",
+    "url": "https://thinklab898-bit.github.io/"
+  }
+}
+</script>
 </head>
 <body>
 
@@ -379,7 +425,7 @@
 <main class="wrap">
 
   <section class="hero">
-    <h1>How much do you actually leave? <span>And what is already on the bill?</span></h1>
+    <h1>Travel tip calculator — <span>tip, tax and the final bill.</span></h1>
     <p>Pick the country and the service, type the bill, and see the customary tip, whether a service charge is already included, the local tax, and the exact amount each person pays — in eleven countries where the answer is not the same.</p>
     <div class="chips">
       <span class="chip"><i>✓</i> 11 countries × 4 services</span>
@@ -573,6 +619,28 @@
       </details>
     </div>
   </section>
+
+  <!-- lk-travel-seo -->
+  <section class="srcwrap" aria-labelledby="src-h">
+    <div class="src-hd">
+      <h2 id="src-h">Official sources</h2>
+      <span class="src-date">Last updated: 2026-12-14</span>
+    </div>
+    <ul>
+      <li><a href="https://taxation-customs.ec.europa.eu/taxation/vat/vat-rates_en" target="_blank" rel="noopener noreferrer">European Commission — VAT rates applied in the EU member states</a></li>
+      <li><a href="https://www.gov.uk/vat-rates" target="_blank" rel="noopener noreferrer">GOV.UK — VAT rates (standard rate 20%)</a></li>
+      <li><a href="https://www.nta.go.jp/english/taxes/consumption_tax/index.htm" target="_blank" rel="noopener noreferrer">Japan National Tax Agency — consumption tax (standard rate 10%)</a></li>
+    </ul>
+    <p class="src-note">Tax rates were checked against these pages on 14 December 2026; state, city and restaurant rates vary, so edit them to match the bill. Tipping expectations are custom, not law — the guide ranges here are typical practice, not a requirement.</p>
+  </section>
+
+  <nav class="reltools" aria-label="Related travel tools">
+    <span class="rel-label">More travel tools</span>
+    <a href="/01-passport-photo/">SnapSpec <em>passport &amp; visa photos</em></a>
+    <a href="/10-duty-calculator/">DutyCheck <em>customs duty &amp; allowances</em></a>
+    <a href="/11-trip-data/">TripData <em>trip data &amp; eSIM size</em></a>
+    <a href="/12-esim-check/">eSIMCheck <em>does your phone take eSIM</em></a>
+  </nav>
 
   <footer>
     <div class="foot">
