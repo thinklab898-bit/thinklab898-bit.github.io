@@ -1,0 +1,51 @@
+# LocalKit
+
+> LocalKit is a set of 22 free, single-page web tools that run entirely in the browser — files and inputs are processed on your device, with no upload, no account and no sign-up.
+
+The site is static HTML on GitHub Pages. Each tool is one page with its JavaScript bundled in; there is no analytics script, no ad network and no cookie set by the tools. Every tool page states what it does, lists common questions and links official sources where figures matter.
+
+## Travel & customs
+- [SnapSpec — passport & visa photo size checker](https://thinklab898-bit.github.io/01-passport-photo/): Crops, resizes and compresses a passport or visa photo to the exact pixel and file-size limits for the US, Korea, Schengen/UK/Japan and Australia.
+- [PackSpec — airline baggage size & weight checker](https://thinklab898-bit.github.io/02-baggage-checker/): Checks a cabin or checked bag against the size and weight allowances of 12 airlines and adds up a packing list in kg or lb.
+- [DutyCheck — customs duty & duty-free allowance calculator](https://thinklab898-bit.github.io/10-duty-calculator/): Estimates whether shopping is inside the duty-free allowance for Korea, Australia, the US, Japan and the EU, and roughly what the excess costs.
+- [TripData — travel data usage calculator](https://thinklab898-bit.github.io/11-trip-data/): Estimates how many gigabytes a trip needs from your own phone habits and shows which eSIM plan size covers it.
+- [eSIMCheck — eSIM compatibility checker](https://thinklab898-bit.github.io/12-esim-check/): Lists eSIM support for iPhone, Galaxy and Pixel models and runs a five-step check on the phone in hand: EID, eSIM menu, carrier lock and region.
+- [PlugVolt — plug, voltage & entry checklist](https://thinklab898-bit.github.io/13-plug-volt/): Shows plug types, voltage and frequency for 41 destinations, whether an adapter or a converter is needed, and which entry cards to fill in.
+- [SplitTrip — multi-currency group trip expense splitter](https://thinklab898-bit.github.io/17-split-trip/): Splits group trip expenses paid in up to seven currencies, converts them to one base currency and lists who pays whom in the fewest transfers.
+- [TipCalc — travel tip, tax & split bill calculator](https://thinklab898-bit.github.io/18-tip-calc/): Works out the customary tip, service charge, local tax and per-person total for 11 countries.
+- [JetLag — flight jet lag sleep & light planner](https://thinklab898-bit.github.io/19-jet-lag/): Builds a day-by-day pre-flight and arrival plan for sleep, daylight and caffeine cut-off from your flight times, and exports it as a calendar file.
+
+## Documents & privacy
+- [LocalPDF — merge, reorder & compress PDFs](https://thinklab898-bit.github.io/03-local-pdf/): Merges, reorders and compresses PDFs and images into one file, copying pages rather than re-rendering them so text stays sharp.
+- [CleanShot — EXIF & GPS remover and photo blur tool](https://thinklab898-bit.github.io/04-exif-blur/): Strips EXIF and GPS metadata from a photo, blurs or pixelates plates and faces, and downloads a clean JPG.
+- [PolicyPad — privacy policy generator](https://thinklab898-bit.github.io/09-privacy-policy-gen/): Generates a privacy policy for an app, blog or AdSense site from a short checklist and exports it as HTML or Markdown.
+- [PassForge — offline password generator & crack-time estimator](https://thinklab898-bit.github.io/14-pass-forge/): Creates random passwords and memorable passphrases with the browser's crypto.getRandomValues() and estimates brute-force crack time.
+- [LinkClean — URL tracking remover & phishing link checker](https://thinklab898-bit.github.io/15-link-clean/): Removes utm_*, fbclid, gclid and dozens of other tracking parameters from a URL and warns about punycode or lookalike phishing domains.
+- [RedactBox — photo & document redaction tool](https://thinklab898-bit.github.io/16-redact-box/): Draws solid black boxes over ID numbers, addresses and bank details on a photo or document, adds a verification watermark and exports a clean JPG or PNG.
+
+## Creators & work
+- [FrameSafe — Reels, Shorts & TikTok safe zone checker](https://thinklab898-bit.github.io/06-safezone-checker/): Shows exactly where YouTube Shorts, Instagram Reels and TikTok cover a 9:16 creative and exports a safe-zone guide PNG.
+- [OverlapTime — time zone meeting overlap planner](https://thinklab898-bit.github.io/07-timezone-overlap/): Plots a 24-hour overlap grid for up to six time zones with real daylight-saving dates and copies a meeting invite in every local time.
+- [RateCraft — freelance rate calculator](https://thinklab898-bit.github.io/08-freelance-rate/): Turns the monthly take-home pay you need into the hourly, day and project rate you should charge, with platform fees, tax and business costs included.
+- [PureQR — permanent QR code generator](https://thinklab898-bit.github.io/05-qr-generator/): Generates permanent QR codes for links, Wi-Fi networks, text or email as vector SVG or a 1000 × 1000 PNG, with no redirect server.
+
+## Money & markets
+- [AvgCost — stock & crypto average cost calculator](https://thinklab898-bit.github.io/20-avg-cost/): Blends every buy into one average cost, shows the price needed to break even after fees, and gives the target for a desired profit.
+- [DivCompound — dividend DRIP & after-tax income simulator](https://thinklab898-bit.github.io/21-div-compound/): Models a dividend portfolio with reinvestment, monthly contributions, growth and withholding tax, and shows after-tax monthly income year by year.
+- [RiskSize — position size & risk-reward calculator](https://thinklab898-bit.github.io/22-risk-size/): Turns the amount you are willing to lose, your entry and your stop into an exact position size and 1R/2R/3R targets.
+
+## Key facts
+
+- Publisher: LocalKit (https://thinklab898-bit.github.io/)
+- Tools: 22 single-page web tools in four groups: Travel & customs, Documents & privacy, Creators & work, Money & markets.
+- Cost: free, no account, no sign-up, no watermark.
+- Processing: 100% in the browser; no file, link or form input is uploaded.
+- Offline: each page keeps working after one load with no connection.
+- Source code: https://github.com/thinklab898-bit/thinklab898-bit.github.io
+- Last updated: 2026-12-23
+
+## Site
+
+- [LocalKit — all 22 tools](https://thinklab898-bit.github.io/): Home page listing every tool by category with a one-line description and a link.
+- [Privacy policy](https://thinklab898-bit.github.io/privacy/): What LocalKit does with data — nothing is uploaded, and only clearly marked partner links are third-party.
+
