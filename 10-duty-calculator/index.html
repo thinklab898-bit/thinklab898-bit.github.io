@@ -78,6 +78,7 @@
   }
   .trust .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(14,159,110,.16)}
   .trust b{font-weight:800}
+  .only-wide{display:inline}  /* lk-hdr-only-wide-2026-12-29 */
 
   /* ---------------------------------- hero --------------------------------- */
   .hero{padding:22px 0 16px; text-align:center}
@@ -441,6 +442,7 @@
     .it-meta{font-size:10px}
     .brow{font-size:11.6px}
   }
+  @media (max-width:560px){ .only-wide{display:none} }
   @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
 
   /* --------------------------- unified site chrome -------------------------- */
@@ -484,6 +486,10 @@
     border-radius:999px; background:#fff; transition:color .15s, border-color .15s, background .15s}
   .reltools a:hover{color:#1d4ed8; border-color:#bcd2f7; background:#f7faff}
   .reltools a em{font-style:normal; font-weight:500; font-size:11.2px; color:var(--ink3,#7c8899)}
+  /* lk-waybook-backlinks-2026-12-29 */
+  .relguide{margin:14px 0 0; padding:0 2px; font-size:12.4px; line-height:1.55; color:var(--ink3,#7c8899)}
+  .relguide a{color:#1b46a8; text-decoration:none; border-bottom:1px solid rgba(37,99,235,.25)}
+  .relguide a:hover{border-bottom-color:currentColor}
 </style>
 <script type="application/ld+json">
 {
@@ -529,7 +535,7 @@
     <a class="hub" href="../">← LocalKit</a>
     <div class="trust">
       <span class="dot" aria-hidden="true"></span>
-      <span>🔒 <b>100% On-Device</b> · Instant Estimate</span>
+      <span>🔒 <b>100% On-Device</b><span class="only-wide"> · Instant Estimate</span></span>
     </div>
   </div>
 </header>
@@ -738,6 +744,9 @@
     <a href="/12-esim-check/">eSIMCheck <em>does your phone take eSIM</em></a>
     <a href="/18-tip-calc/">TipCalc <em>tips, tax &amp; split bill</em></a>
   </nav>
+
+  <!-- lk-waybook-backlinks-2026-12-29 -->
+  <p class="relguide">Buying in Korea? Korea Waybook explains <a href="https://smartlog-korea.tistory.com/entry/olive-young-daiso-tax-refund-thresholds-fees-limits" target="_blank" rel="noopener">Olive Young &amp; Daiso tax refund: 2027 thresholds, fees and limits</a> and <a href="https://smartlog-korea.tistory.com/entry/Olive-Young-Korea-Shopping-Guide-Top-Skincare-Essentials-Tax-Refund" target="_blank" rel="noopener">how much Olive Young refunds at the counter, the minimum spend and the return policy</a>.</p>
 
   <footer>
     <div class="foot">
